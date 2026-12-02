@@ -1,0 +1,42 @@
+{
+  "name": "kurotube",
+  "version": "1.1.4",
+  "description": "KuroTube - Anime Video Streaming Platform",
+  "type": "module",
+  "scripts": {
+    "start": "node ./node_modules/vite/bin/vite.js --host 0.0.0.0 --port 3000",
+    "dev": "node ./node_modules/vite/bin/vite.js --host 0.0.0.0 --port 3000",
+    "build": "NODE_ENV=production node ./node_modules/vite/bin/vite.js build && node -e \"Promise.all([import('node:fs'),import('node:path'),import('node:child_process'),import('node:vm')]).then(([fs,path,cp,vm]) => { const dist='dist'; const p=path.join(dist,'index.html'); let h=fs.readFileSync(p,'utf8'); const ts=h.indexOf('<script type=\\\"module\\\"'); const bc=h.lastIndexOf('</body>'); const te=(ts!==-1 && bc!==-1)?h.lastIndexOf('</script>',bc):-1; if (ts!==-1 && te!==-1 && te>ts && ts<bc) { const openEnd=h.indexOf('>',ts); const body=h.slice(openEnd+1,te); if (body.includes('import.meta')) { throw new Error('Bundled classic script still contains import.meta'); } const wrapped='(function(){\\n'+body+'\\n})();'; new vm.Script(wrapped); const s='<script>'+wrapped+'</script>'; h=h.slice(0,ts)+h.slice(te+9); const nbc=h.lastIndexOf('</body>'); h=h.slice(0,nbc)+s+'\\n  '+h.slice(nbc); } if (h.includes('import.meta')) { throw new Error('Bundled index.html must not contain import.meta'); } fs.writeFileSync(p,h); fs.mkdirSync('app/src/main/assets',{recursive:true}); fs.writeFileSync('app/src/main/assets/index.html',h); fs.rmSync('app/src/main/assets/dist',{force:true,recursive:true}); for (const stale of ['favicon.png','icon_transparent.png','icon_trimmed.png','KuroApp.png','Dana_bf2ae081.png','Gopay_4bbeaddb.png','LinkAja_387fd1b4.png','Ovo_390e20c4.png','QRIS_505c5578.png','Shopeepay_5d09ce22.png','dana_hd.png','gopay_hd.png','linkaja_hd.png','ovo_hd.png','qris_hd.png','shopeepay_hd.png']) { const sp=path.join('app/src/main/assets',stale); if (fs.existsSync(sp)) fs.rmSync(sp); } for (const assetName of ['KuroCoin.png','KuroCon.png','KuroCon_clean.png','KuroLogo.png','KuroFont.woff2','KuropeningH.mp4','KuropeningV.mp4','introsfx.mp3','icon.png']) { if (fs.existsSync(path.join('public',assetName))) fs.copyFileSync(path.join('public',assetName), path.join('app/src/main/assets',assetName)); } if (fs.existsSync('public/thumbnails')) { fs.rmSync('app/src/main/assets/thumbnails', { force: true, recursive: true }); fs.cpSync('public/thumbnails', 'app/src/main/assets/thumbnails', { recursive: true }); } if (fs.existsSync('public/shop-art')) { fs.rmSync('app/src/main/assets/shop-art', { force: true, recursive: true }); fs.cpSync('public/shop-art', 'app/src/main/assets/shop-art', { recursive: true }); } fs.mkdirSync('app/src/main/assets/assets/aistudio', { recursive: true }); for (const staleSub of ['KuroCoin_5704ae9a.png','dana_hd.png','gopay_hd.png','linkaja_hd.png','ovo_hd.png','qris_hd.png','shopeepay_hd.png']) { const sp=path.join('app/src/main/assets/assets/aistudio',staleSub); if (fs.existsSync(sp)) fs.rmSync(sp); } const approvedWav=new Set(['Easy_92e048a3.wav','Medium_db71c752.wav','Hard_0533a963.wav','VeryHard_65ba523f.wav','Legendary_93915183.wav','RegularButtonSFX_7a0e672c.wav','NavigationButtonSFX_4afe9936.wav','ConfirmTapButtonSFX_2b7700d1.wav','CancelButtonSFX_a85ecab1.wav','ToggleOnSFX_2411cdff.wav','ToggleOffSFX_6e2cc781.wav','SendMessageSFX_46d39803.wav','RecieveMessageSFX_0070b07e.wav','NotificationSFX_a31a88a0.wav','FriendAcceptedSFX_70eefb0d.wav']); if (fs.existsSync('public/assets/aistudio')) { for (const f of fs.readdirSync('public/assets/aistudio')) { if (/^Kuroopening.*\\.mp4$/i.test(f) || approvedWav.has(f)) { fs.copyFileSync(path.join('public/assets/aistudio',f), path.join('app/src/main/assets/assets/aistudio',f)); } } } for (const f of ['Dana_bf2ae081.png','Gopay_4bbeaddb.png','LinkAja_387fd1b4.png','Ovo_390e20c4.png','QRIS_505c5578.png','Shopeepay_5d09ce22.png']) { const src=path.join('public/assets/aistudio',f); if (fs.existsSync(src)) fs.copyFileSync(src, path.join('app/src/main/assets/assets/aistudio',f)); } for (const z of ['Animasi_67800886.png','Anime_7503acb8.png','Film_363e4cab.png','Game_6315be43.png','Gaya_Hidup_8dd725ab.png','Hewan_759fae25.png','Kuliner_6160cc9f.png','Musik_295dc9a5.png','Olahraga_2defe4eb.png','Pengetahuan_9a716fe2.png','Tari_0a02702c.png','Teknologi_e504a5c2.png']) { const src=path.join('public/assets/aistudio',z); const stalePng=path.join('app/src/main/assets/assets/aistudio',z); const dstWebp=stalePng.replace(/\\.png$/i,'.webp'); if (fs.existsSync(stalePng)) fs.rmSync(stalePng); if (fs.existsSync(src) && (!fs.existsSync(dstWebp) || fs.statSync(src).mtimeMs > fs.statSync(dstWebp).mtimeMs)) { try { cp.execFileSync('convert',[src,'-resize','640x480>','-quality','85','-define','webp:method=6',dstWebp]); } catch { fs.copyFileSync(src,stalePng); } } } })\"",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "test": "node scripts/run-tests.mjs tests/settings.checklist.spec.ts tests/stage17.gates.spec.ts src/services/__tests__/stage16.test.ts src/services/__tests__/sfx.test.ts src/services/__tests__/settingsWiring.test.ts",
+    "audit:appid": "node scripts/verify-app-id.mjs",
+    "audit:controls": "node scripts/audit-controls.mjs",
+    "audit:perf": "node scripts/perf-audit.mjs",
+    "audit:all": "npm run audit:appid && npm run audit:controls && npm run audit:perf"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "framer-motion": "^14.10.1",
+    "lucide-react": "^1.70.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.5",
+    "tailwind-merge": "^3.7.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "autoprefixer": "^10.6.2",
+    "postcss": "^8.5.32",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

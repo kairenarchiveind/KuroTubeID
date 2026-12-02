@@ -1,0 +1,8 @@
+{
+  "name": "Remix KuroTube v3.3.5.50",
+  "description": "KuroTube - Anime & Creator Video Streaming Platform (Android + React)",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

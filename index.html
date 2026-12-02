@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" style="background-color: #00040C; width: 100%; max-width: 100%; min-height: 100%;">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#00040C" />
+    <meta name="description" content="KuroTube - Anime Video Streaming Platform" />
+    <title>KuroTube</title>
+
+    <script>
+      (function() {
+        try {
+          var bg = localStorage.getItem('kurotube_opening_bg_last');
+          if (!bg || !/^#[0-9A-Fa-f]{6}$/.test(bg) || bg.toUpperCase() === '#000000') {
+            bg = '#00040C';
+          }
+          document.documentElement.style.setProperty('--opening-bg', bg);
+          document.documentElement.style.backgroundColor = bg;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', bg);
+        } catch (e) {}
+      })();
+      window.__kuroAppMounted = false;
+      window.__kuroBootError = null;
+      window.addEventListener('error', function(e) {
+        var msg = (e && (e.message || (e.error && e.error.message))) || 'Unknown script error';
+        console.error('KuroTube window error:', msg, e && e.filename, e && e.lineno);
+        if (!window.__kuroAppMounted && !window.__kuroBootError) {
+          window.__kuroBootError = String(msg).slice(0, 240);
+        }
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        var reason = e && e.reason;
+        var msg = (reason && (reason.message || String(reason))) || 'Unhandled promise rejection';
+        console.error('KuroTube unhandled rejection:', reason);
+        if (!window.__kuroAppMounted && !window.__kuroBootError) {
+          window.__kuroBootError = String(msg).slice(0, 240);
+        }
+      });
+      (function() {
+        var lockViewport = function() {
+          try {
+            var vp = document.querySelector('meta[name="viewport"]');
+            var desired = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+            if (vp && vp.getAttribute('content') !== desired) {
+              vp.setAttribute('content', desired);
+            }
+          } catch (err) {}
+        };
+        var preventZoomGesture = function(e) {
+          if (e.cancelable) e.preventDefault();
+        };
+        document.addEventListener('gesturestart', preventZoomGesture, { passive: false });
+        document.addEventListener('gesturechange', preventZoomGesture, { passive: false });
+        document.addEventListener('gestureend', preventZoomGesture, { passive: false });
+        document.addEventListener('touchmove', function(e) {
+          if (e.touches && e.touches.length > 1 && e.cancelable) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+        window.addEventListener('wheel', function(e) {
+          if (e.ctrlKey && e.cancelable) {
+            e.preventDefault();
+          }
+        }, { passive: false });
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener('resize', function() {
+            if (window.visualViewport && Math.abs(window.visualViewport.scale - 1) > 0.02) {
+              lockViewport();
+            }
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#00040C] text-slate-100 antialiased selection:bg-[#2596be]/30 selection:text-[#38bdf8] font-['KuroFont',sans-serif]" style="background-color: var(--opening-bg, #00040C); margin: 0; padding: 0; width: 100%; max-width: 100%; min-height: 100vh; min-height: 100dvh;">
+    <div id="root" style="width: 100%; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background-color: var(--opening-bg, #00040C);"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

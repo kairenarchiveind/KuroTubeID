@@ -1,0 +1,79 @@
+{
+  "id": "com.kurotube.app",
+  "name": "KuroTube",
+  "short_name": "KuroTube",
+  "description": "Anime & Creator Video Streaming Platform with Offline Downloads, Interactive Danmaku, and Studio Tools",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#00040C",
+  "theme_color": "#00040C",
+  "categories": ["entertainment", "video", "anime"],
+  "icons": [
+    {
+      "src": "./favicon.png",
+      "sizes": "64x64 96x96",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon_transparent.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./KuroApp.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "label": "KuroTube Home & Featured Anime Discovery"
+    },
+    {
+      "src": "./KuroLogo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "label": "KuroTube Brand Shell"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Beranda / Home",
+      "short_name": "Home",
+      "url": "./index.html#/",
+      "icons": [{ "src": "./icon.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Shorts",
+      "short_name": "Shorts",
+      "url": "./index.html#/shorts",
+      "icons": [{ "src": "./icon.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mengikuti / Subscriptions",
+      "short_name": "Subscriptions",
+      "url": "./index.html#/subscriptions",
+      "icons": [{ "src": "./icon.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Download Offline",
+      "short_name": "Downloads",
+      "url": "./index.html#/downloads",
+      "icons": [{ "src": "./icon.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

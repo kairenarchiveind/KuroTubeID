@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">KuroTube</string>
+    <string name="error_load_title">Gagal Memuat Halaman</string>
+    <string name="error_load_fallback">KuroTube mengalami kendala saat memuat tampilan. Ketuk tombol di bawah untuk mencoba lagi.</string>
+    <string name="action_retry">Muat Ulang</string>
+    <string name="mascot_logo_desc">Logo KuroTube</string>
+</resources>

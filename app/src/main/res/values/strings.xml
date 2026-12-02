@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">KuroTube</string>
+    <string name="error_load_title">Failed to Load Page</string>
+    <string name="error_load_fallback">KuroTube encountered an error loading the interface. Tap the button below to try again.</string>
+    <string name="action_retry">Reload</string>
+    <string name="mascot_logo_desc">KuroTube Logo</string>
+</resources>
