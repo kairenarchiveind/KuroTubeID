@@ -28,7 +28,7 @@ import { buildSharedVideoSnapshot, saveDynamicPost } from '../../services/social
 import { useToastStore } from '../../store/useToastStore';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 export type ComposerInitialMode = 'default' | 'poll' | 'video' | 'schedule';
 
@@ -48,11 +48,11 @@ interface PostComposerModalProps {
 }
 
 const POST_VIBES: { id: string; enLabel: string; idLabel: string; tag: string; color: string; bg: string; border: string }[] = [
-  { id: 'update', enLabel: 'Update', idLabel: 'Update', tag: '#rilisbaru', color: '#7dd3fc', bg: '#0c233a', border: '#2596be' },
-  { id: 'sakuga', enLabel: 'Sakuga', idLabel: 'Sakuga', tag: '#sakuga', color: '#f9a8d4', bg: '#2b1328', border: '#ec4899' },
-  { id: 'musik', enLabel: 'Music', idLabel: 'Musik', tag: '#musik', color: '#c4b5fd', bg: '#1e1636', border: '#8b5cf6' },
-  { id: 'diskusi', enLabel: 'Discussion', idLabel: 'Diskusi', tag: '#anime', color: '#6ee7b7', bg: '#0d2922', border: '#10b981' },
-  { id: 'bts', enLabel: 'Behind the Scenes', idLabel: 'Di Balik Layar', tag: '#behindthescenes', color: '#fcd34d', bg: '#2a1d0a', border: '#f59e0b' },
+  { id: 'update', enLabel: enSeed.ui.postComposer.vibes.update, idLabel: 'Update', tag: '#rilisbaru', color: '#7dd3fc', bg: '#0c233a', border: '#2596be' },
+  { id: 'sakuga', enLabel: enSeed.ui.postComposer.vibes.sakuga, idLabel: 'Sakuga', tag: '#sakuga', color: '#f9a8d4', bg: '#2b1328', border: '#ec4899' },
+  { id: 'musik', enLabel: enSeed.ui.postComposer.vibes.musik, idLabel: 'Musik', tag: '#musik', color: '#c4b5fd', bg: '#1e1636', border: '#8b5cf6' },
+  { id: 'diskusi', enLabel: enSeed.ui.postComposer.vibes.diskusi, idLabel: 'Diskusi', tag: '#anime', color: '#6ee7b7', bg: '#0d2922', border: '#10b981' },
+  { id: 'bts', enLabel: enSeed.ui.postComposer.vibes.bts, idLabel: 'Di Balik Layar', tag: '#behindthescenes', color: '#fcd34d', bg: '#2a1d0a', border: '#f59e0b' },
 ];
 
 const QUICK_TOPICS = ['#anime', '#sakuga', '#musik', '#behindthescenes', '#rilisbaru'];
@@ -69,34 +69,34 @@ const QUICK_STILLS = [
 const QUICK_TEMPLATES: { id: string; enLabel: string; idLabel: string; enText: string; idText: string; vibeId: string }[] = [
   {
     id: 'rilis',
-    enLabel: 'Release Announcement',
+    enLabel: enSeed.ui.postComposer.templates.rilis.label,
     idLabel: 'Pengumuman Rilis',
     vibeId: 'update',
-    enText: 'The latest episode is out now! Which scene gave you chills the most? #rilisbaru #anime',
+    enText: enSeed.ui.postComposer.templates.rilis.text,
     idText: 'Episode terbaru sudah tayang sekarang! Adegan mana yang paling bikin merinding? #rilisbaru #anime',
   },
   {
     id: 'tanya',
-    enLabel: 'Ask Fans',
+    enLabel: enSeed.ui.postComposer.templates.tanya.label,
     idLabel: 'Tanya Penggemar',
     vibeId: 'diskusi',
-    enText: 'Who gets your vote for best moment or character this week? Share your thoughts in the comments! #anime',
+    enText: enSeed.ui.postComposer.templates.tanya.text,
     idText: 'Menurut kalian, momen atau karakter terbaik minggu ini jatuh ke siapa? Tulis pendapat kalian di komentar! #anime',
   },
   {
     id: 'sakuga',
-    enLabel: 'Sakuga Spotlight',
+    enLabel: enSeed.ui.postComposer.templates.sakuga.label,
     idLabel: 'Sorotan Sakuga',
     vibeId: 'sakuga',
-    enText: 'Frame-by-frame animation breakdown of our favorite climax scene. The motion detail is unreal! #sakuga',
+    enText: enSeed.ui.postComposer.templates.sakuga.text,
     idText: 'Breakdown animasi frame-by-frame favorit di adegan klimaks kali ini. Detail geraknya luar biasa! #sakuga',
   },
   {
     id: 'bts',
-    enLabel: 'Behind the Scenes',
+    enLabel: enSeed.ui.postComposer.templates.bts.label,
     idLabel: 'Di Balik Layar',
     vibeId: 'bts',
-    enText: 'A sneak peek of this week’s production process before heading into final render! #behindthescenes',
+    enText: enSeed.ui.postComposer.templates.bts.text,
     idText: 'Cuplikan proses produksi minggu ini sebelum masuk tahap final render! #behindthescenes',
   },
 ];

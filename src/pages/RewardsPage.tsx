@@ -19,7 +19,7 @@ import { RewardsCheckInSection } from '../components/gamification/RewardsCheckIn
 import { RewardsMissionsSection } from '../components/gamification/RewardsMissionsSection';
 import { RewardsBadgesSection } from '../components/gamification/RewardsBadgesShopSection';
 import { soundManager } from '../services/soundManager';
-import { tx, txf } from '../i18n';
+import { enSeed, tx, txf } from '../i18n';
 
 export type RewardsTabId = 'overview' | 'missions' | 'badges';
 const REWARDS_TAB_ORDER: RewardsTabId[] = ['overview', 'missions', 'badges'];
@@ -320,9 +320,9 @@ export const RewardsPage: React.FC<RewardsPageProps> = ({ initialTab = 'overview
           aria-label={tx(language, "Kuro Reward Navigation", "Navigasi Kuro Reward")}
         >
           {[
-            { id: 'overview' as const, labelId: 'Check-In', labelEn: 'Check-In', icon: Calendar, badgeCount: 0 },
-            { id: 'missions' as const, labelId: 'Misi', labelEn: 'Missions', icon: Target, badgeCount: claimableMissionsCount },
-            { id: 'badges' as const, labelId: 'Lencana', labelEn: 'Badges', icon: Award, badgeCount: 0 },
+            { id: 'overview' as const, labelId: 'Check-In', labelEn: enSeed.ui.rewardsTabs.overview, icon: Calendar, badgeCount: 0 },
+            { id: 'missions' as const, labelId: 'Misi', labelEn: enSeed.ui.rewardsTabs.missions, icon: Target, badgeCount: claimableMissionsCount },
+            { id: 'badges' as const, labelId: 'Lencana', labelEn: enSeed.ui.rewardsTabs.badges, icon: Award, badgeCount: 0 },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;

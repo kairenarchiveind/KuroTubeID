@@ -1,4 +1,5 @@
 import type { Language } from '../types';
+import { enSeed } from '../i18n/locales/en';
 import { accountTopics } from './helpTopics/accountTopics';
 import { playbackTopics } from './helpTopics/playbackTopics';
 import { shortsTopics } from './helpTopics/shortsTopics';
@@ -38,18 +39,27 @@ export interface HelpTopic {
 
 export function localizeHelpTopic(topic: HelpTopic, language: Language): HelpTopic {
   if (language !== 'en') return topic;
+  const enEntry = enSeed.helpTopics[topic.id];
   return {
     ...topic,
-    title: topic.titleEn || topic.title,
-    summary: topic.summaryEn || topic.summary,
-    prerequisites: topic.prerequisitesEn || topic.prerequisites,
-    notes: topic.notesEn || topic.notes,
-    steps: topic.steps.map((s) => ({
-      ...s,
-      title: s.titleEn || s.title,
-      description: s.descriptionEn || s.description,
-      keywords: s.keywordsEn && s.keywordsEn.length > 0 ? s.keywordsEn : s.keywords,
-    })),
+    title: enEntry?.title || topic.titleEn || topic.title,
+    summary: enEntry?.summary || topic.summaryEn || topic.summary,
+    prerequisites: enEntry?.prerequisites ?? topic.prerequisitesEn ?? topic.prerequisites,
+    notes: enEntry?.notes ?? topic.notesEn ?? topic.notes,
+    steps: topic.steps.map((s, idx) => {
+      const enStep = enEntry?.steps?.[idx];
+      return {
+        ...s,
+        title: enStep?.title || s.titleEn || s.title,
+        description: enStep?.description || s.descriptionEn || s.description,
+        keywords:
+          enStep?.keywords && enStep.keywords.length > 0
+            ? enStep.keywords
+            : s.keywordsEn && s.keywordsEn.length > 0
+              ? s.keywordsEn
+              : s.keywords,
+      };
+    }),
   };
 }
 
@@ -65,7 +75,27 @@ const rawTopics: HelpTopic[] = [
   ...securityTopics,
   ...searchAiTopics,
   ...technicalTopics,
-];
+].map((topic) => {
+  const enEntry = enSeed.helpTopics[topic.id];
+  if (!enEntry) return topic;
+  return {
+    ...topic,
+    titleEn: enEntry.title,
+    summaryEn: enEntry.summary,
+    ...(enEntry.prerequisites !== undefined ? { prerequisitesEn: enEntry.prerequisites } : {}),
+    ...(enEntry.notes !== undefined ? { notesEn: enEntry.notes } : {}),
+    steps: topic.steps.map((s, idx) => {
+      const enStep = enEntry.steps?.[idx];
+      if (!enStep) return s;
+      return {
+        ...s,
+        titleEn: enStep.title,
+        descriptionEn: enStep.description,
+        ...(enStep.keywords !== undefined ? { keywordsEn: enStep.keywords } : {}),
+      };
+    }),
+  };
+});
 
 // Runtime deduplication guard guaranteeing zero duplicate IDs or titles
 const seenIds = new Set<string>();

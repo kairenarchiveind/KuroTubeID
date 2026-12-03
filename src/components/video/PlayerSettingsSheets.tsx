@@ -90,7 +90,7 @@ import {
 import { AnimatedExpandablePanel, AnimatedTabContent } from '../common/MotionPrimitives';
 import { renderQrSvgString } from '../../utils/qrSvg';
 import { buildCanonicalWatchUrl } from '../../services/embedShareService';
-import { tx, txf } from '../../i18n';
+import { enSeed, tx, txf } from '../../i18n';
 
 export type PlayerSheetId =
   | null
@@ -261,14 +261,14 @@ const ToggleSwitch: React.FC<{ checked: boolean; onChange: () => void; ariaLabel
 );
 
 const FEEDBACK_ISSUES = [
-  { id: 'endless_buffering', labelEn: 'Endless buffering', labelId: 'Buffering tanpa henti' },
-  { id: 'playback_stuttering', labelEn: 'Playback stuttering', labelId: 'Pemutaran patah-patah' },
-  { id: 'page_hijacking', labelEn: 'Page hijacking', labelId: 'Halaman teralihkan' },
-  { id: 'progress_not_working', labelEn: 'Progress bar not working', labelId: 'Progress bar macet' },
-  { id: 'black_screen', labelEn: 'Black screen', labelId: 'Layar hitam' },
-  { id: 'av_out_of_sync', labelEn: 'Audio/video out of sync', labelId: 'Audio/video tidak sinkron' },
-  { id: 'danmu_not_displayed', labelEn: 'Danmu not displayed', labelId: 'Danmu tidak tampil' },
-  { id: 'poor_quality', labelEn: 'Poor video quality', labelId: 'Kualitas video buram' },
+  { id: 'endless_buffering', labelEn: enSeed.ui.playerFeedbackIssues.endless_buffering, labelId: 'Buffering tanpa henti' },
+  { id: 'playback_stuttering', labelEn: enSeed.ui.playerFeedbackIssues.playback_stuttering, labelId: 'Pemutaran patah-patah' },
+  { id: 'page_hijacking', labelEn: enSeed.ui.playerFeedbackIssues.page_hijacking, labelId: 'Halaman teralihkan' },
+  { id: 'progress_not_working', labelEn: enSeed.ui.playerFeedbackIssues.progress_not_working, labelId: 'Progress bar macet' },
+  { id: 'black_screen', labelEn: enSeed.ui.playerFeedbackIssues.black_screen, labelId: 'Layar hitam' },
+  { id: 'av_out_of_sync', labelEn: enSeed.ui.playerFeedbackIssues.av_out_of_sync, labelId: 'Audio/video tidak sinkron' },
+  { id: 'danmu_not_displayed', labelEn: enSeed.ui.playerFeedbackIssues.danmu_not_displayed, labelId: 'Danmu tidak tampil' },
+  { id: 'poor_quality', labelEn: enSeed.ui.playerFeedbackIssues.poor_quality, labelId: 'Kualitas video buram' },
 ];
 
 const AI_DUB_LANGUAGES = [

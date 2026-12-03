@@ -1,5 +1,10 @@
 import { Language } from '../../types';
+import { formatMessage } from '../../i18n/phraseIndex';
+import { enSeed } from '../../i18n/locales/en';
 import { AudienceIconKey } from './AudienceIcons';
+
+const enAnalytics = enSeed.analytics;
+const enCards = enAnalytics.cards;
 
 export type AnalyticsPeriod = '7d' | '28d' | 'all';
 
@@ -189,7 +194,7 @@ export function getAudienceAnalyticsCards(
   const geoRows: AudienceMetricRow[] = [
     {
       id: 'id',
-      label: t(lang, { id: 'Indonesia', en: 'Indonesia' }),
+      label: t(lang, { id: 'Indonesia', en: enCards.geography.rows.id.label }),
       value: is7d ? 44.2 : is28d ? 43.1 : 42.5,
       color: AUDIENCE_PALETTE.cyan,
       iconKey: 'geo_id',
@@ -197,7 +202,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'us',
-      label: t(lang, { id: 'Amerika Serikat', en: 'United States' }),
+      label: t(lang, { id: 'Amerika Serikat', en: enCards.geography.rows.us.label }),
       value: is7d ? 17.6 : is28d ? 18.0 : 18.2,
       color: AUDIENCE_PALETTE.electricBlue,
       iconKey: 'geo_us',
@@ -205,7 +210,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'jp',
-      label: t(lang, { id: 'Jepang', en: 'Japan' }),
+      label: t(lang, { id: 'Jepang', en: enCards.geography.rows.jp.label }),
       value: is7d ? 14.5 : is28d ? 14.0 : 13.6,
       color: AUDIENCE_PALETTE.softPink,
       iconKey: 'geo_jp',
@@ -213,7 +218,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'in',
-      label: t(lang, { id: 'India', en: 'India' }),
+      label: t(lang, { id: 'India', en: enCards.geography.rows.in.label }),
       value: is7d ? 8.8 : is28d ? 9.1 : 9.4,
       color: AUDIENCE_PALETTE.orange,
       iconKey: 'geo_in',
@@ -221,7 +226,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'br',
-      label: t(lang, { id: 'Brasil', en: 'Brazil' }),
+      label: t(lang, { id: 'Brasil', en: enCards.geography.rows.br.label }),
       value: is7d ? 6.4 : is28d ? 6.8 : 7.1,
       color: AUDIENCE_PALETTE.emerald,
       iconKey: 'geo_br',
@@ -229,7 +234,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'de',
-      label: t(lang, { id: 'Jerman', en: 'Germany' }),
+      label: t(lang, { id: 'Jerman', en: enCards.geography.rows.de.label }),
       value: is7d ? 4.8 : is28d ? 5.1 : 5.2,
       color: AUDIENCE_PALETTE.violet,
       iconKey: 'geo_de',
@@ -237,7 +242,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'other',
-      label: t(lang, { id: 'Negara lainnya', en: 'Other countries' }),
+      label: t(lang, { id: 'Negara lainnya', en: enCards.geography.rows.other.label }),
       value: is7d ? 3.7 : is28d ? 3.9 : 4.0,
       color: AUDIENCE_PALETTE.mintGreen,
       iconKey: 'geo_other',
@@ -248,7 +253,7 @@ export function getAudienceAnalyticsCards(
   const geoExpandedRows: AudienceMetricRow[] = [
     {
       id: 'my',
-      label: t(lang, { id: 'Malaysia', en: 'Malaysia' }),
+      label: t(lang, { id: 'Malaysia', en: enCards.geography.expandedRows.my }),
       value: 1.4,
       color: AUDIENCE_PALETTE.goldenYellow,
       iconKey: 'geo_my',
@@ -256,7 +261,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'ph',
-      label: t(lang, { id: 'Filipina', en: 'Philippines' }),
+      label: t(lang, { id: 'Filipina', en: enCards.geography.expandedRows.ph }),
       value: 1.0,
       color: AUDIENCE_PALETTE.purple,
       iconKey: 'geo_ph',
@@ -264,7 +269,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'gb',
-      label: t(lang, { id: 'Britania Raya', en: 'United Kingdom' }),
+      label: t(lang, { id: 'Britania Raya', en: enCards.geography.expandedRows.gb }),
       value: 0.9,
       color: AUDIENCE_PALETTE.coral,
       iconKey: 'geo_gb',
@@ -272,7 +277,7 @@ export function getAudienceAnalyticsCards(
     },
     {
       id: 'kr',
-      label: t(lang, { id: 'Korea Selatan', en: 'South Korea' }),
+      label: t(lang, { id: 'Korea Selatan', en: enCards.geography.expandedRows.kr }),
       value: 0.7,
       color: AUDIENCE_PALETTE.softPink,
       iconKey: 'geo_kr',
@@ -318,49 +323,49 @@ export function getAudienceAnalyticsCards(
     {
       id: 'geography',
       number: '01',
-      title: t(lang, { id: 'Geografi', en: 'Geography' }),
+      title: t(lang, { id: 'Geografi', en: enCards.geography.title }),
       subtitle: t(lang, {
         id: 'Persentase penonton berdasarkan wilayah',
-        en: 'Share of viewers by region',
+        en: enCards.geography.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       showFlags: true,
       rows: blendedGeoRows,
       expandedRows: geoExpandedRows,
-      expandLabel: t(lang, { id: 'Lihat semua negara', en: 'View all countries' }),
-      collapseLabel: t(lang, { id: 'Tutup daftar negara', en: 'Show fewer countries' }),
+      expandLabel: t(lang, { id: 'Lihat semua negara', en: enCards.geography.expandLabel }),
+      collapseLabel: t(lang, { id: 'Tutup daftar negara', en: enCards.geography.collapseLabel }),
     },
 
     // Card 02 — Gender
     {
       id: 'gender',
       number: '02',
-      title: t(lang, { id: 'Jenis Kelamin', en: 'Gender' }),
+      title: t(lang, { id: 'Jenis Kelamin', en: enCards.gender.title }),
       subtitle: t(lang, {
         id: 'Komposisi demografi penonton',
-        en: 'Viewer gender distribution',
+        en: enCards.gender.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'male',
-          label: t(lang, { id: 'Pria', en: 'Male' }),
+          label: t(lang, { id: 'Pria', en: enCards.gender.rows.male.label }),
           value: is7d ? 55.8 : is28d ? 56.1 : 56.4,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'gender_male',
         },
         {
           id: 'female',
-          label: t(lang, { id: 'Wanita', en: 'Female' }),
+          label: t(lang, { id: 'Wanita', en: enCards.gender.rows.female.label }),
           value: is7d ? 41.3 : is28d ? 41.0 : 40.8,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'gender_female',
         },
         {
           id: 'user_specified',
-          label: t(lang, { id: 'Ditentukan pengguna', en: 'User-specified' }),
+          label: t(lang, { id: 'Ditentukan pengguna', en: enCards.gender.rows.user_specified.label }),
           value: is7d ? 2.9 : is28d ? 2.9 : 2.8,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'gender_custom',
@@ -374,67 +379,67 @@ export function getAudienceAnalyticsCards(
       number: '03',
       title: t(lang, {
         id: 'Cara Penonton Menemukan Kanal',
-        en: 'How Viewers Find This Channel',
+        en: enCards.traffic_sources.title,
       }),
       subtitle: t(lang, {
         id: 'Kontribusi sumber trafik utama',
-        en: 'Primary traffic acquisition sources',
+        en: enCards.traffic_sources.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'yt_search',
-          label: t(lang, { id: 'Pencarian YouTube', en: 'YouTube Search' }),
+          label: t(lang, { id: 'Pencarian YouTube', en: enCards.traffic_sources.rows.yt_search.label }),
           value: is7d ? 27.4 : is28d ? 28.0 : 28.5,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'source_search',
         },
         {
           id: 'suggested',
-          label: t(lang, { id: 'Video yang Disarankan', en: 'Suggested Videos' }),
+          label: t(lang, { id: 'Video yang Disarankan', en: enCards.traffic_sources.rows.suggested.label }),
           value: is7d ? 25.1 : is28d ? 24.6 : 24.2,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'source_suggested',
         },
         {
           id: 'browse',
-          label: t(lang, { id: 'Fitur Jelajah', en: 'Browse Features' }),
+          label: t(lang, { id: 'Fitur Jelajah', en: enCards.traffic_sources.rows.browse.label }),
           value: is7d ? 20.6 : is28d ? 20.1 : 19.8,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'source_browse',
         },
         {
           id: 'external',
-          label: t(lang, { id: 'Sumber Eksternal', en: 'External Sources' }),
+          label: t(lang, { id: 'Sumber Eksternal', en: enCards.traffic_sources.rows.external.label }),
           value: is7d ? 11.9 : is28d ? 12.2 : 12.4,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'source_external',
         },
         {
           id: 'channel_pages',
-          label: t(lang, { id: 'Halaman Kanal', en: 'Channel Pages' }),
+          label: t(lang, { id: 'Halaman Kanal', en: enCards.traffic_sources.rows.channel_pages.label }),
           value: is7d ? 7.4 : is28d ? 7.5 : 7.6,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'source_channel',
         },
         {
           id: 'playlists',
-          label: t(lang, { id: 'Playlist', en: 'Playlists' }),
+          label: t(lang, { id: 'Playlist', en: enCards.traffic_sources.rows.playlists.label }),
           value: is7d ? 4.1 : is28d ? 4.2 : 4.2,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'source_playlist',
         },
         {
           id: 'notifications',
-          label: t(lang, { id: 'Notifikasi', en: 'Notifications' }),
+          label: t(lang, { id: 'Notifikasi', en: enCards.traffic_sources.rows.notifications.label }),
           value: is7d ? 2.3 : is28d ? 2.2 : 2.1,
           color: AUDIENCE_PALETTE.goldenYellow,
           iconKey: 'source_notifications',
         },
         {
           id: 'other_sources',
-          label: t(lang, { id: 'Sumber Lainnya', en: 'Other Sources' }),
+          label: t(lang, { id: 'Sumber Lainnya', en: enCards.traffic_sources.rows.other_sources.label }),
           value: is7d ? 1.2 : is28d ? 1.2 : 1.2,
           color: AUDIENCE_PALETTE.mintGreen,
           iconKey: 'source_other',
@@ -446,45 +451,45 @@ export function getAudienceAnalyticsCards(
     {
       id: 'device_type',
       number: '04',
-      title: t(lang, { id: 'Jenis Perangkat', en: 'Device Type' }),
+      title: t(lang, { id: 'Jenis Perangkat', en: enCards.device_type.title }),
       subtitle: t(lang, {
         id: 'Perangkat pemutaran penonton',
-        en: 'Devices used to watch your channel',
+        en: enCards.device_type.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'phone',
-          label: t(lang, { id: 'Ponsel', en: 'Phone' }),
+          label: t(lang, { id: 'Ponsel', en: enCards.device_type.rows.phone.label }),
           value: is7d ? 54.4 : is28d ? 53.5 : 52.8,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'device_phone',
         },
         {
           id: 'laptop',
-          label: t(lang, { id: 'Laptop', en: 'Laptop' }),
+          label: t(lang, { id: 'Laptop', en: enCards.device_type.rows.laptop.label }),
           value: is7d ? 15.8 : is28d ? 16.1 : 16.4,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'device_laptop',
         },
         {
           id: 'desktop',
-          label: t(lang, { id: 'Desktop', en: 'Desktop' }),
+          label: t(lang, { id: 'Desktop', en: enCards.device_type.rows.desktop.label }),
           value: is7d ? 12.0 : is28d ? 12.3 : 12.6,
           color: AUDIENCE_PALETTE.purple,
           iconKey: 'device_desktop',
         },
         {
           id: 'television',
-          label: t(lang, { id: 'Televisi', en: 'Television' }),
+          label: t(lang, { id: 'Televisi', en: enCards.device_type.rows.television.label }),
           value: is7d ? 10.9 : is28d ? 11.1 : 11.2,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'device_tv',
         },
         {
           id: 'tablet',
-          label: t(lang, { id: 'Tablet', en: 'Tablet' }),
+          label: t(lang, { id: 'Tablet', en: enCards.device_type.rows.tablet.label }),
           value: is7d ? 6.9 : is28d ? 7.0 : 7.0,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'device_tablet',
@@ -496,21 +501,21 @@ export function getAudienceAnalyticsCards(
     {
       id: 'age',
       number: '05',
-      title: t(lang, { id: 'Usia', en: 'Age' }),
+      title: t(lang, { id: 'Usia', en: enCards.age.title }),
       subtitle: t(lang, {
         id: 'Kelompok usia penonton aktif',
-        en: 'Audience age group breakdown',
+        en: enCards.age.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
-        { id: '13_17', label: '13–17', value: 8.5, color: AUDIENCE_PALETTE.mintGreen, iconKey: 'age_13_17' },
-        { id: '18_24', label: '18–24', value: 26.4, color: AUDIENCE_PALETTE.cyan, iconKey: 'age_18_24' },
-        { id: '25_34', label: '25–34', value: 32.8, color: AUDIENCE_PALETTE.electricBlue, iconKey: 'age_25_34' },
-        { id: '35_44', label: '35–44', value: 17.6, color: AUDIENCE_PALETTE.violet, iconKey: 'age_35_44' },
-        { id: '45_54', label: '45–54', value: 9.1, color: AUDIENCE_PALETTE.orange, iconKey: 'age_45_54' },
-        { id: '55_64', label: '55–64', value: 3.8, color: AUDIENCE_PALETTE.goldenYellow, iconKey: 'age_55_64' },
-        { id: '65_plus', label: '65+', value: 1.8, color: AUDIENCE_PALETTE.coral, iconKey: 'age_65_plus' },
+        { id: '13_17', label: enCards.age.rows['13_17'].label, value: 8.5, color: AUDIENCE_PALETTE.mintGreen, iconKey: 'age_13_17' },
+        { id: '18_24', label: enCards.age.rows['18_24'].label, value: 26.4, color: AUDIENCE_PALETTE.cyan, iconKey: 'age_18_24' },
+        { id: '25_34', label: enCards.age.rows['25_34'].label, value: 32.8, color: AUDIENCE_PALETTE.electricBlue, iconKey: 'age_25_34' },
+        { id: '35_44', label: enCards.age.rows['35_44'].label, value: 17.6, color: AUDIENCE_PALETTE.violet, iconKey: 'age_35_44' },
+        { id: '45_54', label: enCards.age.rows['45_54'].label, value: 9.1, color: AUDIENCE_PALETTE.orange, iconKey: 'age_45_54' },
+        { id: '55_64', label: enCards.age.rows['55_64'].label, value: 3.8, color: AUDIENCE_PALETTE.goldenYellow, iconKey: 'age_55_64' },
+        { id: '65_plus', label: enCards.age.rows['65_plus'].label, value: 1.8, color: AUDIENCE_PALETTE.coral, iconKey: 'age_65_plus' },
       ],
     },
 
@@ -520,11 +525,11 @@ export function getAudienceAnalyticsCards(
       number: '06',
       title: t(lang, {
         id: 'Bahasa Subtitel / CC Teratas',
-        en: 'Top Subtitle/CC Languages',
+        en: enCards.subtitle_languages.title,
       }),
       subtitle: t(lang, {
         id: 'Penggunaan teks terjemahan pada pemutar',
-        en: 'Most frequently enabled caption tracks',
+        en: enCards.subtitle_languages.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
@@ -532,7 +537,7 @@ export function getAudienceAnalyticsCards(
       rows: [
         {
           id: 'cc_en',
-          label: t(lang, { id: 'Inggris', en: 'English' }),
+          label: t(lang, { id: 'Inggris', en: enCards.subtitle_languages.rows.cc_en.label }),
           value: 38.5,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'cc_en',
@@ -540,7 +545,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_id',
-          label: t(lang, { id: 'Indonesia', en: 'Indonesian' }),
+          label: t(lang, { id: 'Indonesia', en: enCards.subtitle_languages.rows.cc_id.label }),
           value: 26.4,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'cc_id',
@@ -548,7 +553,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_jp',
-          label: t(lang, { id: 'Jepang', en: 'Japanese' }),
+          label: t(lang, { id: 'Jepang', en: enCards.subtitle_languages.rows.cc_jp.label }),
           value: 14.2,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'cc_jp',
@@ -556,7 +561,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_es',
-          label: t(lang, { id: 'Spanyol', en: 'Spanish' }),
+          label: t(lang, { id: 'Spanyol', en: enCards.subtitle_languages.rows.cc_es.label }),
           value: 6.8,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'cc_es',
@@ -564,7 +569,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_ko',
-          label: t(lang, { id: 'Korea', en: 'Korean' }),
+          label: t(lang, { id: 'Korea', en: enCards.subtitle_languages.rows.cc_ko.label }),
           value: 4.5,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'cc_ko',
@@ -572,7 +577,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_pt',
-          label: t(lang, { id: 'Portugis', en: 'Portuguese' }),
+          label: t(lang, { id: 'Portugis', en: enCards.subtitle_languages.rows.cc_pt.label }),
           value: 3.4,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'cc_pt',
@@ -580,7 +585,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_cn',
-          label: t(lang, { id: 'Mandarin / Tionghoa', en: 'Chinese' }),
+          label: t(lang, { id: 'Mandarin / Tionghoa', en: enCards.subtitle_languages.rows.cc_cn.label }),
           value: 2.6,
           color: AUDIENCE_PALETTE.coral,
           iconKey: 'cc_cn',
@@ -588,7 +593,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_th',
-          label: t(lang, { id: 'Thailand', en: 'Thai' }),
+          label: t(lang, { id: 'Thailand', en: enCards.subtitle_languages.rows.cc_th.label }),
           value: 1.8,
           color: AUDIENCE_PALETTE.goldenYellow,
           iconKey: 'cc_th',
@@ -596,7 +601,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_sa',
-          label: t(lang, { id: 'Arab', en: 'Arabic' }),
+          label: t(lang, { id: 'Arab', en: enCards.subtitle_languages.rows.cc_sa.label }),
           value: 1.1,
           color: AUDIENCE_PALETTE.purple,
           iconKey: 'cc_sa',
@@ -604,7 +609,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'cc_other',
-          label: t(lang, { id: 'Bahasa Lainnya', en: 'Other Languages' }),
+          label: t(lang, { id: 'Bahasa Lainnya', en: enCards.subtitle_languages.rows.cc_other.label }),
           value: 0.7,
           color: AUDIENCE_PALETTE.mintGreen,
           iconKey: 'cc_other',
@@ -619,25 +624,25 @@ export function getAudienceAnalyticsCards(
       number: '07',
       title: t(lang, {
         id: 'Waktu Tonton Pengikut',
-        en: 'Follower Watch Time',
+        en: enCards.subscriber_watch_time.title,
       }),
       subtitle: t(lang, {
         id: 'Proporsi durasi tonton berdasarkan status mengikuti',
-        en: 'Watch time split by follow status',
+        en: enCards.subscriber_watch_time.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'subscribed',
-          label: t(lang, { id: 'Sudah Mengikuti', en: 'Following' }),
+          label: t(lang, { id: 'Sudah Mengikuti', en: enCards.subscriber_watch_time.rows.subscribed.label }),
           value: is7d ? 38.4 : is28d ? 37.5 : 36.8,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'sub_yes',
         },
         {
           id: 'not_subscribed',
-          label: t(lang, { id: 'Belum Mengikuti', en: 'Not following' }),
+          label: t(lang, { id: 'Belum Mengikuti', en: enCards.subscriber_watch_time.rows.not_subscribed.label }),
           value: is7d ? 61.6 : is28d ? 62.5 : 63.2,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'sub_no',
@@ -651,25 +656,25 @@ export function getAudienceAnalyticsCards(
       number: '08',
       title: t(lang, {
         id: 'Penonton Kembali vs. Baru',
-        en: 'Returning vs. New Viewers',
+        en: enCards.returning_vs_new.title,
       }),
       subtitle: t(lang, {
         id: 'Retensi pemirsa setia dibanding jangkauan baru',
-        en: 'Loyal audience retention vs. new reach',
+        en: enCards.returning_vs_new.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'returning',
-          label: t(lang, { id: 'Penonton Kembali', en: 'Returning Viewers' }),
+          label: t(lang, { id: 'Penonton Kembali', en: enCards.returning_vs_new.rows.returning.label }),
           value: is7d ? 40.2 : is28d ? 39.4 : 38.6,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'viewer_returning',
         },
         {
           id: 'new',
-          label: t(lang, { id: 'Penonton Baru', en: 'New Viewers' }),
+          label: t(lang, { id: 'Penonton Baru', en: enCards.returning_vs_new.rows.new.label }),
           value: is7d ? 59.8 : is28d ? 60.6 : 61.4,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'viewer_new',
@@ -681,19 +686,19 @@ export function getAudienceAnalyticsCards(
     {
       id: 'viewer_activity',
       number: '09',
-      title: t(lang, { id: 'Aktivitas Penonton', en: 'Viewer Activity' }),
+      title: t(lang, { id: 'Aktivitas Penonton', en: enCards.viewer_activity.title }),
       subtitle: t(lang, {
         id: 'Indeks aktivitas relatif harian (skala 0–100)',
-        en: 'Relative daily activity index (0–100 scale)',
+        en: enCards.viewer_activity.subtitle,
       }),
       metricMode: 'activity_index',
       visualType: 'weekly_chart',
-      peakBadge: t(lang, { id: 'Puncak: Sabtu (96)', en: 'Peak: Saturday (96)' }),
+      peakBadge: t(lang, { id: 'Puncak: Sabtu (96)', en: enCards.viewer_activity.peakBadge }),
       rows: [
         {
           id: 'mon',
-          label: t(lang, { id: 'Senin', en: 'Monday' }),
-          shortLabel: t(lang, { id: 'Sen', en: 'Mon' }),
+          label: t(lang, { id: 'Senin', en: enCards.viewer_activity.rows.mon.label }),
+          shortLabel: t(lang, { id: 'Sen', en: enCards.viewer_activity.rows.mon.shortLabel }),
           value: 62,
           displayValue: '62 idx',
           color: AUDIENCE_PALETTE.electricBlue,
@@ -701,8 +706,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'tue',
-          label: t(lang, { id: 'Selasa', en: 'Tuesday' }),
-          shortLabel: t(lang, { id: 'Sel', en: 'Tue' }),
+          label: t(lang, { id: 'Selasa', en: enCards.viewer_activity.rows.tue.label }),
+          shortLabel: t(lang, { id: 'Sel', en: enCards.viewer_activity.rows.tue.shortLabel }),
           value: 75,
           displayValue: '75 idx',
           color: AUDIENCE_PALETTE.cyan,
@@ -710,8 +715,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'wed',
-          label: t(lang, { id: 'Rabu', en: 'Wednesday' }),
-          shortLabel: t(lang, { id: 'Rab', en: 'Wed' }),
+          label: t(lang, { id: 'Rabu', en: enCards.viewer_activity.rows.wed.label }),
+          shortLabel: t(lang, { id: 'Rab', en: enCards.viewer_activity.rows.wed.shortLabel }),
           value: 83,
           displayValue: '83 idx',
           color: AUDIENCE_PALETTE.emerald,
@@ -719,8 +724,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'thu',
-          label: t(lang, { id: 'Kamis', en: 'Thursday' }),
-          shortLabel: t(lang, { id: 'Kam', en: 'Thu' }),
+          label: t(lang, { id: 'Kamis', en: enCards.viewer_activity.rows.thu.label }),
+          shortLabel: t(lang, { id: 'Kam', en: enCards.viewer_activity.rows.thu.shortLabel }),
           value: 69,
           displayValue: '69 idx',
           color: AUDIENCE_PALETTE.violet,
@@ -728,8 +733,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'fri',
-          label: t(lang, { id: 'Jumat', en: 'Friday' }),
-          shortLabel: t(lang, { id: 'Jum', en: 'Fri' }),
+          label: t(lang, { id: 'Jumat', en: enCards.viewer_activity.rows.fri.label }),
+          shortLabel: t(lang, { id: 'Jum', en: enCards.viewer_activity.rows.fri.shortLabel }),
           value: 91,
           displayValue: '91 idx',
           color: AUDIENCE_PALETTE.orange,
@@ -737,8 +742,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'sat',
-          label: t(lang, { id: 'Sabtu', en: 'Saturday' }),
-          shortLabel: t(lang, { id: 'Sab', en: 'Sat' }),
+          label: t(lang, { id: 'Sabtu', en: enCards.viewer_activity.rows.sat.label }),
+          shortLabel: t(lang, { id: 'Sab', en: enCards.viewer_activity.rows.sat.shortLabel }),
           value: 96,
           displayValue: '96 idx',
           color: AUDIENCE_PALETTE.softPink,
@@ -747,8 +752,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'sun',
-          label: t(lang, { id: 'Minggu', en: 'Sunday' }),
-          shortLabel: t(lang, { id: 'Min', en: 'Sun' }),
+          label: t(lang, { id: 'Minggu', en: enCards.viewer_activity.rows.sun.label }),
+          shortLabel: t(lang, { id: 'Min', en: enCards.viewer_activity.rows.sun.shortLabel }),
           value: 87,
           displayValue: '87 idx',
           color: AUDIENCE_PALETTE.goldenYellow,
@@ -763,20 +768,20 @@ export function getAudienceAnalyticsCards(
       number: '10',
       title: t(lang, {
         id: 'Jam Menonton Paling Aktif',
-        en: 'Most Active Viewing Hours',
+        en: enCards.active_hours.title,
       }),
       subtitle: t(lang, {
         id: 'Indeks kepadatan penonton per blok 4 jam (waktu lokal)',
-        en: 'Relative viewing density index per 4-hour block',
+        en: enCards.active_hours.subtitle,
       }),
       metricMode: 'activity_index',
       visualType: 'hourly_chart',
-      peakBadge: t(lang, { id: 'Puncak: 20:00–24:00', en: 'Peak: 20:00–24:00' }),
+      peakBadge: t(lang, { id: 'Puncak: 20:00–24:00', en: enCards.active_hours.peakBadge }),
       rows: [
         {
           id: 'h00_04',
-          label: '00:00–04:00',
-          shortLabel: '00-04',
+          label: enCards.active_hours.rows.h00_04.label,
+          shortLabel: enCards.active_hours.rows.h00_04.shortLabel,
           value: 12,
           displayValue: '12 idx',
           color: AUDIENCE_PALETTE.purple,
@@ -784,8 +789,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'h04_08',
-          label: '04:00–08:00',
-          shortLabel: '04-08',
+          label: enCards.active_hours.rows.h04_08.label,
+          shortLabel: enCards.active_hours.rows.h04_08.shortLabel,
           value: 8,
           displayValue: '8 idx',
           color: AUDIENCE_PALETTE.mintGreen,
@@ -793,8 +798,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'h08_12',
-          label: '08:00–12:00',
-          shortLabel: '08-12',
+          label: enCards.active_hours.rows.h08_12.label,
+          shortLabel: enCards.active_hours.rows.h08_12.shortLabel,
           value: 18,
           displayValue: '18 idx',
           color: AUDIENCE_PALETTE.goldenYellow,
@@ -802,8 +807,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'h12_16',
-          label: '12:00–16:00',
-          shortLabel: '12-16',
+          label: enCards.active_hours.rows.h12_16.label,
+          shortLabel: enCards.active_hours.rows.h12_16.shortLabel,
           value: 32,
           displayValue: '32 idx',
           color: AUDIENCE_PALETTE.orange,
@@ -811,8 +816,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'h16_20',
-          label: '16:00–20:00',
-          shortLabel: '16-20',
+          label: enCards.active_hours.rows.h16_20.label,
+          shortLabel: enCards.active_hours.rows.h16_20.shortLabel,
           value: 76,
           displayValue: '76 idx',
           color: AUDIENCE_PALETTE.cyan,
@@ -820,8 +825,8 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'h20_24',
-          label: '20:00–24:00',
-          shortLabel: '20-24',
+          label: enCards.active_hours.rows.h20_24.label,
+          shortLabel: enCards.active_hours.rows.h20_24.shortLabel,
           value: 100,
           displayValue: '100 idx',
           color: AUDIENCE_PALETTE.softPink,
@@ -835,52 +840,52 @@ export function getAudienceAnalyticsCards(
     {
       id: 'viewer_interests',
       number: '11',
-      title: t(lang, { id: 'Minat Penonton', en: 'Viewer Interests' }),
+      title: t(lang, { id: 'Minat Penonton', en: enCards.viewer_interests.title }),
       subtitle: t(lang, {
         id: 'Kategori konten paling diminati audiens Anda',
-        en: 'Most popular content categories among viewers',
+        en: enCards.viewer_interests.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'gaming',
-          label: t(lang, { id: 'Gaming', en: 'Gaming' }),
+          label: t(lang, { id: 'Gaming', en: enCards.viewer_interests.rows.gaming.label }),
           value: 32.5,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'interest_gaming',
         },
         {
           id: 'technology',
-          label: t(lang, { id: 'Teknologi', en: 'Technology' }),
+          label: t(lang, { id: 'Teknologi', en: enCards.viewer_interests.rows.technology.label }),
           value: 21.8,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'interest_tech',
         },
         {
           id: 'entertainment',
-          label: t(lang, { id: 'Hiburan', en: 'Entertainment' }),
+          label: t(lang, { id: 'Hiburan', en: enCards.viewer_interests.rows.entertainment.label }),
           value: 17.4,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'interest_entertainment',
         },
         {
           id: 'animation',
-          label: t(lang, { id: 'Animasi', en: 'Animation' }),
+          label: t(lang, { id: 'Animasi', en: enCards.viewer_interests.rows.animation.label }),
           value: 12.6,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'interest_animation',
         },
         {
           id: 'music',
-          label: t(lang, { id: 'Musik', en: 'Music' }),
+          label: t(lang, { id: 'Musik', en: enCards.viewer_interests.rows.music.label }),
           value: 9.2,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'interest_music',
         },
         {
           id: 'education',
-          label: t(lang, { id: 'Edukasi', en: 'Education' }),
+          label: t(lang, { id: 'Edukasi', en: enCards.viewer_interests.rows.education.label }),
           value: 6.5,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'interest_education',
@@ -892,22 +897,22 @@ export function getAudienceAnalyticsCards(
     {
       id: 'operating_systems',
       number: '12',
-      title: t(lang, { id: 'Sistem Operasi', en: 'Operating Systems' }),
+      title: t(lang, { id: 'Sistem Operasi', en: enCards.operating_systems.title }),
       subtitle: t(lang, {
         id: 'Platform sistem operasi perangkat pemirsa',
-        en: 'Platforms used across viewer sessions',
+        en: enCards.operating_systems.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
-        { id: 'android', label: 'Android', value: 54.2, color: AUDIENCE_PALETTE.emerald, iconKey: 'os_android' },
-        { id: 'windows', label: 'Windows', value: 23.6, color: AUDIENCE_PALETTE.electricBlue, iconKey: 'os_windows' },
-        { id: 'ios', label: 'iOS', value: 12.4, color: AUDIENCE_PALETTE.cyan, iconKey: 'os_ios' },
-        { id: 'macos', label: 'macOS', value: 6.8, color: AUDIENCE_PALETTE.violet, iconKey: 'os_macos' },
-        { id: 'linux', label: 'Linux', value: 2.0, color: AUDIENCE_PALETTE.orange, iconKey: 'os_linux' },
+        { id: 'android', label: enCards.operating_systems.rows.android.label, value: 54.2, color: AUDIENCE_PALETTE.emerald, iconKey: 'os_android' },
+        { id: 'windows', label: enCards.operating_systems.rows.windows.label, value: 23.6, color: AUDIENCE_PALETTE.electricBlue, iconKey: 'os_windows' },
+        { id: 'ios', label: enCards.operating_systems.rows.ios.label, value: 12.4, color: AUDIENCE_PALETTE.cyan, iconKey: 'os_ios' },
+        { id: 'macos', label: enCards.operating_systems.rows.macos.label, value: 6.8, color: AUDIENCE_PALETTE.violet, iconKey: 'os_macos' },
+        { id: 'linux', label: enCards.operating_systems.rows.linux.label, value: 2.0, color: AUDIENCE_PALETTE.orange, iconKey: 'os_linux' },
         {
           id: 'os_other',
-          label: t(lang, { id: 'Lainnya', en: 'Other' }),
+          label: t(lang, { id: 'Lainnya', en: enCards.operating_systems.rows.os_other.label }),
           value: 1.0,
           color: AUDIENCE_PALETTE.mintGreen,
           iconKey: 'os_other',
@@ -921,44 +926,44 @@ export function getAudienceAnalyticsCards(
       number: '13',
       title: t(lang, {
         id: 'Durasi Menonton Rata-Rata',
-        en: 'Average Viewing Duration',
+        en: enCards.average_duration.title,
       }),
       subtitle: t(lang, {
         id: 'Distribusi panjang sesi tonton penonton',
-        en: 'Distribution of audience session lengths',
+        en: enCards.average_duration.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'duration_chart',
-      peakBadge: t(lang, { id: 'Dominan: 5–10 mnt', en: 'Sweet spot: 5–10 min' }),
+      peakBadge: t(lang, { id: 'Dominan: 5–10 mnt', en: enCards.average_duration.peakBadge }),
       rows: [
         {
           id: 'under_1',
-          label: t(lang, { id: 'Di bawah 1 menit', en: 'Under 1 minute' }),
-          shortLabel: '<1m',
+          label: t(lang, { id: 'Di bawah 1 menit', en: enCards.average_duration.rows.under_1.label }),
+          shortLabel: enCards.average_duration.rows.under_1.shortLabel,
           value: 12.5,
           color: AUDIENCE_PALETTE.coral,
           iconKey: 'dur_short',
         },
         {
           id: '1_3',
-          label: t(lang, { id: '1–3 menit', en: '1–3 minutes' }),
-          shortLabel: '1-3m',
+          label: t(lang, { id: '1–3 menit', en: enCards.average_duration.rows['1_3'].label }),
+          shortLabel: enCards.average_duration.rows['1_3'].shortLabel,
           value: 18.4,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'dur_short',
         },
         {
           id: '3_5',
-          label: t(lang, { id: '3–5 menit', en: '3–5 minutes' }),
-          shortLabel: '3-5m',
+          label: t(lang, { id: '3–5 menit', en: enCards.average_duration.rows['3_5'].label }),
+          shortLabel: enCards.average_duration.rows['3_5'].shortLabel,
           value: 24.6,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'dur_medium',
         },
         {
           id: '5_10',
-          label: t(lang, { id: '5–10 menit', en: '5–10 minutes' }),
-          shortLabel: '5-10m',
+          label: t(lang, { id: '5–10 menit', en: enCards.average_duration.rows['5_10'].label }),
+          shortLabel: enCards.average_duration.rows['5_10'].shortLabel,
           value: 27.8,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'dur_medium',
@@ -966,16 +971,16 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: '10_20',
-          label: t(lang, { id: '10–20 menit', en: '10–20 minutes' }),
-          shortLabel: '10-20m',
+          label: t(lang, { id: '10–20 menit', en: enCards.average_duration.rows['10_20'].label }),
+          shortLabel: enCards.average_duration.rows['10_20'].shortLabel,
           value: 12.2,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'dur_long',
         },
         {
           id: 'over_20',
-          label: t(lang, { id: 'Lebih dari 20 menit', en: 'Over 20 minutes' }),
-          shortLabel: '>20m',
+          label: t(lang, { id: 'Lebih dari 20 menit', en: enCards.average_duration.rows.over_20.label }),
+          shortLabel: enCards.average_duration.rows.over_20.shortLabel,
           value: 4.5,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'dur_long',
@@ -987,45 +992,45 @@ export function getAudienceAnalyticsCards(
     {
       id: 'viewing_frequency',
       number: '14',
-      title: t(lang, { id: 'Frekuensi Menonton', en: 'Viewing Frequency' }),
+      title: t(lang, { id: 'Frekuensi Menonton', en: enCards.viewing_frequency.title }),
       subtitle: t(lang, {
         id: 'Seberapa sering audiens kembali menonton kanal',
-        en: 'How often viewers return to watch',
+        en: enCards.viewing_frequency.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'daily',
-          label: t(lang, { id: 'Setiap hari', en: 'Daily' }),
+          label: t(lang, { id: 'Setiap hari', en: enCards.viewing_frequency.rows.daily.label }),
           value: 18.5,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'freq_daily',
         },
         {
           id: 'several_week',
-          label: t(lang, { id: 'Beberapa kali seminggu', en: 'Several times a week' }),
+          label: t(lang, { id: 'Beberapa kali seminggu', en: enCards.viewing_frequency.rows.several_week.label }),
           value: 34.2,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'freq_often',
         },
         {
           id: 'weekly',
-          label: t(lang, { id: 'Mingguan', en: 'Weekly' }),
+          label: t(lang, { id: 'Mingguan', en: enCards.viewing_frequency.rows.weekly.label }),
           value: 26.8,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'freq_weekly',
         },
         {
           id: 'several_month',
-          label: t(lang, { id: 'Beberapa kali sebulan', en: 'Several times a month' }),
+          label: t(lang, { id: 'Beberapa kali sebulan', en: enCards.viewing_frequency.rows.several_month.label }),
           value: 13.5,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'freq_monthly',
         },
         {
           id: 'rarely',
-          label: t(lang, { id: 'Jarang', en: 'Rarely' }),
+          label: t(lang, { id: 'Jarang', en: enCards.viewing_frequency.rows.rarely.label }),
           value: 7.0,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'freq_rarely',
@@ -1037,52 +1042,52 @@ export function getAudienceAnalyticsCards(
     {
       id: 'content_discovery',
       number: '15',
-      title: t(lang, { id: 'Penemuan Konten', en: 'Content Discovery' }),
+      title: t(lang, { id: 'Penemuan Konten', en: enCards.content_discovery.title }),
       subtitle: t(lang, {
         id: 'Jalur pemirsa menemukan masing-masing video',
-        en: 'How viewers discover individual videos',
+        en: enCards.content_discovery.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'search_results',
-          label: t(lang, { id: 'Hasil Pencarian', en: 'Search Results' }),
+          label: t(lang, { id: 'Hasil Pencarian', en: enCards.content_discovery.rows.search_results.label }),
           value: 30.5,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'source_search',
         },
         {
           id: 'recommendations',
-          label: t(lang, { id: 'Rekomendasi', en: 'Recommendations' }),
+          label: t(lang, { id: 'Rekomendasi', en: enCards.content_discovery.rows.recommendations.label }),
           value: 26.4,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'source_suggested',
         },
         {
           id: 'home_feed',
-          label: t(lang, { id: 'Umpan Beranda', en: 'Home Feed' }),
+          label: t(lang, { id: 'Umpan Beranda', en: enCards.content_discovery.rows.home_feed.label }),
           value: 18.8,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'source_home',
         },
         {
           id: 'shared_links',
-          label: t(lang, { id: 'Tautan Dibagikan', en: 'Shared Links' }),
+          label: t(lang, { id: 'Tautan Dibagikan', en: enCards.content_discovery.rows.shared_links.label }),
           value: 11.2,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'source_shared',
         },
         {
           id: 'disc_playlists',
-          label: t(lang, { id: 'Playlist', en: 'Playlists' }),
+          label: t(lang, { id: 'Playlist', en: enCards.content_discovery.rows.disc_playlists.label }),
           value: 7.6,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'source_playlist',
         },
         {
           id: 'channel_profile',
-          label: t(lang, { id: 'Profil Kanal', en: 'Channel Profile' }),
+          label: t(lang, { id: 'Profil Kanal', en: enCards.content_discovery.rows.channel_profile.label }),
           value: 5.5,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'source_channel',
@@ -1094,45 +1099,45 @@ export function getAudienceAnalyticsCards(
     {
       id: 'audience_engagement',
       number: '16',
-      title: t(lang, { id: 'Interaksi Audiens', en: 'Audience Engagement' }),
+      title: t(lang, { id: 'Interaksi Audiens', en: enCards.audience_engagement.title }),
       subtitle: t(lang, {
         id: 'Pola partisipasi dan interaksi penonton',
-        en: 'Breakdown of viewer interaction actions',
+        en: enCards.audience_engagement.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'likes',
-          label: t(lang, { id: 'Suka', en: 'Likes' }),
+          label: t(lang, { id: 'Suka', en: enCards.audience_engagement.rows.likes.label }),
           value: 42.5,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'eng_likes',
         },
         {
           id: 'comments',
-          label: t(lang, { id: 'Komentar', en: 'Comments' }),
+          label: t(lang, { id: 'Komentar', en: enCards.audience_engagement.rows.comments.label }),
           value: 23.4,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'eng_comments',
         },
         {
           id: 'shares',
-          label: t(lang, { id: 'Bagikan', en: 'Shares' }),
+          label: t(lang, { id: 'Bagikan', en: enCards.audience_engagement.rows.shares.label }),
           value: 18.6,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'eng_shares',
         },
         {
           id: 'playlist_saves',
-          label: t(lang, { id: 'Simpan ke Playlist', en: 'Playlist Saves' }),
+          label: t(lang, { id: 'Simpan ke Playlist', en: enCards.audience_engagement.rows.playlist_saves.label }),
           value: 9.8,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'eng_saves',
         },
         {
           id: 'other_interactions',
-          label: t(lang, { id: 'Interaksi Lainnya', en: 'Other Interactions' }),
+          label: t(lang, { id: 'Interaksi Lainnya', en: enCards.audience_engagement.rows.other_interactions.label }),
           value: 5.7,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'eng_other',
@@ -1146,32 +1151,32 @@ export function getAudienceAnalyticsCards(
       number: '17',
       title: t(lang, {
         id: 'Tipe Lokasi Penonton',
-        en: 'Viewer Location Type',
+        en: enCards.location_type.title,
       }),
       subtitle: t(lang, {
         id: 'Karakteristik lingkungan tempat tinggal pemirsa',
-        en: 'Geographical environment of viewers',
+        en: enCards.location_type.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
       rows: [
         {
           id: 'urban',
-          label: t(lang, { id: 'Perkotaan (Urban)', en: 'Urban' }),
+          label: t(lang, { id: 'Perkotaan (Urban)', en: enCards.location_type.rows.urban.label }),
           value: 58.5,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'loc_urban',
         },
         {
           id: 'suburban',
-          label: t(lang, { id: 'Pinggiran Kota (Suburban)', en: 'Suburban' }),
+          label: t(lang, { id: 'Pinggiran Kota (Suburban)', en: enCards.location_type.rows.suburban.label }),
           value: 27.4,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'loc_suburban',
         },
         {
           id: 'rural',
-          label: t(lang, { id: 'Pedesaan (Rural)', en: 'Rural' }),
+          label: t(lang, { id: 'Pedesaan (Rural)', en: enCards.location_type.rows.rural.label }),
           value: 14.1,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'loc_rural',
@@ -1183,10 +1188,10 @@ export function getAudienceAnalyticsCards(
     {
       id: 'audience_language',
       number: '18',
-      title: t(lang, { id: 'Bahasa Audiens', en: 'Audience Language' }),
+      title: t(lang, { id: 'Bahasa Audiens', en: enCards.audience_language.title }),
       subtitle: t(lang, {
         id: 'Bahasa utama yang dituturkan/dipilih (terpisah dari subtitel)',
-        en: 'Primary spoken/selected language (independent of captions)',
+        en: enCards.audience_language.subtitle,
       }),
       metricMode: 'percentage',
       visualType: 'bars',
@@ -1194,7 +1199,7 @@ export function getAudienceAnalyticsCards(
       rows: [
         {
           id: 'lang_en',
-          label: t(lang, { id: 'Inggris', en: 'English' }),
+          label: t(lang, { id: 'Inggris', en: enCards.audience_language.rows.lang_en.label }),
           value: 35.5,
           color: AUDIENCE_PALETTE.electricBlue,
           iconKey: 'lang_en',
@@ -1202,7 +1207,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_id',
-          label: t(lang, { id: 'Indonesia', en: 'Indonesian' }),
+          label: t(lang, { id: 'Indonesia', en: enCards.audience_language.rows.lang_id.label }),
           value: 29.8,
           color: AUDIENCE_PALETTE.cyan,
           iconKey: 'lang_id',
@@ -1210,7 +1215,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_jp',
-          label: t(lang, { id: 'Jepang', en: 'Japanese' }),
+          label: t(lang, { id: 'Jepang', en: enCards.audience_language.rows.lang_jp.label }),
           value: 13.2,
           color: AUDIENCE_PALETTE.softPink,
           iconKey: 'lang_jp',
@@ -1218,7 +1223,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_es',
-          label: t(lang, { id: 'Spanyol', en: 'Spanish' }),
+          label: t(lang, { id: 'Spanyol', en: enCards.audience_language.rows.lang_es.label }),
           value: 6.4,
           color: AUDIENCE_PALETTE.orange,
           iconKey: 'lang_es',
@@ -1226,7 +1231,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_ko',
-          label: t(lang, { id: 'Korea', en: 'Korean' }),
+          label: t(lang, { id: 'Korea', en: enCards.audience_language.rows.lang_ko.label }),
           value: 4.6,
           color: AUDIENCE_PALETTE.violet,
           iconKey: 'lang_ko',
@@ -1234,7 +1239,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_pt',
-          label: t(lang, { id: 'Portugis', en: 'Portuguese' }),
+          label: t(lang, { id: 'Portugis', en: enCards.audience_language.rows.lang_pt.label }),
           value: 3.8,
           color: AUDIENCE_PALETTE.emerald,
           iconKey: 'lang_pt',
@@ -1242,7 +1247,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_cn',
-          label: t(lang, { id: 'Mandarin / Tionghoa', en: 'Chinese' }),
+          label: t(lang, { id: 'Mandarin / Tionghoa', en: enCards.audience_language.rows.lang_cn.label }),
           value: 2.9,
           color: AUDIENCE_PALETTE.coral,
           iconKey: 'lang_cn',
@@ -1250,7 +1255,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_th',
-          label: t(lang, { id: 'Thailand', en: 'Thai' }),
+          label: t(lang, { id: 'Thailand', en: enCards.audience_language.rows.lang_th.label }),
           value: 1.9,
           color: AUDIENCE_PALETTE.goldenYellow,
           iconKey: 'lang_th',
@@ -1258,7 +1263,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_sa',
-          label: t(lang, { id: 'Arab', en: 'Arabic' }),
+          label: t(lang, { id: 'Arab', en: enCards.audience_language.rows.lang_sa.label }),
           value: 1.2,
           color: AUDIENCE_PALETTE.purple,
           iconKey: 'lang_sa',
@@ -1266,7 +1271,7 @@ export function getAudienceAnalyticsCards(
         },
         {
           id: 'lang_other',
-          label: t(lang, { id: 'Lainnya', en: 'Other' }),
+          label: t(lang, { id: 'Lainnya', en: enCards.audience_language.rows.lang_other.label }),
           value: 0.7,
           color: AUDIENCE_PALETTE.mintGreen,
           iconKey: 'lang_other',
@@ -1307,7 +1312,10 @@ export function getAudienceAnalyticsCards(
         ...card,
         peakBadge: t(lang, {
           id: `Puncak: ${updatedRows[bestI].label} (${updatedRows[bestI].value})`,
-          en: `Peak: ${updatedRows[bestI].label} (${updatedRows[bestI].value})`,
+          en: formatMessage(enAnalytics.peakActivityBadgeTemplate, {
+            label: updatedRows[bestI].label,
+            value: updatedRows[bestI].value,
+          }),
         }),
         rows: updatedRows,
       };
@@ -1326,7 +1334,9 @@ export function getAudienceAnalyticsCards(
         ...card,
         peakBadge: t(lang, {
           id: `Puncak: ${hourLabels[peakHourIdx] || '20:00–24:00'}`,
-          en: `Peak: ${hourLabels[peakHourIdx] || '20:00–24:00'}`,
+          en: formatMessage(enAnalytics.peakHourBadgeTemplate, {
+            range: hourLabels[peakHourIdx] || enCards.active_hours.rows.h20_24.label,
+          }),
         }),
         rows: updatedRows,
       };

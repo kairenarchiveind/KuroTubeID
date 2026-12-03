@@ -843,7 +843,7 @@ const WatchPageInner: React.FC = () => {
     lastFlushMs: number;
   }>({ watchedSec: 0, maxReachedSec: 0, lastTickMs: 0, lastFlushMs: 0 });
 
-  const fallbackVideo = useMemo(() => getPlayableVideoById(id), [id]);
+  const fallbackVideo = useMemo(() => getPlayableVideoById(id, language), [id, language]);
   const activeVideo: VideoItem = useMemo(() => {
     if (dbVideo) return dbVideo;
     return {
@@ -1146,10 +1146,10 @@ const WatchPageInner: React.FC = () => {
         if (dbRelated.length > 0) {
           setRelatedVideos(dbRelated.map((d) => toVideoItem(d, language)));
         } else {
-          setRelatedVideos(getRelatedPlayableVideos(fallbackVideo.id));
+          setRelatedVideos(getRelatedPlayableVideos(fallbackVideo.id, language));
         }
       } catch {
-        if (active) setRelatedVideos(getRelatedPlayableVideos(fallbackVideo.id));
+        if (active) setRelatedVideos(getRelatedPlayableVideos(fallbackVideo.id, language));
       } finally {
         if (active) setIsDetailsLoading(false);
       }

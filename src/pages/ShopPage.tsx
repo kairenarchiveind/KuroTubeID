@@ -50,7 +50,7 @@ import { SingleStickerSvg } from '../components/gamification/StickerPackArt';
 import { ShopCategoryCarousel } from '../components/gamification/ShopCategoryCarousel';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { getMascotCostumeDef } from '../components/mascot/costumeCatalog';
-import { tx, txf } from '../i18n';
+import { enSeed, tx, txf } from '../i18n';
 
 type ShopSortMode = 'featured' | 'price_asc' | 'price_desc' | 'rarity';
 type DanmuSpeedMode = 'slow' | 'normal' | 'turbo';
@@ -64,20 +64,20 @@ interface FlyingDanmuShot {
 }
 
 const SHOP_CATEGORIES: { id: 'all' | ShopCategory; labelId: string; labelEn: string }[] = [
-  { id: 'all', labelId: 'Semua', labelEn: 'All' },
-  { id: 'mascot_outfit', labelId: 'Kostum Kuro', labelEn: 'Outfits' },
-  { id: 'avatar_frame', labelId: 'Bingkai', labelEn: 'Frames' },
-  { id: 'profile_theme', labelId: 'Tema', labelEn: 'Themes' },
-  { id: 'danmaku_style', labelId: 'Danmaku', labelEn: 'Danmaku' },
-  { id: 'sticker_pack', labelId: 'Stiker', labelEn: 'Stickers' },
-  { id: 'consumable', labelId: 'Item Utilitas', labelEn: 'Utility Items' },
+  { id: 'all', labelId: 'Semua', labelEn: enSeed.ui.shopPage.categories.all },
+  { id: 'mascot_outfit', labelId: 'Kostum Kuro', labelEn: enSeed.ui.shopPage.categories.mascot_outfit },
+  { id: 'avatar_frame', labelId: 'Bingkai', labelEn: enSeed.ui.shopPage.categories.avatar_frame },
+  { id: 'profile_theme', labelId: 'Tema', labelEn: enSeed.ui.shopPage.categories.profile_theme },
+  { id: 'danmaku_style', labelId: 'Danmaku', labelEn: enSeed.ui.shopPage.categories.danmaku_style },
+  { id: 'sticker_pack', labelId: 'Stiker', labelEn: enSeed.ui.shopPage.categories.sticker_pack },
+  { id: 'consumable', labelId: 'Item Utilitas', labelEn: enSeed.ui.shopPage.categories.consumable },
 ];
 
 const SORT_OPTIONS: { id: ShopSortMode; labelId: string; labelEn: string }[] = [
-  { id: 'featured', labelId: 'Rekomendasi', labelEn: 'Featured' },
-  { id: 'price_asc', labelId: 'Termurah', labelEn: 'Low Price' },
-  { id: 'price_desc', labelId: 'Termahal', labelEn: 'High Price' },
-  { id: 'rarity', labelId: 'Langka+', labelEn: 'Top Rarity' },
+  { id: 'featured', labelId: 'Rekomendasi', labelEn: enSeed.ui.shopPage.sortOptions.featured },
+  { id: 'price_asc', labelId: 'Termurah', labelEn: enSeed.ui.shopPage.sortOptions.price_asc },
+  { id: 'price_desc', labelId: 'Termahal', labelEn: enSeed.ui.shopPage.sortOptions.price_desc },
+  { id: 'rarity', labelId: 'Langka+', labelEn: enSeed.ui.shopPage.sortOptions.rarity },
 ];
 
 const RARITY_RANK: Record<BadgeRarity, number> = {
@@ -96,23 +96,23 @@ const MASCOT_EXPRESSIONS: {
   labelEn: string;
   activeClass: string;
 }[] = [
-  { id: 'happy', labelId: 'Senang', labelEn: 'Happy', activeClass: 'bg-[#2596be] border-[#38bdf8] text-[#040812]' },
-  { id: 'excited', labelId: 'Antusias', labelEn: 'Excited', activeClass: 'bg-[#facc15] border-[#fde047] text-[#140e02]' },
-  { id: 'angry', labelId: 'Marah', labelEn: 'Angry', activeClass: 'bg-[#dc2626] border-[#f87171] text-white' },
-  { id: 'sad', labelId: 'Sedih', labelEn: 'Sad', activeClass: 'bg-[#0284c7] border-[#38bdf8] text-white' },
-  { id: 'love', labelId: 'Suka', labelEn: 'Love', activeClass: 'bg-[#db2777] border-[#f472b6] text-white' },
-  { id: 'winking', labelId: 'Kedip', labelEn: 'Wink', activeClass: 'bg-[#0ea5e9] border-[#7dd3fc] text-[#040812]' },
-  { id: 'surprised', labelId: 'Kaget', labelEn: 'Shocked', activeClass: 'bg-[#f59e0b] border-[#fbbf24] text-[#140e02]' },
-  { id: 'scared', labelId: 'Takut', labelEn: 'Scared', activeClass: 'bg-[#4f46e5] border-[#818cf8] text-white' },
-  { id: 'sleeping', labelId: 'Tidur', labelEn: 'Sleepy', activeClass: 'bg-[#64748b] border-[#94a3b8] text-white' },
-  { id: 'thumbs-up', labelId: 'Mantap', labelEn: 'Nice', activeClass: 'bg-[#10b981] border-[#34d399] text-[#04120c]' },
-  { id: 'costume', labelId: 'Kostum', labelEn: 'Default', activeClass: 'bg-[#7c3aed] border-[#a78bfa] text-white' },
+  { id: 'happy', labelId: 'Senang', labelEn: enSeed.ui.shopPage.mascotExpressions.happy, activeClass: 'bg-[#2596be] border-[#38bdf8] text-[#040812]' },
+  { id: 'excited', labelId: 'Antusias', labelEn: enSeed.ui.shopPage.mascotExpressions.excited, activeClass: 'bg-[#facc15] border-[#fde047] text-[#140e02]' },
+  { id: 'angry', labelId: 'Marah', labelEn: enSeed.ui.shopPage.mascotExpressions.angry, activeClass: 'bg-[#dc2626] border-[#f87171] text-white' },
+  { id: 'sad', labelId: 'Sedih', labelEn: enSeed.ui.shopPage.mascotExpressions.sad, activeClass: 'bg-[#0284c7] border-[#38bdf8] text-white' },
+  { id: 'love', labelId: 'Suka', labelEn: enSeed.ui.shopPage.mascotExpressions.love, activeClass: 'bg-[#db2777] border-[#f472b6] text-white' },
+  { id: 'winking', labelId: 'Kedip', labelEn: enSeed.ui.shopPage.mascotExpressions.winking, activeClass: 'bg-[#0ea5e9] border-[#7dd3fc] text-[#040812]' },
+  { id: 'surprised', labelId: 'Kaget', labelEn: enSeed.ui.shopPage.mascotExpressions.surprised, activeClass: 'bg-[#f59e0b] border-[#fbbf24] text-[#140e02]' },
+  { id: 'scared', labelId: 'Takut', labelEn: enSeed.ui.shopPage.mascotExpressions.scared, activeClass: 'bg-[#4f46e5] border-[#818cf8] text-white' },
+  { id: 'sleeping', labelId: 'Tidur', labelEn: enSeed.ui.shopPage.mascotExpressions.sleeping, activeClass: 'bg-[#64748b] border-[#94a3b8] text-white' },
+  { id: 'thumbs-up', labelId: 'Mantap', labelEn: enSeed.ui.shopPage.mascotExpressions['thumbs-up'], activeClass: 'bg-[#10b981] border-[#34d399] text-[#04120c]' },
+  { id: 'costume', labelId: 'Kostum', labelEn: enSeed.ui.shopPage.mascotExpressions.costume, activeClass: 'bg-[#7c3aed] border-[#a78bfa] text-white' },
 ];
 
 const FRAME_BACKDROP_OPTIONS: { id: FrameBackdropTone; bgHex: string; labelId: string; labelEn: string }[] = [
-  { id: 'void', bgHex: '#050a14', labelId: 'Gelap', labelEn: 'Dark' },
-  { id: 'ocean', bgHex: '#071d32', labelId: 'Samudra', labelEn: 'Ocean' },
-  { id: 'sakura', bgHex: '#231026', labelId: 'Sakura', labelEn: 'Sakura' },
+  { id: 'void', bgHex: '#050a14', labelId: 'Gelap', labelEn: enSeed.ui.shopPage.frameBackdrops.void },
+  { id: 'ocean', bgHex: '#071d32', labelId: 'Samudra', labelEn: enSeed.ui.shopPage.frameBackdrops.ocean },
+  { id: 'sakura', bgHex: '#231026', labelId: 'Sakura', labelEn: enSeed.ui.shopPage.frameBackdrops.sakura },
 ];
 
 const PAGE_BATCH_SIZE = 12;

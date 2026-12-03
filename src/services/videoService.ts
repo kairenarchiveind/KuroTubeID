@@ -2453,7 +2453,7 @@ export async function getUserHistoryDetails(language: Language = 'id'): Promise<
 
   return sorted.map((entry) => {
     const doc = docMap.get(entry.videoId);
-    const videoItem = doc ? toVideoItem(doc, language) : getPlayableVideoById(entry.videoId);
+    const videoItem = doc ? toVideoItem(doc, language) : getPlayableVideoById(entry.videoId, language);
     const pb = playbackMap[entry.videoId];
     const dur = pb?.duration || entry.durationSeconds || videoItem.durationSeconds || 0;
     const progressSec = pb && !pb.completed ? pb.currentTime : entry.progressSeconds || 0;

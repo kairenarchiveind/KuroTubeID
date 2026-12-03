@@ -48,7 +48,7 @@ import {
   SubscriptionCategory,
   SubscriptionNotificationLevel,
 } from '../services/subscriptionCategoryService';
-import { useT, tx, txf } from '../i18n';
+import { enSeed, useT, tx, txf } from '../i18n';
 import { useToastStore } from '../store/useToastStore';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { soundManager } from '../services/soundManager';
@@ -125,12 +125,12 @@ interface VideoSample {
 type ChannelTabId = 'beranda' | 'video' | 'short' | 'live' | 'playlist' | 'postingan';
 
 const CHANNEL_TABS: { id: ChannelTabId; enLabel: string; idLabel: string }[] = [
-  { id: 'beranda', enLabel: 'Home', idLabel: 'Beranda' },
-  { id: 'video', enLabel: 'Videos', idLabel: 'Video' },
-  { id: 'short', enLabel: 'Shorts', idLabel: 'Short' },
-  { id: 'live', enLabel: 'Live', idLabel: 'Live' },
-  { id: 'playlist', enLabel: 'Playlists', idLabel: 'Playlist' },
-  { id: 'postingan', enLabel: 'Posts', idLabel: 'Postingan' },
+  { id: 'beranda', enLabel: enSeed.ui.channelTabs.beranda, idLabel: 'Beranda' },
+  { id: 'video', enLabel: enSeed.ui.channelTabs.video, idLabel: 'Video' },
+  { id: 'short', enLabel: enSeed.ui.channelTabs.short, idLabel: 'Short' },
+  { id: 'live', enLabel: enSeed.ui.channelTabs.live, idLabel: 'Live' },
+  { id: 'playlist', enLabel: enSeed.ui.channelTabs.playlist, idLabel: 'Playlist' },
+  { id: 'postingan', enLabel: enSeed.ui.channelTabs.postingan, idLabel: 'Postingan' },
 ];
 
 const DEFAULT_BANNER = './thumbnails/ch_banner_1.jpg';

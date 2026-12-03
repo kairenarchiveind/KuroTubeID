@@ -9,6 +9,7 @@ import {
 } from '../types';
 import { formatDurationSec, inferQualityFromDimensions } from '../utils/mediaProcessor';
 import { lt } from '../i18n/langHelper';
+import { enSeed } from '../i18n/locales/en';
 
 export interface DuetBrowserSupport {
   supported: boolean;
@@ -58,10 +59,10 @@ export function checkDuetBrowserSupport(): DuetBrowserSupport {
     reasonEn: supported
       ? undefined
       : !hasMediaDevices
-      ? 'This browser does not expose camera/microphone capture (getUserMedia).'
+      ? enSeed.services.duetSupport.noMediaDevices
       : !hasMediaRecorder
-      ? 'This browser does not support MediaRecorder for duet recording.'
-      : 'This browser does not support canvas.captureStream for duet composition.',
+      ? enSeed.services.duetSupport.noMediaRecorder
+      : enSeed.services.duetSupport.noCaptureStream,
   };
 }
 

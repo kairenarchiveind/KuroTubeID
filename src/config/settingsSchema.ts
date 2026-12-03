@@ -4,6 +4,9 @@
  * plus the 14 Advanced tabs and Stage 8–16 settings.
  */
 
+import { enSeed } from '../i18n/locales/en';
+import { formatMessage } from '../i18n/phraseIndex';
+
 export const SETTINGS_SCHEMA_VERSION = 1;
 
 export type SketchCategorySlug =
@@ -568,18 +571,18 @@ export interface SketchCategoryMeta {
 }
 
 export const SKETCH_CATEGORIES: SketchCategoryMeta[] = [
-  { slug: 'account-profile', number: 1, titleEn: 'Account Profile', titleId: 'Profil Akun', iconName: 'User' },
-  { slug: 'time-management', number: 2, titleEn: 'Time Management', titleId: 'Manajemen Waktu', iconName: 'Clock' },
-  { slug: 'notification', number: 3, titleEn: 'Notification', titleId: 'Notifikasi', iconName: 'Bell' },
-  { slug: 'message-settings', number: 4, titleEn: 'Message Settings', titleId: 'Pengaturan Pesan', iconName: 'MessageSquare' },
-  { slug: 'other-settings', number: 5, titleEn: 'Other Settings', titleId: 'Pengaturan Lainnya', iconName: 'SlidersHorizontal' },
-  { slug: 'quality', number: 6, titleEn: 'Quality', titleId: 'Kualitas', iconName: 'Sparkles' },
-  { slug: 'playback', number: 7, titleEn: 'Playback', titleId: 'Pemutaran', iconName: 'Play' },
-  { slug: 'data-saving', number: 8, titleEn: 'Data Saving', titleId: 'Hemat Kuota', iconName: 'Wifi' },
-  { slug: 'downloads', number: 9, titleEn: 'Downloads', titleId: 'Download', iconName: 'Download' },
-  { slug: 'livestream', number: 10, titleEn: 'Livestream', titleId: 'Siaran Langsung', iconName: 'Radio' },
-  { slug: 'accessibility', number: 11, titleEn: 'Accessibility', titleId: 'Aksesibilitas', iconName: 'Accessibility' },
-  { slug: 'help-and-policy', number: 12, titleEn: 'Help and Policy', titleId: 'Bantuan & Kebijakan', iconName: 'HelpCircle' },
+  { slug: 'account-profile', number: 1, titleEn: enSeed.settingsSchema.categories['account-profile'], titleId: 'Profil Akun', iconName: 'User' },
+  { slug: 'time-management', number: 2, titleEn: enSeed.settingsSchema.categories['time-management'], titleId: 'Manajemen Waktu', iconName: 'Clock' },
+  { slug: 'notification', number: 3, titleEn: enSeed.settingsSchema.categories['notification'], titleId: 'Notifikasi', iconName: 'Bell' },
+  { slug: 'message-settings', number: 4, titleEn: enSeed.settingsSchema.categories['message-settings'], titleId: 'Pengaturan Pesan', iconName: 'MessageSquare' },
+  { slug: 'other-settings', number: 5, titleEn: enSeed.settingsSchema.categories['other-settings'], titleId: 'Pengaturan Lainnya', iconName: 'SlidersHorizontal' },
+  { slug: 'quality', number: 6, titleEn: enSeed.settingsSchema.categories['quality'], titleId: 'Kualitas', iconName: 'Sparkles' },
+  { slug: 'playback', number: 7, titleEn: enSeed.settingsSchema.categories['playback'], titleId: 'Pemutaran', iconName: 'Play' },
+  { slug: 'data-saving', number: 8, titleEn: enSeed.settingsSchema.categories['data-saving'], titleId: 'Hemat Kuota', iconName: 'Wifi' },
+  { slug: 'downloads', number: 9, titleEn: enSeed.settingsSchema.categories['downloads'], titleId: 'Download', iconName: 'Download' },
+  { slug: 'livestream', number: 10, titleEn: enSeed.settingsSchema.categories['livestream'], titleId: 'Siaran Langsung', iconName: 'Radio' },
+  { slug: 'accessibility', number: 11, titleEn: enSeed.settingsSchema.categories['accessibility'], titleId: 'Aksesibilitas', iconName: 'Accessibility' },
+  { slug: 'help-and-policy', number: 12, titleEn: enSeed.settingsSchema.categories['help-and-policy'], titleId: 'Bantuan & Kebijakan', iconName: 'HelpCircle' },
 ];
 
 export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
@@ -589,9 +592,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'account-profile',
     fieldKey: 'avatarUrl',
     orderIndex: 1,
-    labelEn: 'Avatar',
+    labelEn: enSeed.settingsSchema.checklist['S01-01'].label,
     labelId: 'Avatar',
-    descriptionEn: 'Upload, square-crop, or remove profile image (max 5 MB JPG/PNG/WebP).',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-01'].description,
     descriptionId: 'Unggah, potong persegi, atau hapus foto profil (maks 5 MB JPG/PNG/WebP).',
     controlKind: 'profile_avatar',
     defaultValueText: 'User avatar',
@@ -603,9 +606,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'account-profile',
     fieldKey: 'nickname',
     orderIndex: 2,
-    labelEn: 'Nickname',
+    labelEn: enSeed.settingsSchema.checklist['S01-02'].label,
     labelId: 'Nama Panggilan',
-    descriptionEn: '2–24 characters, profanity-filtered, 7-day cooldown between changes.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-02'].description,
     descriptionId: '2–24 karakter, filter kata kasar, jeda 7 hari antar perubahan.',
     controlKind: 'profile_text',
     defaultValueText: 'Tako Otaku',
@@ -617,9 +620,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'account-profile',
     fieldKey: 'gender',
     orderIndex: 3,
-    labelEn: 'Gender',
+    labelEn: enSeed.settingsSchema.checklist['S01-03'].label,
     labelId: 'Jenis Kelamin',
-    descriptionEn: 'Choose Male, Female, Non-binary, or Prefer not to say.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-03'].description,
     descriptionId: 'Pilih Laki-laki, Perempuan, Non-biner, atau Memilih tidak menyebutkan.',
     controlKind: 'profile_radio',
     defaultValueText: 'Prefer not to say',
@@ -631,9 +634,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'account-profile',
     fieldKey: 'dob',
     orderIndex: 4,
-    labelEn: 'Date of Birth',
+    labelEn: enSeed.settingsSchema.checklist['S01-04'].label,
     labelId: 'Tanggal Lahir',
-    descriptionEn: 'Accessible date picker; no future dates; asks confirmation on change.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-04'].description,
     descriptionId: 'Pemilih tanggal aksesibel; tanpa tanggal masa depan; konfirmasi saat ubah.',
     controlKind: 'profile_date',
     defaultValueText: 'Unset',
@@ -645,9 +648,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'account-profile',
     fieldKey: 'personalSignature',
     orderIndex: 5,
-    labelEn: 'Personal Signature',
+    labelEn: enSeed.settingsSchema.checklist['S01-05'].label,
     labelId: 'Tanda Tangan Pribadi',
-    descriptionEn: 'Multiline bio up to 120 characters with live counter.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-05'].description,
     descriptionId: 'Bio multibaris hingga 120 karakter dengan penghitung langsung.',
     controlKind: 'profile_multiline',
     defaultValueText: 'Empty',
@@ -658,9 +661,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S01-06',
     groupId: 'account-profile',
     orderIndex: 6,
-    labelEn: 'UID (Unique Identification)',
+    labelEn: enSeed.settingsSchema.checklist['S01-06'].label,
     labelId: 'UID (Identifikasi Unik)',
-    descriptionEn: 'Read-only account identifier with one-tap copy button.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-06'].description,
     descriptionId: 'ID akun baca-saja dengan tombol salin satu ketuk.',
     controlKind: 'profile_readonly_copy',
     defaultValueText: 'Account UID',
@@ -671,9 +674,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S01-07',
     groupId: 'account-profile',
     orderIndex: 7,
-    labelEn: 'QR Code Profile',
+    labelEn: enSeed.settingsSchema.checklist['S01-07'].label,
     labelId: 'Kode QR Profil',
-    descriptionEn: 'Offline-capable profile QR code with save, share, and copy link.',
+    descriptionEn: enSeed.settingsSchema.checklist['S01-07'].description,
     descriptionId: 'Kode QR profil offline dengan simpan gambar, bagikan, dan salin tautan.',
     controlKind: 'profile_qrcode',
     defaultValueText: 'Generated offline',
@@ -686,9 +689,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S02-01',
     groupId: 'time-management',
     orderIndex: 1,
-    labelEn: 'Graph Statistic',
+    labelEn: enSeed.settingsSchema.checklist['S02-01'].label,
     labelId: 'Statistik Grafik',
-    descriptionEn: 'Daily, weekly, and monthly watch-time chart with per-category split and accessible data table.',
+    descriptionEn: enSeed.settingsSchema.checklist['S02-01'].description,
     descriptionId: 'Grafik waktu tonton harian, mingguan, bulanan dengan tabel aksesibel.',
     controlKind: 'chart',
     defaultValueText: 'Live watch metrics',
@@ -700,9 +703,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'time-management',
     fieldKey: 'bedtimeReminderEnabled',
     orderIndex: 2,
-    labelEn: "Remind me when it's bedtime",
+    labelEn: enSeed.settingsSchema.checklist['S02-02'].label,
     labelId: 'Ingatkan saat waktu tidur',
-    descriptionEn: 'Soft wind-down prompt during your sleep window with 10-min snooze and dismiss.',
+    descriptionEn: enSeed.settingsSchema.checklist['S02-02'].description,
     descriptionId: 'Pengingat halus saat jadwal tidur dengan tunda 10 menit dan tutup.',
     controlKind: 'toggle_with_config',
     defaultValueText: 'OFF (22:00 - 06:00)',
@@ -714,9 +717,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'time-management',
     fieldKey: 'breakReminderEnabled',
     orderIndex: 3,
-    labelEn: 'Remind me to take a break',
+    labelEn: enSeed.settingsSchema.checklist['S02-03'].label,
     labelId: 'Ingatkan untuk beristirahat',
-    descriptionEn: 'Pauses active playback at chosen interval (15–90 min) with Resume or Dismiss.',
+    descriptionEn: enSeed.settingsSchema.checklist['S02-03'].description,
     descriptionId: 'Menjeda pemutaran pada interval pilihan (15–90 mnt) dengan Lanjut atau Tutup.',
     controlKind: 'toggle_with_config',
     defaultValueText: 'OFF (45 min)',
@@ -728,9 +731,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'time-management',
     fieldKey: 'shortsFeedLimitEnabled',
     orderIndex: 4,
-    labelEn: 'Shorts Feed Limit',
+    labelEn: enSeed.settingsSchema.checklist['S02-04'].label,
     labelId: 'Batas Feed Shorts',
-    descriptionEn: 'Shows Tako stop card when daily Shorts watch time reaches limit.',
+    descriptionEn: enSeed.settingsSchema.checklist['S02-04'].description,
     descriptionId: 'Menampilkan kartu berhenti Tako saat batas harian Shorts tercapai.',
     controlKind: 'toggle_with_config',
     defaultValueText: 'OFF (30 min)',
@@ -743,9 +746,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S03-01',
     groupId: 'notification',
     orderIndex: 1,
-    labelEn: 'Master Switch',
+    labelEn: enSeed.settingsSchema.checklist['S03-01'].label,
     labelId: 'Sakelar Utama',
-    descriptionEn: 'Opens device OS or browser notification permission settings.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-01'].description,
     descriptionId: 'Membuka pengaturan izin notifikasi perangkat atau browser.',
     controlKind: 'action_link',
     deviceBound: true,
@@ -758,9 +761,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'doNotDisturb',
     orderIndex: 2,
-    labelEn: 'Do Not Disturb',
+    labelEn: enSeed.settingsSchema.checklist['S03-02'].label,
     labelId: 'Jangan Ganggu',
-    descriptionEn: 'Silences non-critical notifications while keeping Account Security alerts active.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-02'].description,
     descriptionId: 'Membisukan notifikasi non-kritis namun menjaga peringatan keamanan tetap aktif.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -772,9 +775,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'interactionNotification',
     orderIndex: 3,
-    labelEn: 'Interaction Notification [like, comment, @]',
+    labelEn: enSeed.settingsSchema.checklist['S03-03'].label,
     labelId: 'Notifikasi Interaksi [suka, komentar, @]',
-    descriptionEn: 'Receive notifications when users like, comment, or @mention your content.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-03'].description,
     descriptionId: 'Terima notifikasi saat pengguna menyukai, berkomentar, atau menyebut Anda.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -786,9 +789,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'scheduledDigest',
     orderIndex: 4,
-    labelEn: 'Scheduled Digest',
+    labelEn: enSeed.settingsSchema.checklist['S03-04'].label,
     labelId: 'Ringkasan Terjadwal',
-    descriptionEn: 'Bundle updates into a scheduled notification digest.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-04'].description,
     descriptionId: 'Gabungkan pembaruan ke dalam ringkasan notifikasi terjadwal.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -800,9 +803,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'subscriptions',
     orderIndex: 5,
-    labelEn: 'Subscriptions',
+    labelEn: enSeed.settingsSchema.checklist['S03-05'].label,
     labelId: 'Langganan',
-    descriptionEn: 'Notify when subscribed creators upload new videos or premieres.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-05'].description,
     descriptionId: 'Beri tahu saat kreator langganan mengunggah video atau premiere baru.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -814,9 +817,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'animeDramaUpdates',
     orderIndex: 6,
-    labelEn: 'Anime/Drama Update Reminders',
+    labelEn: enSeed.settingsSchema.checklist['S03-06'].label,
     labelId: 'Pengingat Update Anime/Drama',
-    descriptionEn: 'Notify when tracked anime or drama releases drop.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-06'].description,
     descriptionId: 'Beri tahu saat episode baru anime atau drama yang diikuti tayang.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -828,9 +831,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'seriesUpdates',
     orderIndex: 7,
-    labelEn: 'Series Update Reminders',
+    labelEn: enSeed.settingsSchema.checklist['S03-07'].label,
     labelId: 'Pengingat Update Serial',
-    descriptionEn: 'Notify on new episodes or seasons for followed series.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-07'].description,
     descriptionId: 'Beri tahu saat ada episode atau musim baru untuk serial yang diikuti.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -842,9 +845,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'searchContentUpdates',
     orderIndex: 8,
-    labelEn: 'Search Content Update Reminders',
+    labelEn: enSeed.settingsSchema.checklist['S03-08'].label,
     labelId: 'Pengingat Update Konten Pencarian',
-    descriptionEn: 'Alerts for saved search topics and new matching uploads.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-08'].description,
     descriptionId: 'Peringatan untuk topik pencarian tersimpan dan unggahan baru yang cocok.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -856,9 +859,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'otherSubscriptionReminders',
     orderIndex: 9,
-    labelEn: 'Other Subscription/Scheduled Reminders',
+    labelEn: enSeed.settingsSchema.checklist['S03-09'].label,
     labelId: 'Pengingat Langganan/Terjadwal Lainnya',
-    descriptionEn: 'Additional reminders from followed channels and premieres.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-09'].description,
     descriptionId: 'Pengingat tambahan dari kanal yang diikuti dan penayangan perdana.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -870,9 +873,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'recommendedVideos',
     orderIndex: 10,
-    labelEn: 'Recommended Videos',
+    labelEn: enSeed.settingsSchema.checklist['S03-10'].label,
     labelId: 'Video yang Direkomendasikan',
-    descriptionEn: 'Curated video recommendations matching your interests.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-10'].description,
     descriptionId: 'Rekomendasi video pilihan sesuai minat tontonan Anda.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -884,9 +887,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'recommendedWaysToCreate',
     orderIndex: 11,
-    labelEn: 'Recommended Ways to Create',
+    labelEn: enSeed.settingsSchema.checklist['S03-11'].label,
     labelId: 'Cara yang Direkomendasikan untuk Berkreasi',
-    descriptionEn: 'Creator inspiration, trending templates, and remix challenges.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-11'].description,
     descriptionId: 'Inspirasi kreator, templat tren, dan tantangan remix.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -898,9 +901,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'activityOnMyChannel',
     orderIndex: 12,
-    labelEn: 'Activity on My Channel',
+    labelEn: enSeed.settingsSchema.checklist['S03-12'].label,
     labelId: 'Aktivitas di Channel Saya',
-    descriptionEn: 'Subscriber milestones, community engagement, and channel mentions.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-12'].description,
     descriptionId: 'Pencapaian pengikut, interaksi komunitas, dan sebutan kanal.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -912,9 +915,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'activityOnMyComments',
     orderIndex: 13,
-    labelEn: 'Activity on My Comments',
+    labelEn: enSeed.settingsSchema.checklist['S03-13'].label,
     labelId: 'Aktivitas di Komentar Saya',
-    descriptionEn: 'Replies, creator hearts, and likes on comments you posted.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-13'].description,
     descriptionId: 'Balasan, hati kreator, dan suka pada komentar yang Anda tulis.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -926,9 +929,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'promotionalContentAndOffers',
     orderIndex: 14,
-    labelEn: 'Promotional Content and Offers',
+    labelEn: enSeed.settingsSchema.checklist['S03-14'].label,
     labelId: 'Konten Promosi dan Penawaran',
-    descriptionEn: 'Opt-in only announcements for seasonal events and featured campaigns.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-14'].description,
     descriptionId: 'Pengumuman opsional untuk acara musiman dan kampanye unggulan.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -940,9 +943,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'mentions',
     orderIndex: 15,
-    labelEn: 'Mentions',
+    labelEn: enSeed.settingsSchema.checklist['S03-15'].label,
     labelId: 'Sebutan',
-    descriptionEn: 'Notify when another creator or user @mentions your handle.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-15'].description,
     descriptionId: 'Beri tahu saat pengguna atau kreator lain menyebut @handle Anda.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -954,9 +957,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'productUpdates',
     orderIndex: 16,
-    labelEn: 'Product Updates',
+    labelEn: enSeed.settingsSchema.checklist['S03-16'].label,
     labelId: 'Pembaruan Produk',
-    descriptionEn: 'Feature releases, improvements, and platform announcements.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-16'].description,
     descriptionId: 'Rilis fitur baru, peningkatan aplikasi, dan pengumuman platform.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -968,9 +971,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'watchOnTv',
     orderIndex: 17,
-    labelEn: 'Watch on TV',
+    labelEn: enSeed.settingsSchema.checklist['S03-17'].label,
     labelId: 'Tonton di TV',
-    descriptionEn: 'Notifications when casting or pairing with Smart TV devices.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-17'].description,
     descriptionId: 'Notifikasi saat melakukan cast atau terhubung dengan perangkat Smart TV.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -982,9 +985,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'disableSoundsAndVibrations',
     orderIndex: 18,
-    labelEn: 'Disable Sounds & Vibrations',
+    labelEn: enSeed.settingsSchema.checklist['S03-18'].label,
     labelId: 'Nonaktifkan Suara & Getar',
-    descriptionEn: 'Show silent notifications without notification chimes or haptic vibration.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-18'].description,
     descriptionId: 'Tampilkan notifikasi senyap tanpa suara atau getaran.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -996,9 +999,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'nowPlaying',
     orderIndex: 19,
-    labelEn: 'Now Playing',
+    labelEn: enSeed.settingsSchema.checklist['S03-19'].label,
     labelId: 'Sedang Diputar',
-    descriptionEn: 'Show persistent media control notification during background playback.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-19'].description,
     descriptionId: 'Tampilkan kontrol media saat pemutaran di latar belakang.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1010,9 +1013,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'othersReusingMyContent',
     orderIndex: 20,
-    labelEn: 'Others Reusing My Content',
+    labelEn: enSeed.settingsSchema.checklist['S03-20'].label,
     labelId: 'Orang Lain Menggunakan Ulang Konten Saya',
-    descriptionEn: 'Notify when viewers create clips, reactions, or duets from your videos.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-20'].description,
     descriptionId: 'Beri tahu saat pengguna membuat klip, reaksi, atau duet dari video Anda.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1024,9 +1027,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'uploadServiceNotifications',
     orderIndex: 21,
-    labelEn: 'Upload Service Notifications',
+    labelEn: enSeed.settingsSchema.checklist['S03-21'].label,
     labelId: 'Notifikasi Layanan Unggahan',
-    descriptionEn: 'Alerts for upload completion, encoding readiness, and preflight QA results.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-21'].description,
     descriptionId: 'Peringatan saat unggahan selesai, encoding siap, dan hasil QA.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1038,9 +1041,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'valueAddedServiceNotifications',
     orderIndex: 22,
-    labelEn: 'Value-Added Service Notifications',
+    labelEn: enSeed.settingsSchema.checklist['S03-22'].label,
     labelId: 'Notifikasi Layanan Nilai Tambah',
-    descriptionEn: 'Creator badges, seasonal mission rewards, and virtual coin updates.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-22'].description,
     descriptionId: 'Lencana kreator, hadiah misi musiman, dan info koin virtual.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1052,9 +1055,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'accountSecurityNotification',
     orderIndex: 23,
-    labelEn: 'Account Security Notification',
+    labelEn: enSeed.settingsSchema.checklist['S03-23'].label,
     labelId: 'Notifikasi Keamanan Akun',
-    descriptionEn: 'Critical alerts for new device logins, password/PIN changes, and MFA.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-23'].description,
     descriptionId: 'Peringatan kritis untuk login perangkat baru, ubah sandi/PIN, dan MFA.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1066,9 +1069,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'notification',
     fieldKey: 'inAppTopBannerReminder',
     orderIndex: 24,
-    labelEn: 'In-App Top Banner Reminder',
+    labelEn: enSeed.settingsSchema.checklist['S03-24'].label,
     labelId: 'Pengingat Banner Atas Dalam Aplikasi',
-    descriptionEn: 'Display non-blocking top notification banners while browsing inside KuroTube.',
+    descriptionEn: enSeed.settingsSchema.checklist['S03-24'].description,
     descriptionId: 'Tampilkan banner notifikasi di bagian atas saat menjelajah KuroTube.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1082,9 +1085,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'messageNotifications',
     orderIndex: 1,
-    labelEn: 'Notification',
+    labelEn: enSeed.settingsSchema.checklist['S04-01'].label,
     labelId: 'Notifikasi Pesan',
-    descriptionEn: 'Enable or mute incoming direct message and chat room notifications.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-01'].description,
     descriptionId: 'Aktifkan atau bisukan notifikasi pesan langsung dan ruang obrolan.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1096,9 +1099,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'directMessagesSmartFilter',
     orderIndex: 2,
-    labelEn: 'Direct Messages Smart Filter',
+    labelEn: enSeed.settingsSchema.checklist['S04-02'].label,
     labelId: 'Filter Cerdas Pesan Langsung',
-    descriptionEn: 'Automatically filter spam, suspicious links, and unknown sender bursts.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-02'].description,
     descriptionId: 'Saring spam, tautan mencurigakan, dan pesan beruntun dari pengirim tak dikenal.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1110,9 +1113,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'blocklistKeywords',
     orderIndex: 3,
-    labelEn: 'Manage Default Message Blocklist Keywords',
+    labelEn: enSeed.settingsSchema.checklist['S04-03'].label,
     labelId: 'Kelola Kata Kunci Blokir Pesan Default',
-    descriptionEn: 'Add, toggle, remove, or reset keywords that automatically hide matching messages.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-03'].description,
     descriptionId: 'Tambah, aktif/nonaktifkan, hapus, atau reset kata kunci penyaring pesan.',
     controlKind: 'submenu_chips',
     defaultValueText: 'Default list enabled',
@@ -1124,9 +1127,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'repliesAndMentions',
     orderIndex: 4,
-    labelEn: 'Replies & @',
+    labelEn: enSeed.settingsSchema.checklist['S04-04'].label,
     labelId: 'Balasan & @',
-    descriptionEn: 'Choose who can notify or reach you via replies and @mentions.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-04'].description,
     descriptionId: 'Pilih siapa yang dapat memicu notifikasi balasan dan @sebutan.',
     controlKind: 'radio',
     defaultValueText: 'Everyone',
@@ -1138,9 +1141,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'likesNotification',
     orderIndex: 5,
-    labelEn: 'Likes',
+    labelEn: enSeed.settingsSchema.checklist['S04-05'].label,
     labelId: 'Suka',
-    descriptionEn: 'Choose whose likes trigger notifications on your videos and comments.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-05'].description,
     descriptionId: 'Pilih siapa yang memicu notifikasi suka pada video dan komentar Anda.',
     controlKind: 'radio',
     defaultValueText: 'Everyone',
@@ -1152,9 +1155,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'newFollowers',
     orderIndex: 6,
-    labelEn: 'New Followers',
+    labelEn: enSeed.settingsSchema.checklist['S04-06'].label,
     labelId: 'Pengikut Baru',
-    descriptionEn: 'Recent Notification, Never, or Remind Me summary for new followers.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-06'].description,
     descriptionId: 'Notifikasi Terbaru, Tidak Pernah, atau Ingatkan Saya untuk pengikut baru.',
     controlKind: 'radio',
     defaultValueText: 'Recent Notification',
@@ -1166,9 +1169,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'message-settings',
     fieldKey: 'collapseMentionedUserMessages',
     orderIndex: 7,
-    labelEn: 'Collapse Mentioned User Messages',
+    labelEn: enSeed.settingsSchema.checklist['S04-07'].label,
     labelId: 'Ciutkan Pesan Pengguna yang Disebut',
-    descriptionEn: 'Collapse multi-mention thread messages into compact expandable previews.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-07'].description,
     descriptionId: 'Ciutkan pesan berutas dengan banyak sebutan menjadi pratinjau ringkas.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1179,9 +1182,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S04-08',
     groupId: 'message-settings',
     orderIndex: 8,
-    labelEn: 'Blocklist Management',
+    labelEn: enSeed.settingsSchema.checklist['S04-08'].label,
     labelId: 'Manajemen Daftar Blokir',
-    descriptionEn: 'View and unblock blocked users; synced directly with Privacy blocked users.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-08'].description,
     descriptionId: 'Lihat dan buka blokir pengguna; tersinkron langsung dengan Privasi.',
     controlKind: 'submenu_blocklist',
     defaultValueText: 'Manage list',
@@ -1192,9 +1195,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S04-09',
     groupId: 'message-settings',
     orderIndex: 9,
-    labelEn: 'Anti-Harassment Notification',
+    labelEn: enSeed.settingsSchema.checklist['S04-09'].label,
     labelId: 'Perlindungan Anti-Pelecehan',
-    descriptionEn: 'Separately restrict who can post comments, opinions, or send private messages.',
+    descriptionEn: enSeed.settingsSchema.checklist['S04-09'].description,
     descriptionId: 'Batasi secara terpisah siapa yang dapat berkomentar, beropini, atau mengirim DM.',
     controlKind: 'submenu_anti_harassment',
     defaultValueText: 'Everyone / Everyone / Everyone',
@@ -1207,9 +1210,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S05-01',
     groupId: 'other-settings',
     orderIndex: 1,
-    labelEn: 'Clear Storage Space',
+    labelEn: enSeed.settingsSchema.checklist['S05-01'].label,
     labelId: 'Bersihkan Ruang Penyimpanan',
-    descriptionEn: 'Reclaim cached thumbnails and temp data without deleting downloads or account.',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-01'].description,
     descriptionId: 'Bersihkan cache dan data sementara tanpa menghapus unduhan atau akun.',
     controlKind: 'action_dialog',
     deviceBound: true,
@@ -1222,9 +1225,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'other-settings',
     fieldKey: 'imageWatermarkPlacement',
     orderIndex: 2,
-    labelEn: 'Image Watermark Settings',
+    labelEn: enSeed.settingsSchema.checklist['S05-02'].label,
     labelId: 'Pengaturan Tanda Air Gambar',
-    descriptionEn: 'Choose Disabled, Center of Image, or Right Bottom for exported/shared images.',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-02'].description,
     descriptionId: 'Pilih Nonaktif, Tengah Gambar, atau Kanan Bawah untuk gambar yang diekspor.',
     controlKind: 'radio',
     defaultValueText: 'Disabled',
@@ -1236,9 +1239,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'other-settings',
     fieldKey: 'autoPreparePackagesOnWifi',
     orderIndex: 3,
-    labelEn: 'Auto-Prepare Installation Packages on Wi-Fi',
+    labelEn: enSeed.settingsSchema.checklist['S05-03'].label,
     labelId: 'Siapkan Paket Pembaruan Otomatis di Wi-Fi',
-    descriptionEn: 'Pre-stage app shell updates only when connected to unmetered Wi-Fi.',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-03'].description,
     descriptionId: 'Siapkan pembaruan aplikasi otomatis hanya saat terhubung Wi-Fi.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1250,9 +1253,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'other-settings',
     fieldKey: 'clipboardAutoJump',
     orderIndex: 4,
-    labelEn: 'Clipboard Auto-Jump',
+    labelEn: enSeed.settingsSchema.checklist['S05-04'].label,
     labelId: 'Lompat Otomatis Papan Klip',
-    descriptionEn: 'Offer an explicit banner prompt when you paste/focus with a KuroTube link.',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-04'].description,
     descriptionId: 'Tampilkan prompt konfirmasi saat tautan KuroTube terdeteksi atas tindakan Anda.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1264,9 +1267,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'other-settings',
     fieldKey: 'screenshotQuickSharing',
     orderIndex: 5,
-    labelEn: 'Screenshot Quick Sharing',
+    labelEn: enSeed.settingsSchema.checklist['S05-05'].label,
     labelId: 'Berbagi Cepat Tangkapan Layar',
-    descriptionEn: 'Quick share button after player frame capture (respects Vault/Incognito rules).',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-05'].description,
     descriptionId: 'Tombol berbagi cepat setelah tangkap layar pemutar (mematuhi Samaran/Brankas).',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1278,9 +1281,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'other-settings',
     fieldKey: 'playbackTimerOption',
     orderIndex: 6,
-    labelEn: 'Timer',
+    labelEn: enSeed.settingsSchema.checklist['S05-06'].label,
     labelId: 'Pengatur Waktu Tidur',
-    descriptionEn: 'Auto-pause playback after Disabled, 15, 30, 60, 120 min, or Custom duration.',
+    descriptionEn: enSeed.settingsSchema.checklist['S05-06'].description,
     descriptionId: 'Jeda pemutaran otomatis setelah Nonaktif, 15, 30, 60, 120 mnt, atau Kustom.',
     controlKind: 'radio',
     defaultValueText: 'Disabled',
@@ -1294,9 +1297,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'quality',
     fieldKey: 'mobileNetworkQuality',
     orderIndex: 1,
-    labelEn: 'Video Quality on Mobile Networks',
+    labelEn: enSeed.settingsSchema.checklist['S06-01'].label,
     labelId: 'Kualitas Video di Jaringan Seluler',
-    descriptionEn: 'Auto (Recommended), Higher Picture Quality, or Data Saver on cellular data.',
+    descriptionEn: enSeed.settingsSchema.checklist['S06-01'].description,
     descriptionId: 'Otomatis (Disarankan), Kualitas Gambar Lebih Tinggi, atau Penghemat Kuota.',
     controlKind: 'radio',
     defaultValueText: 'Auto (Recommended)',
@@ -1308,9 +1311,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'quality',
     fieldKey: 'wifiQuality',
     orderIndex: 2,
-    labelEn: 'Video Quality on Wi-Fi',
+    labelEn: enSeed.settingsSchema.checklist['S06-02'].label,
     labelId: 'Kualitas Video di Wi-Fi',
-    descriptionEn: 'Submenu radio: Auto (Recommended), Higher Picture Quality, or Data Saver.',
+    descriptionEn: enSeed.settingsSchema.checklist['S06-02'].description,
     descriptionId: 'Submenu radio: Otomatis (Disarankan), Kualitas Gambar Lebih Tinggi, atau Penghemat Kuota.',
     controlKind: 'submenu_radio',
     defaultValueText: 'Auto (Recommended)',
@@ -1322,9 +1325,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'quality',
     fieldKey: 'audioQuality',
     orderIndex: 3,
-    labelEn: 'Audio Quality',
+    labelEn: enSeed.settingsSchema.checklist['S06-03'].label,
     labelId: 'Kualitas Audio',
-    descriptionEn: 'Select Higher Audio Quality or Normal audio stream preference.',
+    descriptionEn: enSeed.settingsSchema.checklist['S06-03'].description,
     descriptionId: 'Pilih Kualitas Audio Lebih Tinggi atau Normal untuk pemutaran audio.',
     controlKind: 'radio',
     defaultValueText: 'Normal',
@@ -1338,9 +1341,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'playback',
     fieldKey: 'autoplayNextVideo',
     orderIndex: 1,
-    labelEn: 'Autoplay Next Video',
+    labelEn: enSeed.settingsSchema.checklist['S07-01'].label,
     labelId: 'Putar Otomatis Video Berikutnya',
-    descriptionEn: 'Automatically advance to the next video or episode when playback finishes.',
+    descriptionEn: enSeed.settingsSchema.checklist['S07-01'].description,
     descriptionId: 'Lanjutkan otomatis ke video atau episode berikutnya saat video selesai.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1352,9 +1355,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'playback',
     fieldKey: 'doubleTapSeekSeconds',
     orderIndex: 2,
-    labelEn: 'Double-Tap to Seek',
+    labelEn: enSeed.settingsSchema.checklist['S07-02'].label,
     labelId: 'Ketuk Dua Kali untuk Lewati',
-    descriptionEn: 'Seek interval from 5 to 60 seconds (step 5s), used for double-tap and arrow keys.',
+    descriptionEn: enSeed.settingsSchema.checklist['S07-02'].description,
     descriptionId: 'Rentang lompat dari 5 hingga 60 detik (langkah 5d) untuk ketuk ganda & tombol panah.',
     controlKind: 'slider',
     defaultValueText: '10 seconds',
@@ -1366,9 +1369,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'playback',
     fieldKey: 'zoomToFitScreen',
     orderIndex: 3,
-    labelEn: 'Zoom to Fit Screen',
+    labelEn: enSeed.settingsSchema.checklist['S07-03'].label,
     labelId: 'Perbesar Sesuai Layar',
-    descriptionEn: 'Default video aspect mode fills the viewport without black letterbox bars.',
+    descriptionEn: enSeed.settingsSchema.checklist['S07-03'].description,
     descriptionId: 'Mode aspek default mengisi layar penuh tanpa bilah hitam.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1380,9 +1383,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'playback',
     fieldKey: 'pictureInPictureEnabled',
     orderIndex: 4,
-    labelEn: 'Picture-in-Picture',
+    labelEn: enSeed.settingsSchema.checklist['S07-04'].label,
     labelId: 'Gambar-dalam-Gambar (PiP)',
-    descriptionEn: 'Allow floating Picture-in-Picture playback where supported by your browser/device.',
+    descriptionEn: enSeed.settingsSchema.checklist['S07-04'].description,
     descriptionId: 'Izinkan pemutaran Picture-in-Picture mengambang bila didukung perangkat.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1396,9 +1399,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'dataSavingMode',
     orderIndex: 1,
-    labelEn: 'Data Saving Mode',
+    labelEn: enSeed.settingsSchema.checklist['S08-01'].label,
     labelId: 'Mode Penghemat Kuota',
-    descriptionEn: 'Master switch applying data-conscious caps across streaming and downloads.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-01'].description,
     descriptionId: 'Sakelar utama untuk menghemat kuota di streaming, feed, dan unduhan.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1410,9 +1413,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'reduceSmartDownloadQuality',
     orderIndex: 2,
-    labelEn: 'Reduce Smart Download Quality',
+    labelEn: enSeed.settingsSchema.checklist['S08-02'].label,
     labelId: 'Turunkan Kualitas Download Cerdas',
-    descriptionEn: 'Cap recommended background smart downloads to 360p.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-02'].description,
     descriptionId: 'Batasi kualitas download cerdas rekomendasi ke 360p.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1424,9 +1427,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'reduceDownloadQuality',
     orderIndex: 3,
-    labelEn: 'Reduce Download Quality',
+    labelEn: enSeed.settingsSchema.checklist['S08-03'].label,
     labelId: 'Turunkan Kualitas Download',
-    descriptionEn: 'Automatically cap offline downloads to 480p or lower.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-03'].description,
     descriptionId: 'Batasi otomatis unduhan offline maksimal 480p.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1438,9 +1441,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'onlyDownloadOverWifiOrUnrestricted',
     orderIndex: 4,
-    labelEn: 'Only Download over Wi-Fi or Unrestricted Data',
+    labelEn: enSeed.settingsSchema.checklist['S08-04'].label,
     labelId: 'Download Hanya via Wi-Fi atau Kuota Tanpa Batas',
-    descriptionEn: 'Pause downloads on metered cellular networks unless explicitly overridden.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-04'].description,
     descriptionId: 'Jeda unduhan di jaringan seluler terbatas kecuali diizinkan manual.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1452,9 +1455,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'uploadOverWifiOnly',
     orderIndex: 5,
-    labelEn: 'Upload over Wi-Fi Only',
+    labelEn: enSeed.settingsSchema.checklist['S08-05'].label,
     labelId: 'Unggah Hanya melalui Wi-Fi',
-    descriptionEn: 'Queue creator video uploads on cellular networks until Wi-Fi is available.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-05'].description,
     descriptionId: 'Tunda unggahan video kreator di jaringan seluler hingga Wi-Fi tersedia.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1466,9 +1469,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'mutedPlaybackIfFeedsOverWifiOnly',
     orderIndex: 6,
-    labelEn: 'Muted Playback if Feeds over Wi-Fi Only',
+    labelEn: enSeed.settingsSchema.checklist['S08-06'].label,
     labelId: 'Putar Bisu Pratinjau Feed Kecuali Wi-Fi',
-    descriptionEn: 'Disable mobile-data animated hover/inline previews; load on Wi-Fi only.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-06'].description,
     descriptionId: 'Nonaktifkan pratinjau animasi feed di data seluler; muat hanya di Wi-Fi.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1480,9 +1483,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'selectQualityForEveryVideo',
     orderIndex: 7,
-    labelEn: 'Select Quality for Every Video',
+    labelEn: enSeed.settingsSchema.checklist['S08-07'].label,
     labelId: 'Pilih Kualitas untuk Setiap Video',
-    descriptionEn: 'Prompt quality choice on cellular playback instead of using default auto.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-07'].description,
     descriptionId: 'Minta pilihan kualitas saat memutar video di jaringan seluler.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1494,9 +1497,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'mobileDataUsageReminder',
     orderIndex: 8,
-    labelEn: 'Mobile Data Usage Reminder',
+    labelEn: enSeed.settingsSchema.checklist['S08-08'].label,
     labelId: 'Pengingat Pemakaian Data Seluler',
-    descriptionEn: 'Notify when high-bitrate streaming uses significant cellular data.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-08'].description,
     descriptionId: 'Beri peringatan saat streaming bitrate tinggi memakai banyak data seluler.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1508,9 +1511,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'data-saving',
     fieldKey: 'reduceVideoQuality',
     orderIndex: 9,
-    labelEn: 'Reduce Video Quality',
+    labelEn: enSeed.settingsSchema.checklist['S08-09'].label,
     labelId: 'Turunkan Kualitas Video',
-    descriptionEn: 'Cap playback bitrate/resolution dynamically to conserve bandwidth.',
+    descriptionEn: enSeed.settingsSchema.checklist['S08-09'].description,
     descriptionId: 'Batasi resolusi pemutaran video otomatis untuk menghemat bandwidth.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1524,9 +1527,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'downloads',
     fieldKey: 'downloadQuality',
     orderIndex: 1,
-    labelEn: 'Download Quality',
+    labelEn: enSeed.settingsSchema.checklist['S09-01'].label,
     labelId: 'Kualitas Download',
-    descriptionEn: 'Default offline resolution: 144p, 240p, 360p, 480p, 720p, 1080p, or 1440p.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-01'].description,
     descriptionId: 'Resolusi unduhan default: 144p, 240p, 360p, 480p, 720p, 1080p, atau 1440p.',
     controlKind: 'select',
     defaultValueText: '720p',
@@ -1538,9 +1541,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'downloads',
     fieldKey: 'downloadOverWifiOnly',
     orderIndex: 2,
-    labelEn: 'Download over Wi-Fi Only',
+    labelEn: enSeed.settingsSchema.checklist['S09-02'].label,
     labelId: 'Download Hanya di Wi-Fi',
-    descriptionEn: 'Require Wi-Fi connection before starting new video downloads.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-02'].description,
     descriptionId: 'Wajibkan koneksi Wi-Fi sebelum memulai unduhan video baru.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1552,9 +1555,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'downloads',
     fieldKey: 'recommendedDownloads',
     orderIndex: 3,
-    labelEn: 'Recommended Downloads',
+    labelEn: enSeed.settingsSchema.checklist['S09-03'].label,
     labelId: 'Download yang Direkomendasikan',
-    descriptionEn: 'Allow KuroTube to suggest or queue smart offline picks on Wi-Fi.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-03'].description,
     descriptionId: 'Izinkan saran dan unduhan cerdas otomatis di jaringan Wi-Fi.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1566,9 +1569,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'downloads',
     fieldKey: 'useSdCard',
     orderIndex: 4,
-    labelEn: 'Use SD Card',
+    labelEn: enSeed.settingsSchema.checklist['S09-04'].label,
     labelId: 'Gunakan Kartu SD',
-    descriptionEn: 'Save offline videos to removable SD storage when available on Android.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-04'].description,
     descriptionId: 'Simpan video offline ke Kartu SD eksternal bila tersedia di perangkat Android.',
     controlKind: 'toggle',
     deviceBound: true,
@@ -1580,9 +1583,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S09-05',
     groupId: 'downloads',
     orderIndex: 5,
-    labelEn: 'Delete All Downloads',
+    labelEn: enSeed.settingsSchema.checklist['S09-05'].label,
     labelId: 'Hapus Semua Download',
-    descriptionEn: 'Remove all offline videos with confirmation prompt showing count and freed size.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-05'].description,
     descriptionId: 'Hapus seluruh video offline dengan konfirmasi jumlah dan ukuran ruang bebas.',
     controlKind: 'action_dialog',
     defaultValueText: 'Yes/No confirmation',
@@ -1593,9 +1596,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S09-06',
     groupId: 'downloads',
     orderIndex: 6,
-    labelEn: 'Available Storage',
+    labelEn: enSeed.settingsSchema.checklist['S09-06'].label,
     labelId: 'Penyimpanan Tersedia',
-    descriptionEn: 'Visual bar of Internal Storage (and SD Card if present) using real storage quota.',
+    descriptionEn: enSeed.settingsSchema.checklist['S09-06'].description,
     descriptionId: 'Grafik batang Penyimpanan Internal (dan Kartu SD jika ada) secara real-time.',
     controlKind: 'storage_bar',
     deviceBound: true,
@@ -1610,9 +1613,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'livestream',
     fieldKey: 'holdForReview',
     orderIndex: 1,
-    labelEn: 'Hold for Review',
+    labelEn: enSeed.settingsSchema.checklist['S10-01'].label,
     labelId: 'Tahan untuk Ditinjau',
-    descriptionEn: 'Automatically hold flagged or potentially inappropriate live chat messages.',
+    descriptionEn: enSeed.settingsSchema.checklist['S10-01'].description,
     descriptionId: 'Tahan otomatis pesan siaran langsung yang mencurigakan untuk ditinjau.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1624,9 +1627,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'livestream',
     fieldKey: 'topFansLeaderboard',
     orderIndex: 2,
-    labelEn: 'Top Fans (Leaderboard)',
+    labelEn: enSeed.settingsSchema.checklist['S10-02'].label,
     labelId: 'Penggemar Teratas (Papan Peringkat)',
-    descriptionEn: 'Display Top Fans leaderboard during live streams and channel premieres.',
+    descriptionEn: enSeed.settingsSchema.checklist['S10-02'].description,
     descriptionId: 'Tampilkan papan peringkat Penggemar Teratas selama siaran langsung.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1638,9 +1641,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'livestream',
     fieldKey: 'watchTimeXp',
     orderIndex: 3,
-    labelEn: 'Watch Time XP',
+    labelEn: enSeed.settingsSchema.checklist['S10-03'].label,
     labelId: 'XP Waktu Tonton',
-    descriptionEn: 'Earn and award live watch-time EXP toward seasonal badges.',
+    descriptionEn: enSeed.settingsSchema.checklist['S10-03'].description,
     descriptionId: 'Aktifkan perolehan EXP waktu tonton saat menonton siaran langsung.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1652,9 +1655,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'livestream',
     fieldKey: 'superchatAndStickerCelebrations',
     orderIndex: 4,
-    labelEn: 'Superchat & Sticker Celebrations',
+    labelEn: enSeed.settingsSchema.checklist['S10-04'].label,
     labelId: 'Perayaan Superchat & Stiker',
-    descriptionEn: 'Show celebratory animations for virtual superchat stickers in live chat.',
+    descriptionEn: enSeed.settingsSchema.checklist['S10-04'].description,
     descriptionId: 'Tampilkan animasi perayaan untuk stiker virtual di obrolan langsung.',
     controlKind: 'toggle',
     defaultValueText: 'ON',
@@ -1668,9 +1671,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     groupId: 'accessibility',
     fieldKey: 'accessibilityPlayer',
     orderIndex: 1,
-    labelEn: 'Accessibility Player',
+    labelEn: enSeed.settingsSchema.checklist['S11-01'].label,
     labelId: 'Pemutar Aksesibilitas',
-    descriptionEn: 'Keep player controls visible longer with clear focusable skip/caption controls.',
+    descriptionEn: enSeed.settingsSchema.checklist['S11-01'].description,
     descriptionId: 'Pertahankan kontrol pemutar lebih lama dengan tombol lewati dan takarir jelas.',
     controlKind: 'toggle',
     defaultValueText: 'OFF',
@@ -1683,9 +1686,9 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S12-01',
     groupId: 'help-and-policy',
     orderIndex: 1,
-    labelEn: 'Help',
+    labelEn: enSeed.settingsSchema.checklist['S12-01'].label,
     labelId: 'Bantuan',
-    descriptionEn: 'Open Help Center FAQ with instant search and topic guides.',
+    descriptionEn: enSeed.settingsSchema.checklist['S12-01'].description,
     descriptionId: 'Buka Pusat Bantuan FAQ lengkap dengan pencarian instan.',
     controlKind: 'route_link',
     defaultValueText: '/help',
@@ -1696,10 +1699,10 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S12-02',
     groupId: 'help-and-policy',
     orderIndex: 2,
-    submenuGroupLabelEn: 'Information Center',
-    labelEn: 'KuroTube Privacy Policy',
+    submenuGroupLabelEn: enSeed.settingsSchema.checklist['S12-02'].submenuGroupLabel!,
+    labelEn: enSeed.settingsSchema.checklist['S12-02'].label,
     labelId: 'Kebijakan Privasi KuroTube',
-    descriptionEn: 'Read how KuroTube protects your account, local data, and privacy controls.',
+    descriptionEn: enSeed.settingsSchema.checklist['S12-02'].description,
     descriptionId: 'Baca bagaimana KuroTube melindungi akun, data lokal, dan kontrol privasi.',
     controlKind: 'route_link',
     defaultValueText: '/privacy',
@@ -1710,10 +1713,10 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S12-03',
     groupId: 'help-and-policy',
     orderIndex: 3,
-    submenuGroupLabelEn: 'Information Center',
-    labelEn: 'KuroTube Terms of Service',
+    submenuGroupLabelEn: enSeed.settingsSchema.checklist['S12-03'].submenuGroupLabel!,
+    labelEn: enSeed.settingsSchema.checklist['S12-03'].label,
     labelId: 'Ketentuan Layanan KuroTube',
-    descriptionEn: 'Review usage rules, creator ownership, and virtual coin guidelines.',
+    descriptionEn: enSeed.settingsSchema.checklist['S12-03'].description,
     descriptionId: 'Tinjau aturan penggunaan, hak kreator, dan ketentuan koin virtual.',
     controlKind: 'route_link',
     defaultValueText: '/terms',
@@ -1724,10 +1727,10 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S12-04',
     groupId: 'help-and-policy',
     orderIndex: 4,
-    submenuGroupLabelEn: 'Information Center',
-    labelEn: 'Send Feedback',
+    submenuGroupLabelEn: enSeed.settingsSchema.checklist['S12-04'].submenuGroupLabel!,
+    labelEn: enSeed.settingsSchema.checklist['S12-04'].label,
     labelId: 'Kirim Masukan',
-    descriptionEn: 'Send bug reports or suggestions directly to the database for Admin review.',
+    descriptionEn: enSeed.settingsSchema.checklist['S12-04'].description,
     descriptionId: 'Kirim laporan kendala atau saran langsung ke database untuk ditinjau Admin.',
     controlKind: 'feedback_form',
     defaultValueText: 'Form -> feedback store',
@@ -1738,10 +1741,10 @@ export const CHECKLIST_ITEMS: ChecklistSettingItem[] = [
     id: 'S12-05',
     groupId: 'help-and-policy',
     orderIndex: 5,
-    submenuGroupLabelEn: 'Information Center',
-    labelEn: 'About KuroTube',
+    submenuGroupLabelEn: enSeed.settingsSchema.checklist['S12-05'].submenuGroupLabel!,
+    labelEn: enSeed.settingsSchema.checklist['S12-05'].label,
     labelId: 'Tentang KuroTube',
-    descriptionEn: 'App version, build hash, open-source licenses, PWA install, and Community Guidelines.',
+    descriptionEn: enSeed.settingsSchema.checklist['S12-05'].description,
     descriptionId: 'Versi aplikasi, lisensi sumber terbuka, instal aplikasi, dan Pedoman Komunitas.',
     controlKind: 'about_dialog',
     defaultValueText: 'v1.1.8+Stable.202611292200 (com.kurotube.app)',
@@ -1759,20 +1762,20 @@ export interface AdvancedTabMeta {
 }
 
 export const ADVANCED_TABS: AdvancedTabMeta[] = [
-  { slug: 'adv-account', titleEn: 'Account', titleId: 'Akun', descriptionEn: 'Sub-profiles, connected identity, and deletion status', descriptionId: 'Sub-profil, identitas terhubung, dan status hapus akun' },
-  { slug: 'adv-appearance', titleEn: 'Appearance', titleId: 'Tampilan & Tema', descriptionEn: 'Dark, Light, AMOLED, High Contrast, Theme Studio & motion', descriptionId: 'Tema Gelap, Terang, AMOLED, Kontras Tinggi, Studio Tema & gerak' },
-  { slug: 'adv-language-region', titleEn: 'Language', titleId: 'Bahasa', descriptionEn: 'App language and AI post translation', descriptionId: 'Bahasa aplikasi dan terjemahan AI postingan' },
-  { slug: 'adv-player', titleEn: 'Player', titleId: 'Pemutar Video', descriptionEn: 'Speed, loop, remappable keyboard shortcuts, and gestures', descriptionId: 'Kecepatan, ulangi, pintasan keyboard kustom, dan gestur' },
-  { slug: 'adv-audio', titleEn: 'Audio', titleId: 'Audio & Suara', descriptionEn: 'SFX, equalizer presets, volume normalization, and audio tracks', descriptionId: 'Efek suara, preset equalizer, normalisasi volume, dan audio' },
-  { slug: 'adv-subtitles', titleEn: 'Subtitles', titleId: 'Subtitle & Akses Video', descriptionEn: 'Caption sizing, background opacity, bilingual, SDH, AD & Sign Language', descriptionId: 'Ukuran takarir, opasitas latar, dwibahasa, SDH, AD & Bahasa Isyarat' },
-  { slug: 'adv-danmaku', titleEn: 'Danmaku', titleId: 'Danmaku', descriptionEn: 'Danmaku density, opacity, speed, and Spoiler Guard link', descriptionId: 'Kepadatan danmaku, opasitas, kecepatan, & Spoiler Guard' },
-  { slug: 'adv-background-playback', titleEn: 'Background playback', titleId: 'Pemutaran Latar', descriptionEn: 'Audio-only mode and background play controls', descriptionId: 'Mode audio saja dan pemutaran di latar belakang' },
-  { slug: 'adv-data-storage', titleEn: 'Data and storage', titleId: 'Data & Penyimpanan', descriptionEn: 'History auto-delete, cache clearing, performance tier, export/import', descriptionId: 'Hapus otomatis riwayat, cache, mesin performa, ekspor/impor data' },
-  { slug: 'adv-notifications', titleEn: 'Notifications', titleId: 'Notifikasi Lanjutan', descriptionEn: 'Quiet hours, timezone, frequency caps, and Smart Digest', descriptionId: 'Jam hening, zona waktu, batas frekuensi, dan Ringkasan Cerdas' },
-  { slug: 'adv-privacy', titleEn: 'Privacy', titleId: 'Privasi', descriptionEn: 'Incognito, Private Vault, subscriptions, likes, and blocklist', descriptionId: 'Mode Samaran, Brankas Pribadi, visibilitas daftar, & blokir' },
-  { slug: 'adv-security', titleEn: 'Security', titleId: 'Keamanan', descriptionEn: 'Password, 2FA/TOTP, Passkeys, App Lock PIN, active sessions & audit log', descriptionId: 'Kata sandi, 2FA/TOTP, Passkey, PIN Kunci Aplikasi, & audit sesi' },
-  { slug: 'adv-parental-controls', titleEn: 'Parental controls', titleId: 'Kontrol Orang Tua', descriptionEn: 'Kids Mode, weekly kids report, and Shorts/time PIN lock', descriptionId: 'Mode Anak, laporan mingguan anak, dan kunci PIN batas waktu' },
-  { slug: 'adv-about', titleEn: 'About', titleId: 'Tentang & Legal', descriptionEn: 'Terms, Privacy Policy, Community Guidelines, Feedback, Licenses', descriptionId: 'Ketentuan, Privasi, Pedoman Komunitas, Masukan, & Lisensi' },
+  { slug: 'adv-account', titleEn: enSeed.settingsSchema.advancedTabs['adv-account'].title, titleId: 'Akun', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-account'].description, descriptionId: 'Sub-profil, identitas terhubung, dan status hapus akun' },
+  { slug: 'adv-appearance', titleEn: enSeed.settingsSchema.advancedTabs['adv-appearance'].title, titleId: 'Tampilan & Tema', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-appearance'].description, descriptionId: 'Tema Gelap, Terang, AMOLED, Kontras Tinggi, Studio Tema & gerak' },
+  { slug: 'adv-language-region', titleEn: enSeed.settingsSchema.advancedTabs['adv-language-region'].title, titleId: 'Bahasa', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-language-region'].description, descriptionId: 'Bahasa aplikasi dan terjemahan AI postingan' },
+  { slug: 'adv-player', titleEn: enSeed.settingsSchema.advancedTabs['adv-player'].title, titleId: 'Pemutar Video', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-player'].description, descriptionId: 'Kecepatan, ulangi, pintasan keyboard kustom, dan gestur' },
+  { slug: 'adv-audio', titleEn: enSeed.settingsSchema.advancedTabs['adv-audio'].title, titleId: 'Audio & Suara', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-audio'].description, descriptionId: 'Efek suara, preset equalizer, normalisasi volume, dan audio' },
+  { slug: 'adv-subtitles', titleEn: enSeed.settingsSchema.advancedTabs['adv-subtitles'].title, titleId: 'Subtitle & Akses Video', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-subtitles'].description, descriptionId: 'Ukuran takarir, opasitas latar, dwibahasa, SDH, AD & Bahasa Isyarat' },
+  { slug: 'adv-danmaku', titleEn: enSeed.settingsSchema.advancedTabs['adv-danmaku'].title, titleId: 'Danmaku', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-danmaku'].description, descriptionId: 'Kepadatan danmaku, opasitas, kecepatan, & Spoiler Guard' },
+  { slug: 'adv-background-playback', titleEn: enSeed.settingsSchema.advancedTabs['adv-background-playback'].title, titleId: 'Pemutaran Latar', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-background-playback'].description, descriptionId: 'Mode audio saja dan pemutaran di latar belakang' },
+  { slug: 'adv-data-storage', titleEn: enSeed.settingsSchema.advancedTabs['adv-data-storage'].title, titleId: 'Data & Penyimpanan', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-data-storage'].description, descriptionId: 'Hapus otomatis riwayat, cache, mesin performa, ekspor/impor data' },
+  { slug: 'adv-notifications', titleEn: enSeed.settingsSchema.advancedTabs['adv-notifications'].title, titleId: 'Notifikasi Lanjutan', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-notifications'].description, descriptionId: 'Jam hening, zona waktu, batas frekuensi, dan Ringkasan Cerdas' },
+  { slug: 'adv-privacy', titleEn: enSeed.settingsSchema.advancedTabs['adv-privacy'].title, titleId: 'Privasi', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-privacy'].description, descriptionId: 'Mode Samaran, Brankas Pribadi, visibilitas daftar, & blokir' },
+  { slug: 'adv-security', titleEn: enSeed.settingsSchema.advancedTabs['adv-security'].title, titleId: 'Keamanan', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-security'].description, descriptionId: 'Kata sandi, 2FA/TOTP, Passkey, PIN Kunci Aplikasi, & audit sesi' },
+  { slug: 'adv-parental-controls', titleEn: enSeed.settingsSchema.advancedTabs['adv-parental-controls'].title, titleId: 'Kontrol Orang Tua', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-parental-controls'].description, descriptionId: 'Mode Anak, laporan mingguan anak, dan kunci PIN batas waktu' },
+  { slug: 'adv-about', titleEn: enSeed.settingsSchema.advancedTabs['adv-about'].title, titleId: 'Tentang & Legal', descriptionEn: enSeed.settingsSchema.advancedTabs['adv-about'].description, descriptionId: 'Ketentuan, Privasi, Pedoman Komunitas, Masukan, & Lisensi' },
 ];
 
 export const CHECKLIST_ID_TO_META = new Map<string, ChecklistSettingItem>(
@@ -1825,11 +1828,11 @@ const NICKNAME_BLOCKLIST = [
 export function validateNicknameText(raw: string): { valid: boolean; error?: string } {
   const trimmed = String(raw || '').trim();
   if (trimmed.length < 2 || trimmed.length > 24) {
-    return { valid: false, error: 'Nickname must be 2 to 24 characters' };
+    return { valid: false, error: enSeed.settingsSchema.validation.nicknameLength };
   }
   const lower = trimmed.toLowerCase();
   if (NICKNAME_BLOCKLIST.some((w) => lower.includes(w))) {
-    return { valid: false, error: 'Nickname contains a reserved or prohibited word' };
+    return { valid: false, error: enSeed.settingsSchema.validation.nicknameProhibited };
   }
   return { valid: true };
 }
@@ -1839,7 +1842,7 @@ export function validateGroupPayload(
   payload: Record<string, any>
 ): { valid: boolean; error?: string } {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    return { valid: false, error: 'Settings payload must be an object' };
+    return { valid: false, error: enSeed.settingsSchema.validation.payloadObject };
   }
 
   switch (groupId) {
@@ -1847,26 +1850,26 @@ export function validateGroupPayload(
       if (payload.nickname !== undefined) {
         const nick = String(payload.nickname).trim();
         if (nick.length < 2 || nick.length > 24) {
-          return { valid: false, error: 'Nickname must be 2 to 24 characters' };
+          return { valid: false, error: enSeed.settingsSchema.validation.nicknameLength };
         }
       }
       if (payload.gender !== undefined && !VALID_GENDERS.has(payload.gender)) {
-        return { valid: false, error: 'Invalid gender selection' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidGender };
       }
       if (payload.dob !== undefined && payload.dob !== '') {
         const ms = Date.parse(String(payload.dob));
         if (!Number.isFinite(ms) || ms > Date.now()) {
-          return { valid: false, error: 'Date of birth cannot be in the future' };
+          return { valid: false, error: enSeed.settingsSchema.validation.futureDob };
         }
       }
       if (payload.personalSignature !== undefined && String(payload.personalSignature).length > 120) {
-        return { valid: false, error: 'Personal signature max length is 120 characters' };
+        return { valid: false, error: enSeed.settingsSchema.validation.signatureMax };
       }
       if (
         payload.creatorCertificationStatus !== undefined &&
         !['unverified', 'pending', 'verified'].includes(payload.creatorCertificationStatus)
       ) {
-        return { valid: false, error: 'Invalid certification status' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidCertification };
       }
       return { valid: true };
     }
@@ -1874,69 +1877,69 @@ export function validateGroupPayload(
       if (payload.breakIntervalMinutes !== undefined) {
         const m = Number(payload.breakIntervalMinutes);
         if (!Number.isFinite(m) || m < 5 || m > 240) {
-          return { valid: false, error: 'Break interval must be between 5 and 240 minutes' };
+          return { valid: false, error: enSeed.settingsSchema.validation.breakIntervalRange };
         }
       }
       if (payload.shortsFeedLimitMinutes !== undefined) {
         const m = Number(payload.shortsFeedLimitMinutes);
         if (!Number.isFinite(m) || m < 5 || m > 360) {
-          return { valid: false, error: 'Shorts limit must be between 5 and 360 minutes' };
+          return { valid: false, error: enSeed.settingsSchema.validation.shortsLimitRange };
         }
       }
       return { valid: true };
     }
     case 'message-settings': {
       if (payload.repliesAndMentions !== undefined && !VALID_AUDIENCES.has(payload.repliesAndMentions)) {
-        return { valid: false, error: 'Invalid Replies & @ audience option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidRepliesAudience };
       }
       if (payload.likesNotification !== undefined && !VALID_AUDIENCES.has(payload.likesNotification)) {
-        return { valid: false, error: 'Invalid Likes audience option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidLikesAudience };
       }
       if (payload.newFollowers !== undefined && !VALID_FOLLOWERS.has(payload.newFollowers)) {
-        return { valid: false, error: 'Invalid New Followers option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidFollowersOption };
       }
       for (const k of ['whoCanPostComments', 'whoCanPostOpinion', 'whoCanSendPrivateMessages'] as const) {
         if (payload[k] !== undefined && !VALID_ANTI_HARASSMENT.has(payload[k])) {
-          return { valid: false, error: `Invalid ${k} audience value` };
+          return { valid: false, error: formatMessage(enSeed.settingsSchema.validation.invalidFieldAudience, { field: k }) };
         }
       }
       if (payload.blocklistKeywords !== undefined) {
         if (!Array.isArray(payload.blocklistKeywords) || payload.blocklistKeywords.length > 200) {
-          return { valid: false, error: 'Invalid blocklist keywords array' };
+          return { valid: false, error: enSeed.settingsSchema.validation.invalidBlocklistArray };
         }
       }
       return { valid: true };
     }
     case 'other-settings': {
       if (payload.imageWatermarkPlacement !== undefined && !VALID_WATERMARKS.has(payload.imageWatermarkPlacement)) {
-        return { valid: false, error: 'Invalid watermark placement' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidWatermark };
       }
       if (payload.defaultImageQuality !== undefined && !VALID_IMAGE_QUALITY.has(payload.defaultImageQuality)) {
-        return { valid: false, error: 'Invalid default image quality' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidDefaultImageQuality };
       }
       if (payload.playbackTimerOption !== undefined && !VALID_TIMERS.has(payload.playbackTimerOption)) {
-        return { valid: false, error: 'Invalid timer option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidTimerOption };
       }
       if (payload.playbackTimerCustomMinutes !== undefined) {
         const mins = Number(payload.playbackTimerCustomMinutes);
         if (!Number.isFinite(mins) || mins < 1 || mins > 600) {
-          return { valid: false, error: 'Custom timer minutes must be between 1 and 600' };
+          return { valid: false, error: enSeed.settingsSchema.validation.customTimerRange };
         }
       }
       if (payload.sleepReminderOption !== undefined && !VALID_SLEEP_REMINDER.has(payload.sleepReminderOption)) {
-        return { valid: false, error: 'Invalid sleep reminder option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidSleepReminder };
       }
       return { valid: true };
     }
     case 'quality': {
       if (payload.mobileNetworkQuality !== undefined && !VALID_NET_QUALITY.has(payload.mobileNetworkQuality)) {
-        return { valid: false, error: 'Invalid mobile network quality' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidMobileQuality };
       }
       if (payload.wifiQuality !== undefined && !VALID_NET_QUALITY.has(payload.wifiQuality)) {
-        return { valid: false, error: 'Invalid Wi-Fi quality' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidWifiQuality };
       }
       if (payload.audioQuality !== undefined && !VALID_AUDIO_QUALITY.has(payload.audioQuality)) {
-        return { valid: false, error: 'Invalid audio quality' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidAudioQuality };
       }
       return { valid: true };
     }
@@ -1944,55 +1947,55 @@ export function validateGroupPayload(
       if (payload.doubleTapSeekSeconds !== undefined) {
         const s = Number(payload.doubleTapSeekSeconds);
         if (!Number.isFinite(s) || s < 5 || s > 60 || s % 5 !== 0) {
-          return { valid: false, error: 'Double-tap seek must be 5 to 60 seconds (step 5)' };
+          return { valid: false, error: enSeed.settingsSchema.validation.doubleTapRange };
         }
       }
       if (payload.singleColumnFeedAutoplay !== undefined && !VALID_SINGLE_COL_AUTOPLAY.has(payload.singleColumnFeedAutoplay)) {
-        return { valid: false, error: 'Invalid single-column autoplay option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidSingleColAutoplay };
       }
       if (payload.homepageAutoplayMode !== undefined && !VALID_HOME_AUTOPLAY.has(payload.homepageAutoplayMode)) {
-        return { valid: false, error: 'Invalid homepage autoplay option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidHomepageAutoplay };
       }
       if (payload.defaultPipSize !== undefined && !VALID_PIP_SIZES.has(payload.defaultPipSize)) {
-        return { valid: false, error: 'Invalid PiP size option' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidPipSize };
       }
       if (payload.audioDynamicMode !== undefined && !VALID_AUDIO_DYNAMICS.has(payload.audioDynamicMode)) {
-        return { valid: false, error: 'Invalid audio dynamic mode' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidAudioDynamic };
       }
       if (payload.colorFiltersMode !== undefined && !VALID_COLOR_FILTERS.has(payload.colorFiltersMode)) {
-        return { valid: false, error: 'Invalid color filter mode' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidColorFilter };
       }
       return { valid: true };
     }
     case 'downloads': {
       if (payload.downloadQuality !== undefined && !VALID_DL_RES.has(Number(payload.downloadQuality) as DownloadResolution)) {
-        return { valid: false, error: 'Invalid download resolution' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidDownloadRes };
       }
       return { valid: true };
     }
     case 'accessibility': {
       if (payload.hidePlayerControlsDelay !== undefined && !VALID_HIDE_CONTROLS.has(payload.hidePlayerControlsDelay)) {
-        return { valid: false, error: 'Invalid hide player controls delay' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidHideControlsDelay };
       }
       return { valid: true };
     }
     case 'advanced': {
       if (payload.theme !== undefined && !VALID_THEMES.has(payload.theme)) {
-        return { valid: false, error: 'Invalid theme mode' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidThemeMode };
       }
       if (payload.motionMode !== undefined && !VALID_MOTIONS.has(payload.motionMode)) {
-        return { valid: false, error: 'Invalid motion mode' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidMotionMode };
       }
       if (payload.language !== undefined && payload.language !== 'id' && payload.language !== 'en') {
-        return { valid: false, error: 'Invalid language selection' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidLanguage };
       }
       if (payload.alwaysTranslatePosts !== undefined && typeof payload.alwaysTranslatePosts !== 'boolean') {
-        return { valid: false, error: 'Invalid AI translation setting' };
+        return { valid: false, error: enSeed.settingsSchema.validation.invalidAiTranslation };
       }
       if (payload.fontScalePercent !== undefined) {
         const p = Number(payload.fontScalePercent);
         if (!Number.isFinite(p) || p < 85 || p > 200) {
-          return { valid: false, error: 'Font scale must be between 85% and 200%' };
+          return { valid: false, error: enSeed.settingsSchema.validation.fontScaleRange };
         }
       }
       return { valid: true };
@@ -2004,7 +2007,7 @@ export function validateGroupPayload(
     case 'device':
       return { valid: true };
     default:
-      return { valid: false, error: `Unknown settings group: ${groupId}` };
+      return { valid: false, error: formatMessage(enSeed.settingsSchema.validation.unknownGroup, { groupId }) };
   }
 }
 

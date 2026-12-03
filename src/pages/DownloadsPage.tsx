@@ -22,7 +22,7 @@ import {
   resolveEffectiveDownloadQuality,
   useSettingsState,
 } from '../services/settingsService';
-import { localizeRelativeTime, useT } from '../i18n';
+import { enSeed, localizeRelativeTime, useT } from '../i18n';
 
 export interface OfflineVideoItem {
   id: string;
@@ -120,10 +120,10 @@ const INITIAL_OFFLINE_VIDEOS: OfflineVideoItem[] = [
 ];
 
 const DOWNLOAD_FILTER_TABS = [
-  { id: 'all' as const, labelId: 'Semua', labelEn: 'All' },
-  { id: 'anime' as const, labelId: 'Anime', labelEn: 'Anime' },
-  { id: 'original' as const, labelId: 'Original', labelEn: 'Originals' },
-  { id: 'mv' as const, labelId: 'MV & Musik', labelEn: 'MV & Music' },
+  { id: 'all' as const, labelId: 'Semua', labelEn: enSeed.ui.downloadFilterTabs.all },
+  { id: 'anime' as const, labelId: 'Anime', labelEn: enSeed.ui.downloadFilterTabs.anime },
+  { id: 'original' as const, labelId: 'Original', labelEn: enSeed.ui.downloadFilterTabs.original },
+  { id: 'mv' as const, labelId: 'MV & Musik', labelEn: enSeed.ui.downloadFilterTabs.mv },
 ];
 
 const STORAGE_KEY = 'kurotube_offline_downloads';

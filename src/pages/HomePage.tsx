@@ -31,13 +31,13 @@ import {
 } from '../services/seriesService';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { usePerformance } from '../context/PerformanceContext';
-import { tx } from '../i18n';
+import { enSeed, tx } from '../i18n';
 
 const BILIBILI_TABS: { id: HomeTab; label: string; labelEn: string; icon: React.ReactNode }[] = [
-  { id: 'recommended', label: 'Rekomendasi', labelEn: 'Recommended', icon: <Sparkles className="w-3.5 h-3.5" /> },
-  { id: 'popular', label: 'Populer', labelEn: 'Popular', icon: <Flame className="w-3.5 h-3.5" /> },
-  { id: 'latest', label: 'Terbaru', labelEn: 'Latest', icon: <Clock className="w-3.5 h-3.5" /> },
-  { id: 'following', label: 'Mengikuti', labelEn: 'Following', icon: <Users className="w-3.5 h-3.5" /> },
+  { id: 'recommended', label: 'Rekomendasi', labelEn: enSeed.ui.homeFeedTabs.recommended, icon: <Sparkles className="w-3.5 h-3.5" /> },
+  { id: 'popular', label: 'Populer', labelEn: enSeed.ui.homeFeedTabs.popular, icon: <Flame className="w-3.5 h-3.5" /> },
+  { id: 'latest', label: 'Terbaru', labelEn: enSeed.ui.homeFeedTabs.latest, icon: <Clock className="w-3.5 h-3.5" /> },
+  { id: 'following', label: 'Mengikuti', labelEn: enSeed.ui.homeFeedTabs.following, icon: <Users className="w-3.5 h-3.5" /> },
 ];
 
 const HomePageInner: React.FC = () => {

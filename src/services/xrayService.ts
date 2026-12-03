@@ -15,17 +15,18 @@ import {
   getSpoilerSettings,
 } from './spoilerGuardService';
 import { tx, txf } from '../i18n';
+import { enSeed } from '../i18n/locales/en';
 import { useAppStore } from '../store/useAppStore';
 
 export const XRAY_CATEGORY_META: Record<
   XRayCardCategory,
   { labelId: string; labelEn: string }
 > = {
-  character: { labelId: 'Karakter', labelEn: 'Character' },
-  voice_actor: { labelId: 'Pengisi Suara', labelEn: 'Voice Actor' },
-  music_track: { labelId: 'Musik / OST', labelEn: 'Music Track' },
-  location: { labelId: 'Lokasi / Latar', labelEn: 'Location' },
-  trivia: { labelId: 'Trivia', labelEn: 'Trivia' },
+  character: { labelId: 'Karakter', labelEn: enSeed.services.xrayCategories.character },
+  voice_actor: { labelId: 'Pengisi Suara', labelEn: enSeed.services.xrayCategories.voice_actor },
+  music_track: { labelId: 'Musik / OST', labelEn: enSeed.services.xrayCategories.music_track },
+  location: { labelId: 'Lokasi / Latar', labelEn: enSeed.services.xrayCategories.location },
+  trivia: { labelId: 'Trivia', labelEn: enSeed.services.xrayCategories.trivia },
 };
 
 export interface XRayValidationResult {

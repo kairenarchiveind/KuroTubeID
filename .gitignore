@@ -28,3 +28,5 @@ app/build/
 *.apk
 *.aab
 npm-debug.log*
+.aistudio/
+.aistudio/artifacts/

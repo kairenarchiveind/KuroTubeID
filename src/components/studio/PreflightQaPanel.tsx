@@ -28,7 +28,7 @@ import {
 } from '../../services/preflightQaService';
 import { formatDurationSec } from '../../utils/mediaProcessor';
 import { useToastStore } from '../../store/useToastStore';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 interface PreflightQaPanelProps {
   video: VideoDoc;
@@ -42,9 +42,9 @@ interface PreflightQaPanelProps {
 }
 
 const CAPABILITY_LABEL: Record<PreflightCapabilityStatus, { textEn: string; textId: string; cls: string }> = {
-  confirmed: { textEn: 'Confirmed', textId: 'Terkonfirmasi', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-  estimated: { textEn: 'Estimated', textId: 'Estimasi', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-  unsupported: { textEn: 'Unsupported', textId: 'Tidak Didukung', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+  confirmed: { textEn: enSeed.ui.preflightQa.capability.confirmed, textId: 'Terkonfirmasi', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+  estimated: { textEn: enSeed.ui.preflightQa.capability.estimated, textId: 'Estimasi', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+  unsupported: { textEn: enSeed.ui.preflightQa.capability.unsupported, textId: 'Tidak Didukung', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
 };
 
 const SEVERITY_CONFIG: Record<
@@ -52,7 +52,7 @@ const SEVERITY_CONFIG: Record<
   { labelEn: string; labelId: string; border: string; bg: string; badge: string; icon: React.ReactNode }
 > = {
   critical: {
-    labelEn: 'Critical (Blocks Publish)',
+    labelEn: enSeed.ui.preflightQa.severity.critical,
     labelId: 'Kritis (Blokir Publikasi)',
     border: 'border-rose-500/45',
     bg: 'bg-rose-500/10',
@@ -60,7 +60,7 @@ const SEVERITY_CONFIG: Record<
     icon: <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />,
   },
   warning: {
-    labelEn: 'Warning (Dismissible)',
+    labelEn: enSeed.ui.preflightQa.severity.warning,
     labelId: 'Peringatan (Bisa Diabaikan)',
     border: 'border-amber-500/40',
     bg: 'bg-amber-500/10',
@@ -68,7 +68,7 @@ const SEVERITY_CONFIG: Record<
     icon: <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />,
   },
   informational: {
-    labelEn: 'Informational',
+    labelEn: enSeed.ui.preflightQa.severity.informational,
     labelId: 'Informasi',
     border: 'border-[#25324a]',
     bg: 'bg-[#0b1222]',

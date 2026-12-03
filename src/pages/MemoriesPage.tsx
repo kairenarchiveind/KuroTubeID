@@ -28,18 +28,18 @@ import { useToastStore } from '../store/useToastStore';
 import { MascotExpression, MemoriesFeedResult, MemoryDayGroup, MemoryItemKind } from '../types';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { TakoMascot } from '../components/mascot/TakoMascot';
-import { useT } from '../i18n';
+import { enSeed, useT } from '../i18n';
 
 const COMMON_TIMEZONES: Array<{ id: string; enLabel: string; idLabel: string }> = [
-  { id: 'Asia/Jakarta', enLabel: 'Jakarta (WIB)', idLabel: 'Jakarta (WIB)' },
-  { id: 'Asia/Makassar', enLabel: 'Makassar (WITA)', idLabel: 'Makassar (WITA)' },
-  { id: 'Asia/Jayapura', enLabel: 'Jayapura (WIT)', idLabel: 'Jayapura (WIT)' },
-  { id: 'Asia/Singapore', enLabel: 'Singapore (SGT)', idLabel: 'Singapura (SGT)' },
-  { id: 'Asia/Tokyo', enLabel: 'Tokyo (JST)', idLabel: 'Tokyo (JST)' },
-  { id: 'America/Los_Angeles', enLabel: 'Los Angeles (PT)', idLabel: 'Los Angeles (PT)' },
-  { id: 'America/New_York', enLabel: 'New York (ET)', idLabel: 'New York (ET)' },
-  { id: 'Europe/London', enLabel: 'London (UK)', idLabel: 'London (UK)' },
-  { id: 'UTC', enLabel: 'UTC', idLabel: 'UTC' },
+  { id: 'Asia/Jakarta', enLabel: enSeed.ui.memoriesTimezones['Asia/Jakarta'], idLabel: 'Jakarta (WIB)' },
+  { id: 'Asia/Makassar', enLabel: enSeed.ui.memoriesTimezones['Asia/Makassar'], idLabel: 'Makassar (WITA)' },
+  { id: 'Asia/Jayapura', enLabel: enSeed.ui.memoriesTimezones['Asia/Jayapura'], idLabel: 'Jayapura (WIT)' },
+  { id: 'Asia/Singapore', enLabel: enSeed.ui.memoriesTimezones['Asia/Singapore'], idLabel: 'Singapura (SGT)' },
+  { id: 'Asia/Tokyo', enLabel: enSeed.ui.memoriesTimezones['Asia/Tokyo'], idLabel: 'Tokyo (JST)' },
+  { id: 'America/Los_Angeles', enLabel: enSeed.ui.memoriesTimezones['America/Los_Angeles'], idLabel: 'Los Angeles (PT)' },
+  { id: 'America/New_York', enLabel: enSeed.ui.memoriesTimezones['America/New_York'], idLabel: 'New York (ET)' },
+  { id: 'Europe/London', enLabel: enSeed.ui.memoriesTimezones['Europe/London'], idLabel: 'London (UK)' },
+  { id: 'UTC', enLabel: enSeed.ui.memoriesTimezones.UTC, idLabel: 'UTC' },
 ];
 
 type MemoryFilterTab = 'all' | 'history' | 'clip' | 'achievement';

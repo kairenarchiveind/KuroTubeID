@@ -49,7 +49,7 @@ import {
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
 import type { SoundKey } from '../../config/sfxConfig';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 interface StudioShortsModeProps {
   currentUser: AuthUser | null;
@@ -85,7 +85,7 @@ const BUNDLED_AUDIO_PRESETS: AudioTrackPreset[] = [
   {
     id: 'audio_sakura_beat',
     title: 'Gelombang Sakura Lo-Fi',
-    titleEn: 'Sakura Wave Lo-Fi',
+    titleEn: enSeed.ui.studioShortsMode.audioSakuraBeat,
     artist: 'Hibiki Soundcraft',
     durationSec: 30,
     synthBpm: 92,
@@ -122,10 +122,10 @@ const FILTER_PRESETS = [
 ];
 
 const GREEN_SCREEN_BACKDROPS = [
-  { id: 'none', labelId: 'Tanpa Latar', labelEn: 'No Backdrop', src: '' },
-  { id: 'stage_sakura', labelId: 'Panggung Festival', labelEn: 'Festival Stage', src: './thumbnails/banner_2.jpg' },
-  { id: 'stage_glacier', labelId: 'Kutub Nordik', labelEn: 'Nordic Glacier', src: './thumbnails/demo_vid_glacier.jpg' },
-  { id: 'stage_aurora', labelId: 'Aurora Borealis', labelEn: 'Aurora Borealis', src: './thumbnails/banner_3.jpg' },
+  { id: 'none', labelId: 'Tanpa Latar', labelEn: enSeed.ui.studioShortsMode.backdrops.none, src: '' },
+  { id: 'stage_sakura', labelId: 'Panggung Festival', labelEn: enSeed.ui.studioShortsMode.backdrops.stage_sakura, src: './thumbnails/banner_2.jpg' },
+  { id: 'stage_glacier', labelId: 'Kutub Nordik', labelEn: enSeed.ui.studioShortsMode.backdrops.stage_glacier, src: './thumbnails/demo_vid_glacier.jpg' },
+  { id: 'stage_aurora', labelId: 'Aurora Borealis', labelEn: enSeed.ui.studioShortsMode.backdrops.stage_aurora, src: './thumbnails/banner_3.jpg' },
 ];
 
 const DURATION_PRESETS = [15, 30, 60, 90, 120, 180];

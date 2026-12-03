@@ -6,6 +6,7 @@ import { formatPlaybackTime } from '../../hooks/usePlaybackPosition';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
 import { AnimatedBackdrop, AnimatedBottomSheet } from '../common/MotionPrimitives';
+import { tx, txf } from '../../i18n';
 
 interface StudyCaptureSheetProps {
   videoId: string;
@@ -36,7 +37,6 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
   onOpenStudyPage,
   onClose,
 }) => {
-  const isEn = language === 'en';
   const addToast = useToastStore((s) => s.addToast);
   const tokens = useMemo(
     () =>
@@ -75,19 +75,18 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
       soundManager.playConfirm();
       addToast(
         res.deduplicated
-          ? isEn
-            ? `"${res.entry.word}" already exists — notes & context updated!`
-            : `"${res.entry.word}" sudah ada — catatan & konteks diperbarui!`
-          : isEn
-            ? `"${res.entry.word}" saved to Vocabulary & Flashcards!`
-            : `"${res.entry.word}" disimpan ke Kosakata & Kartu Flashcard!`,
+          ? txf(language, 'studyVocabAlreadyExists', '"{word}" sudah ada — catatan & konteks diperbarui!', {
+              word: res.entry.word,
+            })
+          : txf(language, 'studyVocabSaved', '"{word}" disimpan ke Kosakata & Kartu Flashcard!', {
+              word: res.entry.word,
+            }),
         'success'
       );
       onClose();
     } catch (err: any) {
       addToast(
-        err?.message ||
-          (isEn ? 'Sign in to save study vocabulary.' : 'Masuk akun untuk menyimpan kosakata belajar.'),
+        err?.message || tx(language, 'Sign in to save study vocabulary.', 'Masuk akun untuk menyimpan kosakata belajar.'),
         'error'
       );
     } finally {
@@ -102,7 +101,7 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
       onClick={onClose}
     >
       <AnimatedBottomSheet
-        ariaLabel={isEn ? 'Capture Vocabulary & Loop Line' : 'Tangkap Kosakata & Loop Baris'}
+        ariaLabel={tx(language, 'Capture Vocabulary & Loop Line', 'Tangkap Kosakata & Loop Baris')}
         onClick={(e) => e.stopPropagation()}
         className="w-full sm:max-w-md max-h-[88dvh] rounded-t-3xl sm:rounded-3xl bg-[#0b1322] border border-[#223454] p-4 space-y-3.5 text-slate-100 shadow-2xl overflow-y-auto"
       >
@@ -110,17 +109,17 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
           <div className="min-w-0">
             <h2 className="text-sm font-black text-white flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{isEn ? 'Save Vocabulary (Study Mode)' : 'Simpan Kosakata (Mode Belajar)'}</span>
+              <span>{tx(language, 'Save Vocabulary (Study Mode)', 'Simpan Kosakata (Mode Belajar)')}</span>
             </h2>
             <p className="text-[11px] text-slate-400 truncate">
-              {isEn ? 'Moment' : 'Momen'} {formatPlaybackTime(currentTimeSec)} • {videoTitle}
+              {tx(language, 'Moment', 'Momen')} {formatPlaybackTime(currentTimeSec)} • {videoTitle}
             </p>
           </div>
           <button
             type="button"
             data-sfx="cancel"
             onClick={onClose}
-            aria-label={isEn ? 'Close vocabulary form' : 'Tutup form kosakata'}
+            aria-label={tx(language, 'Close vocabulary form', 'Tutup form kosakata')}
             className="w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -131,10 +130,10 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
         <div className="p-3 rounded-2xl bg-[#0e192e] border border-[#203356] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <div className="text-xs font-extrabold text-white">
-              {isEn ? 'Loop This Line' : 'Loop Baris Ini'}
+              {tx(language, 'Loop This Line', 'Loop Baris Ini')}
             </div>
             <div className="text-[10px] text-slate-400 tabular-nums">
-              {isEn ? 'Repeat segment' : 'Ulang segmen'} {formatPlaybackTime(lineStartSec)} –{' '}
+              {tx(language, 'Repeat segment', 'Ulang segmen')} {formatPlaybackTime(lineStartSec)} –{' '}
               {formatPlaybackTime(lineEndSec)}
             </div>
           </div>
@@ -152,12 +151,8 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
             <Repeat className="w-3.5 h-3.5" />
             <span>
               {lineLoopActive
-                ? isEn
-                  ? 'Loop Active'
-                  : 'Loop Aktif'
-                : isEn
-                  ? 'Loop Line'
-                  : 'Loop Baris'}
+                ? tx(language, 'Loop Active', 'Loop Aktif')
+                : tx(language, 'Loop Line', 'Loop Baris')}
             </span>
           </button>
         </div>
@@ -166,9 +161,11 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
         {tokens.length > 0 && (
           <div className="space-y-1.5">
             <span className="text-[11px] font-bold text-slate-400 block">
-              {isEn
-                ? 'Tap a word from the active subtitle or edit directly:'
-                : 'Ketuk kata dari dialog aktif atau sunting langsung:'}
+              {tx(
+                language,
+                'Tap a word from the active subtitle or edit directly:',
+                'Ketuk kata dari dialog aktif atau sunting langsung:'
+              )}
             </span>
             <div className="flex flex-wrap gap-1.5">
               {tokens.slice(0, 18).map((tok, i) => (
@@ -193,7 +190,7 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
               <label className="text-[11px] font-bold text-slate-400 block mb-1">
-                {isEn ? 'Word / Phrase' : 'Kata / Frasa'}
+                {tx(language, 'Word / Phrase', 'Kata / Frasa')}
               </label>
               <input
                 type="text"
@@ -201,13 +198,13 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
                 value={word}
                 onChange={(e) => setWord(e.target.value)}
                 data-testid="study_word_input"
-                placeholder={isEn ? 'e.g. ありがとう / nakama...' : 'Mis. ありがとう / nakama...'}
+                placeholder={tx(language, 'e.g. ありがとう / nakama...', 'Mis. ありがとう / nakama...')}
                 className="w-full rounded-xl bg-[#070d18] border border-[#24385c] px-3 py-2 text-xs text-white outline-none"
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-slate-400 block mb-1">
-                {isEn ? 'Language' : 'Bahasa'}
+                {tx(language, 'Language', 'Bahasa')}
               </label>
               <select
                 value={langCode}
@@ -226,26 +223,26 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
           <div className="grid grid-cols-2 gap-2">
             <div>
               <label className="text-[11px] font-bold text-slate-400 block mb-1">
-                {isEn ? 'Reading (Optional)' : 'Cara Baca (Opsional)'}
+                {tx(language, 'Reading (Optional)', 'Cara Baca (Opsional)')}
               </label>
               <input
                 type="text"
                 value={reading}
                 onChange={(e) => setReading(e.target.value)}
-                placeholder={isEn ? 'e.g. arigatou' : 'Mis. arigatou'}
+                placeholder={tx(language, 'e.g. arigatou', 'Mis. arigatou')}
                 className="w-full rounded-xl bg-[#070d18] border border-[#24385c] px-3 py-2 text-xs text-white outline-none"
               />
             </div>
             <div>
               <label className="text-[11px] font-bold text-slate-400 block mb-1">
-                {isEn ? 'Meaning / Translation' : 'Arti / Makna'}
+                {tx(language, 'Meaning / Translation', 'Arti / Makna')}
               </label>
               <input
                 type="text"
                 value={meaning}
                 onChange={(e) => setMeaning(e.target.value)}
                 data-testid="study_meaning_input"
-                placeholder={isEn ? 'e.g. Thank you' : 'Mis. Terima kasih'}
+                placeholder={tx(language, 'e.g. Thank you', 'Mis. Terima kasih')}
                 className="w-full rounded-xl bg-[#070d18] border border-[#24385c] px-3 py-2 text-xs text-white outline-none"
               />
             </div>
@@ -253,15 +250,17 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
 
           <div>
             <label className="text-[11px] font-bold text-slate-400 block mb-1">
-              {isEn ? 'Additional Notes (Optional)' : 'Catatan Tambahan (Opsional)'}
+              {tx(language, 'Additional Notes (Optional)', 'Catatan Tambahan (Opsional)')}
             </label>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder={
-                isEn ? 'Usage context or grammar notes...' : 'Konteks pemakaian atau tata bahasa...'
-              }
+              placeholder={tx(
+                language,
+                'Usage context or grammar notes...',
+                'Konteks pemakaian atau tata bahasa...'
+              )}
               className="w-full rounded-xl bg-[#070d18] border border-[#24385c] px-3 py-2 text-xs text-white outline-none"
             />
           </div>
@@ -272,7 +271,7 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
               onClick={onOpenStudyPage}
               className="min-h-[44px] px-3.5 rounded-xl bg-[#111c32] border border-[#24385c] text-xs font-bold text-[#38bdf8] inline-flex items-center gap-1 cursor-pointer"
             >
-              <span>{isEn ? 'Open /study' : 'Buka /study'}</span>
+              <span>{tx(language, 'Open /study', 'Buka /study')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
             <button
@@ -284,12 +283,8 @@ export const StudyCaptureSheet: React.FC<StudyCaptureSheetProps> = ({
               <Check className="w-4 h-4" />
               <span>
                 {saving
-                  ? isEn
-                    ? 'Saving...'
-                    : 'Menyimpan...'
-                  : isEn
-                    ? 'Save to Flashcards'
-                    : 'Simpan ke Flashcard'}
+                  ? tx(language, 'Saving...', 'Menyimpan...')
+                  : tx(language, 'Save to Flashcards', 'Simpan ke Flashcard')}
               </span>
             </button>
           </div>

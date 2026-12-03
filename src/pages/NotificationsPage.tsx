@@ -44,15 +44,15 @@ import {
   snoozeOrPauseDigest,
 } from '../services/notificationDigestService';
 import { ChevronDown, ChevronUp, Moon, Sparkles, Star } from 'lucide-react';
-import { localizeNotificationItem, localizeRelativeTime, useT } from '../i18n';
+import { enSeed, localizeNotificationItem, localizeRelativeTime, useT } from '../i18n';
 
 type FilterType = 'all' | 'comments' | 'mentions' | 'subscriptions';
 
 const NOTIF_FILTERS: { id: FilterType; labelId: string; labelEn: string }[] = [
-  { id: 'all', labelId: 'Semua', labelEn: 'All' },
-  { id: 'comments', labelId: 'Komentar', labelEn: 'Comments' },
-  { id: 'mentions', labelId: 'Sebutan', labelEn: 'Mentions' },
-  { id: 'subscriptions', labelId: 'Mengikuti', labelEn: 'Following' },
+  { id: 'all', labelId: 'Semua', labelEn: enSeed.ui.notificationFilters.all },
+  { id: 'comments', labelId: 'Komentar', labelEn: enSeed.ui.notificationFilters.comments },
+  { id: 'mentions', labelId: 'Sebutan', labelEn: enSeed.ui.notificationFilters.mentions },
+  { id: 'subscriptions', labelId: 'Mengikuti', labelEn: enSeed.ui.notificationFilters.subscriptions },
 ];
 
 const FALLBACK_AVATAR = './thumbnails/avatar_crest.jpg';

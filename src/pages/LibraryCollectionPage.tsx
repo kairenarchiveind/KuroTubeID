@@ -844,7 +844,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
               </h3>
               <p className="text-[11px] text-slate-400">
                 {tx(language, "Private", "Privat")} • {likedVideosList.length}{' '}
-                {isEn ? (likedVideosList.length === 1 ? 'video' : 'videos') : 'video'}
+                {tx(language, likedVideosList.length === 1 ? 'video' : 'videos', 'video')}
               </p>
             </div>
           </div>
@@ -876,7 +876,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
                     {pl.title}
                   </h3>
                   <p className="text-[11px] text-slate-400">
-                    {visLabel} • {plCount} {isEn ? (plCount === 1 ? 'video' : 'videos') : 'video'}
+                    {visLabel} • {plCount} {tx(language, plCount === 1 ? 'video' : 'videos', 'video')}
                   </p>
                 </div>
 
@@ -958,7 +958,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
               </h3>
               <p className="text-[11px] text-slate-400">
                 {tx(language, "Private", "Privat")} • {watchLaterVideosList.length}{' '}
-                {isEn ? (watchLaterVideosList.length === 1 ? 'video' : 'videos') : 'video'}
+                {tx(language, watchLaterVideosList.length === 1 ? 'video' : 'videos', 'video')}
               </p>
             </div>
           </div>

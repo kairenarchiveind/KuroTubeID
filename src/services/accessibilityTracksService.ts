@@ -6,6 +6,7 @@ import {
   TrackDoc,
 } from '../types';
 import { lt, ltf } from '../i18n/langHelper';
+import { enSeed } from '../i18n/locales/en';
 
 const A11Y_PREFS_STORAGE_KEY = 'kurotube_a11y_prefs_v1';
 
@@ -116,7 +117,7 @@ export function getContrastPresetStyles(preset: SubtitleContrastPreset): {
         bgColor: 'rgba(0, 0, 0, 0.94)',
         borderColor: 'rgba(255, 255, 255, 0.35)',
         labelId: 'Kontras Tinggi (Hitam Pekat)',
-        labelEn: 'High Contrast Dark',
+        labelEn: enSeed.services.contrastPresets.high_contrast_dark,
       };
     case 'high_contrast_yellow':
       return {
@@ -124,7 +125,7 @@ export function getContrastPresetStyles(preset: SubtitleContrastPreset): {
         bgColor: 'rgba(9, 9, 11, 0.96)',
         borderColor: 'rgba(255, 232, 31, 0.45)',
         labelId: 'Kuning Kontras Tinggi',
-        labelEn: 'High Contrast Yellow',
+        labelEn: enSeed.services.contrastPresets.high_contrast_yellow,
       };
     case 'light_box':
       return {
@@ -132,7 +133,7 @@ export function getContrastPresetStyles(preset: SubtitleContrastPreset): {
         bgColor: 'rgba(255, 255, 255, 0.94)',
         borderColor: 'rgba(9, 9, 11, 0.25)',
         labelId: 'Kotak Terang',
-        labelEn: 'Light Box',
+        labelEn: enSeed.services.contrastPresets.light_box,
       };
     default:
       return {
@@ -140,7 +141,7 @@ export function getContrastPresetStyles(preset: SubtitleContrastPreset): {
         bgColor: 'rgba(9, 9, 11, 0.72)',
         borderColor: 'rgba(255, 255, 255, 0.12)',
         labelId: 'Bawaan',
-        labelEn: 'Default',
+        labelEn: enSeed.services.contrastPresets.default,
       };
   }
 }

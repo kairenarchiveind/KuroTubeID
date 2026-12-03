@@ -10,7 +10,7 @@ import {
   AnimatedFade,
   AnimatedModalDialog,
 } from '../common/MotionPrimitives';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 interface ProfileEditModalProps {
   isOpen: boolean;
@@ -20,12 +20,12 @@ interface ProfileEditModalProps {
 }
 
 const MASCOT_AVATARS = [
-  { labelEn: 'Cheerful Tako', labelId: 'Tako Ceria', url: './thumbnails/avatar_crest.jpg' },
-  { labelEn: 'Gamer Tako', labelId: 'Tako Gamer', url: './thumbnails/avatar_ch_1.jpg' },
-  { labelEn: 'Music Tako', labelId: 'Tako Musik', url: './thumbnails/avatar_ch_2.jpg' },
-  { labelEn: 'Artist Tako', labelId: 'Tako Seniman', url: './thumbnails/avatar_ch_3.jpg' },
-  { labelEn: 'Idol Tako', labelId: 'Tako Idol', url: './thumbnails/avatar_ch_4.jpg' },
-  { labelEn: 'Mecha Tako', labelId: 'Tako Mecha', url: './thumbnails/avatar_ch_5.jpg' }
+  { labelEn: enSeed.ui.profileMascotAvatars.cheerful, labelId: 'Tako Ceria', url: './thumbnails/avatar_crest.jpg' },
+  { labelEn: enSeed.ui.profileMascotAvatars.gamer, labelId: 'Tako Gamer', url: './thumbnails/avatar_ch_1.jpg' },
+  { labelEn: enSeed.ui.profileMascotAvatars.music, labelId: 'Tako Musik', url: './thumbnails/avatar_ch_2.jpg' },
+  { labelEn: enSeed.ui.profileMascotAvatars.artist, labelId: 'Tako Seniman', url: './thumbnails/avatar_ch_3.jpg' },
+  { labelEn: enSeed.ui.profileMascotAvatars.idol, labelId: 'Tako Idol', url: './thumbnails/avatar_ch_4.jpg' },
+  { labelEn: enSeed.ui.profileMascotAvatars.mecha, labelId: 'Tako Mecha', url: './thumbnails/avatar_ch_5.jpg' }
 ];
 
 const DEFAULT_BANNER = './thumbnails/ch_banner_1.jpg';

@@ -18,7 +18,7 @@ import {
   getNetworkEnvironmentInfo,
   resolveEffectiveDownloadQuality,
 } from '../../services/settingsService';
-import { localizeRelativeTime, tx, txf } from '../../i18n';
+import { enSeed, localizeRelativeTime, tx, txf } from '../../i18n';
 
 export interface BilibiliVideoItem {
   id: string;
@@ -188,11 +188,11 @@ interface FilterTab {
 }
 
 const FILTER_TABS: FilterTab[] = [
-  { key: 'terbaru', labelId: 'Terbaru', labelEn: 'Latest' },
-  { key: 'terpopuler', labelId: 'Terpopuler', labelEn: 'Popular' },
-  { key: 'terlama', labelId: 'Terlama', labelEn: 'Oldest' },
-  { key: 'publik', labelId: 'Publik', labelEn: 'Public' },
-  { key: 'tidak_publik', labelId: 'Tidak Publik', labelEn: 'Private' },
+  { key: 'terbaru', labelId: 'Terbaru', labelEn: enSeed.ui.channelVideoFilters.terbaru },
+  { key: 'terpopuler', labelId: 'Terpopuler', labelEn: enSeed.ui.channelVideoFilters.terpopuler },
+  { key: 'terlama', labelId: 'Terlama', labelEn: enSeed.ui.channelVideoFilters.terlama },
+  { key: 'publik', labelId: 'Publik', labelEn: enSeed.ui.channelVideoFilters.publik },
+  { key: 'tidak_publik', labelId: 'Tidak Publik', labelEn: enSeed.ui.channelVideoFilters.tidak_publik },
 ];
 
 export interface BilibiliVideoListProps {

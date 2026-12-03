@@ -2,6 +2,7 @@ import { authService, dataService } from './index';
 import { idbGet, idbGetAll, idbPut } from './local/indexedDb';
 import { MoodId, MoodVoteDoc, VideoDoc, VideoItem } from '../types';
 import { tx } from '../i18n';
+import { enSeed } from '../i18n/locales/en';
 import { useAppStore } from '../store/useAppStore';
 
 export interface MoodDefinition {
@@ -29,9 +30,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'chill',
     labelId: 'Santai',
-    labelEn: 'Chill',
+    labelEn: enSeed.services.moods.chill.label,
     taglineId: 'Ritme tenang untuk bersandar',
-    taglineEn: 'Easygoing pace to unwind',
+    taglineEn: enSeed.services.moods.chill.tagline,
     accentHex: '#38bdf8',
     badgeBgClass: 'bg-sky-500/15',
     badgeBorderClass: 'border-sky-400/40',
@@ -41,9 +42,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'hype',
     labelId: 'Membara',
-    labelEn: 'Hype',
+    labelEn: enSeed.services.moods.hype.label,
     taglineId: 'Aksi cepat dan energi penuh',
-    taglineEn: 'High-energy action and momentum',
+    taglineEn: enSeed.services.moods.hype.tagline,
     accentHex: '#fb923c',
     badgeBgClass: 'bg-orange-500/15',
     badgeBorderClass: 'border-orange-400/40',
@@ -53,9 +54,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'focus',
     labelId: 'Fokus',
-    labelEn: 'Focus',
+    labelEn: enSeed.services.moods.focus.label,
     taglineId: 'Deep work, lofi, dan alur kerja',
-    taglineEn: 'Deep work and steady concentration',
+    taglineEn: enSeed.services.moods.focus.tagline,
     accentHex: '#2dd4bf',
     badgeBgClass: 'bg-teal-500/15',
     badgeBorderClass: 'border-teal-400/40',
@@ -65,9 +66,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'cozy',
     labelId: 'Hangat',
-    labelEn: 'Cozy',
+    labelEn: enSeed.services.moods.cozy.label,
     taglineId: 'Nuansa nyaman dan menenangkan',
-    taglineEn: 'Warm, comforting atmosphere',
+    taglineEn: enSeed.services.moods.cozy.tagline,
     accentHex: '#fbbf24',
     badgeBgClass: 'bg-amber-500/15',
     badgeBorderClass: 'border-amber-400/40',
@@ -77,9 +78,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'emotional',
     labelId: 'Menyentuh',
-    labelEn: 'Emotional',
+    labelEn: enSeed.services.moods.emotional.label,
     taglineId: 'Drama, kisah hati, dan momen haru',
-    taglineEn: 'Heartfelt stories and moving arcs',
+    taglineEn: enSeed.services.moods.emotional.tagline,
     accentHex: '#f472b6',
     badgeBgClass: 'bg-pink-500/15',
     badgeBorderClass: 'border-pink-400/40',
@@ -89,9 +90,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'funny',
     labelId: 'Komedi',
-    labelEn: 'Funny',
+    labelEn: enSeed.services.moods.funny.label,
     taglineId: 'Tawa ringan dan momen kocak',
-    taglineEn: 'Lighthearted comedy and laughs',
+    taglineEn: enSeed.services.moods.funny.tagline,
     accentHex: '#a3e635',
     badgeBgClass: 'bg-lime-500/15',
     badgeBorderClass: 'border-lime-400/40',
@@ -101,9 +102,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'dark',
     labelId: 'Gelap',
-    labelEn: 'Dark',
+    labelEn: enSeed.services.moods.dark.label,
     taglineId: 'Misteri, thriller, dan intensitas malam',
-    taglineEn: 'Mystery, thriller, and late-night intrigue',
+    taglineEn: enSeed.services.moods.dark.tagline,
     accentHex: '#a78bfa',
     badgeBgClass: 'bg-violet-500/15',
     badgeBorderClass: 'border-violet-400/40',
@@ -113,9 +114,9 @@ export const MOOD_DEFINITIONS: MoodDefinition[] = [
   {
     id: 'educational',
     labelId: 'Edukasi',
-    labelEn: 'Educational',
+    labelEn: enSeed.services.moods.educational.label,
     taglineId: 'Wawasan baru, sains, dan breakdown',
-    taglineEn: 'Insights, science, and deep dives',
+    taglineEn: enSeed.services.moods.educational.tagline,
     accentHex: '#60a5fa',
     badgeBgClass: 'bg-blue-500/15',
     badgeBorderClass: 'border-blue-400/40',
@@ -150,7 +151,7 @@ export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
       primaryMood: 'focus',
       secondaryMood: 'cozy',
       periodLabelId: 'Pagi Produktif',
-      periodLabelEn: 'Focused Morning',
+      periodLabelEn: enSeed.services.moodPeriods.morning,
     };
   }
   if (hour >= 11 && hour < 17) {
@@ -158,7 +159,7 @@ export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
       primaryMood: 'educational',
       secondaryMood: 'hype',
       periodLabelId: 'Siang Eksplorasi',
-      periodLabelEn: 'Midday Discovery',
+      periodLabelEn: enSeed.services.moodPeriods.midday,
     };
   }
   if (hour >= 17 && hour < 22) {
@@ -166,14 +167,14 @@ export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
       primaryMood: 'chill',
       secondaryMood: 'funny',
       periodLabelId: 'Sore Santai',
-      periodLabelEn: 'Evening Unwind',
+      periodLabelEn: enSeed.services.moodPeriods.evening,
     };
   }
   return {
     primaryMood: 'cozy',
     secondaryMood: 'dark',
     periodLabelId: 'Malam Larut',
-    periodLabelEn: 'Late Night',
+    periodLabelEn: enSeed.services.moodPeriods.night,
   };
 }
 

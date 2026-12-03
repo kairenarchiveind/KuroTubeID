@@ -30,6 +30,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { BadgeRarity } from '../../types';
+import { enSeed } from '../../i18n';
 import { CoinIcon } from '../icons/KuroIcons';
 
 export const RARITY_STYLE_MAP: Record<
@@ -40,35 +41,35 @@ export const RARITY_STYLE_MAP: Record<
     ring: 'border-slate-500/50',
     bg: 'from-slate-700/40 to-slate-900/80',
     labelId: 'Umum',
-    labelEn: 'Common',
+    labelEn: enSeed.ui.badgeRarityLabels.common,
     text: 'text-slate-300',
   },
   rare: {
     ring: 'border-[#38bdf8]/60',
     bg: 'from-sky-500/25 to-slate-900/90',
     labelId: 'Langka',
-    labelEn: 'Rare',
+    labelEn: enSeed.ui.badgeRarityLabels.rare,
     text: 'text-[#38bdf8]',
   },
   epic: {
     ring: 'border-purple-400/70',
     bg: 'from-purple-500/30 to-slate-900/90',
     labelId: 'Epik',
-    labelEn: 'Epic',
+    labelEn: enSeed.ui.badgeRarityLabels.epic,
     text: 'text-purple-300',
   },
   legendary: {
     ring: 'border-amber-400/80',
     bg: 'from-amber-400/30 via-orange-500/20 to-slate-900/90',
     labelId: 'Legendaris',
-    labelEn: 'Legendary',
+    labelEn: enSeed.ui.badgeRarityLabels.legendary,
     text: 'text-amber-300',
   },
   limited: {
     ring: 'border-pink-400/80',
     bg: 'from-pink-500/30 via-rose-500/20 to-slate-900/90',
     labelId: 'Terbatas',
-    labelEn: 'Limited',
+    labelEn: enSeed.ui.badgeRarityLabels.limited,
     text: 'text-pink-300',
   },
 };

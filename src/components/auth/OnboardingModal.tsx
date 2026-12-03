@@ -27,7 +27,7 @@ import {
   AnimatedTabContent,
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { tx, txf } from '../../i18n';
+import { enSeed, tx, txf } from '../../i18n';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -44,14 +44,14 @@ const AVATAR_PRESETS = [
 ];
 
 const INTEREST_CATEGORIES = [
-  { id: 'Anime', labelEn: 'Seasonal Anime', labelId: 'Anime Musiman', Icon: Clapperboard },
-  { id: 'Gaming', labelEn: 'Gaming & Esports', labelId: 'Gaming & Esport', Icon: Gamepad2 },
-  { id: 'Music', labelEn: 'Music & J-Pop', labelId: 'Musik & J-Pop', Icon: Music },
-  { id: 'VTuber', labelEn: 'Virtual YouTuber', labelId: 'Virtual YouTuber', Icon: Sparkles },
-  { id: 'Tech', labelEn: 'Tech & Coding', labelId: 'Teknologi & Coding', Icon: Laptop },
-  { id: 'Art', labelEn: 'Illustration & Design', labelId: 'Ilustrasi & Desain', Icon: Palette },
-  { id: 'Cosplay', labelEn: 'Cosplay & Events', labelId: 'Cosplay & Event', Icon: Theater },
-  { id: 'Tutorial', labelEn: 'Tips & Tutorials', labelId: 'Tips & Tutorial', Icon: BookOpen }
+  { id: 'Anime', labelEn: enSeed.ui.onboardingInterests.Anime, labelId: 'Anime Musiman', Icon: Clapperboard },
+  { id: 'Gaming', labelEn: enSeed.ui.onboardingInterests.Gaming, labelId: 'Gaming & Esport', Icon: Gamepad2 },
+  { id: 'Music', labelEn: enSeed.ui.onboardingInterests.Music, labelId: 'Musik & J-Pop', Icon: Music },
+  { id: 'VTuber', labelEn: enSeed.ui.onboardingInterests.VTuber, labelId: 'Virtual YouTuber', Icon: Sparkles },
+  { id: 'Tech', labelEn: enSeed.ui.onboardingInterests.Tech, labelId: 'Teknologi & Coding', Icon: Laptop },
+  { id: 'Art', labelEn: enSeed.ui.onboardingInterests.Art, labelId: 'Ilustrasi & Desain', Icon: Palette },
+  { id: 'Cosplay', labelEn: enSeed.ui.onboardingInterests.Cosplay, labelId: 'Cosplay & Event', Icon: Theater },
+  { id: 'Tutorial', labelEn: enSeed.ui.onboardingInterests.Tutorial, labelId: 'Tips & Tutorial', Icon: BookOpen }
 ];
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isOpen, onComplete }) => {

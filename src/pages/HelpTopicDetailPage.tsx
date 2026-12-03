@@ -17,24 +17,24 @@ import { HelpCenterIcon } from '../components/icons/KuroIcons';
 import { Badge } from '../components/common/Displays';
 import { useToastStore } from '../store/useToastStore';
 import { HelpTopicDrawer } from '../components/help/HelpTopicDrawer';
-import { translateHelpCategory, useT } from '../i18n';
+import { enSeed, translateHelpCategory, useT } from '../i18n';
 
 const HELPFUL_VOTES_KEY = 'kurotube_help_helpful_v1';
 
 const CATEGORY_SETTINGS_MAP: Record<string, { path: string; labelEn: string; labelId: string }> = {
-  'Pemutaran Video': { path: '/settings/playback', labelEn: 'Playback Settings', labelId: 'Pengaturan Pemutaran' },
-  'Aksesibilitas & Tampilan': { path: '/settings/accessibility', labelEn: 'Accessibility Settings', labelId: 'Pengaturan Aksesibilitas' },
-  'Koleksi & Offline': { path: '/settings/downloads', labelEn: 'Download Settings', labelId: 'Pengaturan Unduhan' },
-  'Notifikasi & Ringkasan': { path: '/settings/notification', labelEn: 'Notification Settings', labelId: 'Pengaturan Notifikasi' },
-  'Keamanan & Privasi': { path: '/settings/adv-security', labelEn: 'Security & Privacy', labelId: 'Keamanan & Privasi' },
-  'Anti-Pelecehan & Keselamatan': { path: '/settings/message-settings', labelEn: 'Comment Safety', labelId: 'Keamanan Komentar' },
-  'Manajemen Waktu & Kesejahteraan': { path: '/wellbeing', labelEn: 'Digital Wellbeing', labelId: 'Kesejahteraan Digital' },
-  'Interaksi & Komunitas': { path: '/settings/message-settings', labelEn: 'Interaction Settings', labelId: 'Pengaturan Interaksi' },
-  'Akun & Profil': { path: '/settings/adv-account', labelEn: 'Account Settings', labelId: 'Pengaturan Akun' },
-  'Langganan & Feed': { path: '/settings/playback', labelEn: 'Feed Settings', labelId: 'Pengaturan Feed' },
-  'Studio Kreator': { path: '/studio', labelEn: 'Open Creator Studio', labelId: 'Buka Studio Kreator' },
-  KuroShorts: { path: '/shorts', labelEn: 'Open KuroShorts', labelId: 'Buka KuroShorts' },
-  'Bantuan Teknis': { path: '/settings/help-and-policy', labelEn: 'Help & Diagnostics', labelId: 'Bantuan & Diagnostik' },
+  'Pemutaran Video': { path: '/settings/playback', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Pemutaran Video'], labelId: 'Pengaturan Pemutaran' },
+  'Aksesibilitas & Tampilan': { path: '/settings/accessibility', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Aksesibilitas & Tampilan'], labelId: 'Pengaturan Aksesibilitas' },
+  'Koleksi & Offline': { path: '/settings/downloads', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Koleksi & Offline'], labelId: 'Pengaturan Unduhan' },
+  'Notifikasi & Ringkasan': { path: '/settings/notification', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Notifikasi & Ringkasan'], labelId: 'Pengaturan Notifikasi' },
+  'Keamanan & Privasi': { path: '/settings/adv-security', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Keamanan & Privasi'], labelId: 'Keamanan & Privasi' },
+  'Anti-Pelecehan & Keselamatan': { path: '/settings/message-settings', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Anti-Pelecehan & Keselamatan'], labelId: 'Keamanan Komentar' },
+  'Manajemen Waktu & Kesejahteraan': { path: '/wellbeing', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Manajemen Waktu & Kesejahteraan'], labelId: 'Kesejahteraan Digital' },
+  'Interaksi & Komunitas': { path: '/settings/message-settings', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Interaksi & Komunitas'], labelId: 'Pengaturan Interaksi' },
+  'Akun & Profil': { path: '/settings/adv-account', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Akun & Profil'], labelId: 'Pengaturan Akun' },
+  'Langganan & Feed': { path: '/settings/playback', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Langganan & Feed'], labelId: 'Pengaturan Feed' },
+  'Studio Kreator': { path: '/studio', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Studio Kreator'], labelId: 'Buka Studio Kreator' },
+  KuroShorts: { path: '/shorts', labelEn: enSeed.ui.helpCenter.topicSettingsMap.KuroShorts, labelId: 'Buka KuroShorts' },
+  'Bantuan Teknis': { path: '/settings/help-and-policy', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Bantuan Teknis'], labelId: 'Bantuan & Diagnostik' },
 };
 
 function readHelpfulVotes(): Record<string, 'yes' | 'no'> {

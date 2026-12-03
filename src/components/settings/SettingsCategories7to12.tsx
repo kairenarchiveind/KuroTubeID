@@ -39,7 +39,7 @@ import {
   updateSettingsGroup,
 } from '../../services/settingsService';
 import { useToastStore } from '../../store/useToastStore';
-import { tx, txf } from '../../i18n';
+import { enSeed, tx, txf } from '../../i18n';
 import { Button } from '../common/Button';
 import { RadioGroup, Slider } from '../common/Controls';
 import { Modal } from '../common/Overlays';
@@ -1252,12 +1252,12 @@ export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
   };
 
   const feedbackCategoryChips: { value: FeedbackDoc['category']; labelEn: string; labelId: string }[] = [
-    { value: 'other', labelEn: 'General', labelId: 'Umum' },
-    { value: 'playback', labelEn: 'Player & Danmaku', labelId: 'Pemutar & Danmaku' },
-    { value: 'accessibility', labelEn: 'Subtitles & UI', labelId: 'Takarir & Tampilan' },
-    { value: 'bug', labelEn: 'Bug & Crash', labelId: 'Bug & Crash' },
-    { value: 'feature', labelEn: 'Feature Suggestion', labelId: 'Saran Fitur' },
-    { value: 'safety', labelEn: 'Safety & Privacy', labelId: 'Keamanan & Privasi' },
+    { value: 'other', labelEn: enSeed.ui.settingsFeedbackCategories.other, labelId: 'Umum' },
+    { value: 'playback', labelEn: enSeed.ui.settingsFeedbackCategories.playback, labelId: 'Pemutar & Danmaku' },
+    { value: 'accessibility', labelEn: enSeed.ui.settingsFeedbackCategories.accessibility, labelId: 'Takarir & Tampilan' },
+    { value: 'bug', labelEn: enSeed.ui.settingsFeedbackCategories.bug, labelId: 'Bug & Crash' },
+    { value: 'feature', labelEn: enSeed.ui.settingsFeedbackCategories.feature, labelId: 'Saran Fitur' },
+    { value: 'safety', labelEn: enSeed.ui.settingsFeedbackCategories.safety, labelId: 'Keamanan & Privasi' },
   ];
 
   return (

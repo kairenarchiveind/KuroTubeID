@@ -3,6 +3,7 @@ import { CostumeThemeGroup, getMascotCostumeDef } from '../components/mascot/cos
 import { EXPANDED_FRAME_ITEMS, EXPANDED_THEME_ITEMS } from './shopFramesThemesCatalog';
 import { EXPANDED_DANMAKU_ITEMS, EXPANDED_STICKER_ITEMS } from './shopDanmakuStickersCatalog';
 import { EXPANDED_CONSUMABLE_ITEMS } from './shopConsumablesCatalog';
+import { enSeed } from '../i18n/locales/en';
 
 const EXPANDED_ITEM_BY_ID = new Map<string, ShopItemDoc>([
   ...EXPANDED_FRAME_ITEMS,
@@ -23,37 +24,37 @@ const CHECKIN_DAY_VISUALS: Record<number, VisualAssetMeta> = {
   1: {
     imageUrl: './thumbnails/banner_1.jpg',
     captionId: 'Fajar Pelabuhan Kuro • Langkah awal streak mingguan',
-    captionEn: 'Harbor Dawn • First step of your weekly streak',
+    captionEn: enSeed.catalogs.checkinDayVisuals[1],
   },
   2: {
     imageUrl: './thumbnails/demo_vid_01.jpg',
     captionId: 'Taman Langit Terbuka • Bonus koin & EXP harian',
-    captionEn: 'Open Sky Meadow • Daily coin & EXP boost',
+    captionEn: enSeed.catalogs.checkinDayVisuals[2],
   },
   3: {
     imageUrl: './thumbnails/demo_vid_glacier.jpg',
     captionId: 'Gletser Kutub • Hadiah koin & EXP hari ketiga',
-    captionEn: 'Arctic Glacier • Day 3 coin & EXP reward',
+    captionEn: enSeed.catalogs.checkinDayVisuals[3],
   },
   4: {
     imageUrl: './thumbnails/ch_banner_4.jpg',
     captionId: 'Lab Lensa Prisma • Koleksi Koin Virtual bertahap',
-    captionEn: 'Prism Lens Lab • Escalating Virtual Coin reward',
+    captionEn: enSeed.catalogs.checkinDayVisuals[4],
   },
   5: {
     imageUrl: './thumbnails/banner_2.jpg',
     captionId: 'Panggung Simfoni Holo • Bonus EXP kreator & penonton',
-    captionEn: 'Holo Symphony Stage • Creator & viewer EXP boost',
+    captionEn: enSeed.catalogs.checkinDayVisuals[5],
   },
   6: {
     imageUrl: './thumbnails/demo_vid_13.jpg',
     captionId: 'Langit Malam Aurora • Selangkah menuju hadiah utama',
-    captionEn: 'Aurora Night Horizon • One step from Grand Day',
+    captionEn: enSeed.catalogs.checkinDayVisuals[6],
   },
   7: {
     imageUrl: './thumbnails/banner_3.jpg',
     captionId: 'Aurora Samudra • Hadiah Utama +90 Koin & +100 EXP',
-    captionEn: 'Ocean Aurora • Grand Reward +90 Coins & +100 EXP',
+    captionEn: enSeed.catalogs.checkinDayVisuals[7],
   },
 };
 
@@ -65,37 +66,37 @@ const LEVEL_TIER_VISUALS: Record<number, VisualAssetMeta> = {
   0: {
     imageUrl: './thumbnails/demo_vid_12.jpg',
     captionId: 'Perairan terbuka penuh ombak awal',
-    captionEn: 'Open surf waters of the starting horizon',
+    captionEn: enSeed.catalogs.levelTierVisuals[0],
   },
   1: {
     imageUrl: './thumbnails/demo_vid_01.jpg',
     captionId: 'Menjelajah langit cerah bersama kru',
-    captionEn: 'Exploring bright skies with your crew',
+    captionEn: enSeed.catalogs.levelTierVisuals[1],
   },
   2: {
     imageUrl: './thumbnails/demo_vid_08.jpg',
     captionId: 'Struktur karang geometris bercahaya',
-    captionEn: 'Luminous geometric reef architecture',
+    captionEn: enSeed.catalogs.levelTierVisuals[2],
   },
   3: {
     imageUrl: './thumbnails/demo_vid_glacier.jpg',
     captionId: 'Menyelam jauh ke palung es kutub yang jernih',
-    captionEn: 'Diving deep into crystalline polar trenches',
+    captionEn: enSeed.catalogs.levelTierVisuals[3],
   },
   4: {
     imageUrl: './thumbnails/banner_2.jpg',
     captionId: 'Panggung cahaya orkestra abisal',
-    captionEn: 'Abyssal hologram symphony chamber',
+    captionEn: enSeed.catalogs.levelTierVisuals[4],
   },
   5: {
     imageUrl: './thumbnails/ch_banner_4.jpg',
     captionId: 'Lensa bintang presisi tingkat kurator',
-    captionEn: 'Curator precision optical star chamber',
+    captionEn: enSeed.catalogs.levelTierVisuals[5],
   },
   6: {
     imageUrl: './thumbnails/banner_3.jpg',
     captionId: 'Penguasa Samudra di bawah naungan Aurora Borealis',
-    captionEn: 'Ocean Sovereign beneath the Aurora Borealis',
+    captionEn: enSeed.catalogs.levelTierVisuals[6],
   },
 };
 
@@ -107,97 +108,97 @@ const SHOP_ITEM_VISUAL_MAP: Record<string, VisualAssetMeta> = {
   frame_ocean: {
     imageUrl: './thumbnails/demo_vid_12.jpg',
     captionId: 'Kilau ombak biru samudra jernih',
-    captionEn: 'Crisp deep-sea cyan crest glow',
+    captionEn: enSeed.catalogs.shopVisualMap.frame_ocean,
   },
   frame_sakura: {
     imageUrl: './thumbnails/demo_short_12.jpg',
     captionId: 'Nuansa senja kelopak merah muda',
-    captionEn: 'Soft twilight blossom ring',
+    captionEn: enSeed.catalogs.shopVisualMap.frame_sakura,
   },
   frame_cyber_gold: {
     imageUrl: './thumbnails/ch_banner_4.jpg',
     captionId: 'Halo optik emas beresolusi tinggi',
-    captionEn: 'Precision golden optical halo',
+    captionEn: enSeed.catalogs.shopVisualMap.frame_cyber_gold,
   },
   frame_aurora: {
     imageUrl: './thumbnails/banner_3.jpg',
     captionId: 'Aurora kutub utara hijau zamrud',
-    captionEn: 'Emerald polar aurora shimmer',
+    captionEn: enSeed.catalogs.shopVisualMap.frame_aurora,
   },
   theme_obsidian: {
     imageUrl: './thumbnails/demo_vid_glacier.jpg',
     captionId: 'Kedalaman es obsidian biru tua',
-    captionEn: 'Deep obsidian glacial blue card',
+    captionEn: enSeed.catalogs.shopVisualMap.theme_obsidian,
   },
   theme_sakura_night: {
     imageUrl: './thumbnails/demo_short_03.jpg',
     captionId: 'Langit senja ungu sakura elektrik',
-    captionEn: 'Violet nightfall horizon theme',
+    captionEn: enSeed.catalogs.shopVisualMap.theme_sakura_night,
   },
   theme_abyss_neon: {
     imageUrl: './thumbnails/demo_vid_08.jpg',
     captionId: 'Matriks neon geometris laut dalam',
-    captionEn: 'Luminous abyssal geometric matrix',
+    captionEn: enSeed.catalogs.shopVisualMap.theme_abyss_neon,
   },
   danmu_neon_glow: {
     imageUrl: './thumbnails/banner_2.jpg',
     captionId: 'Cahaya neon panggung hologram live',
-    captionEn: 'Hologram neon danmaku glow',
+    captionEn: enSeed.catalogs.shopVisualMap.danmu_neon_glow,
   },
   danmu_pixel_retro: {
     imageUrl: './thumbnails/demo_vid_08.jpg',
     captionId: 'Nuansa arkade retro berbingkai tajam',
-    captionEn: 'Classic arcade bordered danmaku style',
+    captionEn: enSeed.catalogs.shopVisualMap.danmu_pixel_retro,
   },
   danmu_sakura_gradient: {
     imageUrl: './thumbnails/demo_short_12.jpg',
     captionId: 'Gradasi lembut merah muda & biru langit',
-    captionEn: 'Smooth blossom-to-sky danmaku calligraphy',
+    captionEn: enSeed.catalogs.shopVisualMap.danmu_sakura_gradient,
   },
   danmu_gold_aurora: {
     imageUrl: './thumbnails/ch_banner_3.jpg',
     captionId: 'Aura emas memancar di atas langit kutub',
-    captionEn: 'Radiant gold aura over polar skies',
+    captionEn: enSeed.catalogs.shopVisualMap.danmu_gold_aurora,
   },
   pack_kuro_party: {
     imageUrl: './thumbnails/demo_vid_01.jpg',
     captionId: 'Ekspresi ceria untuk kolom komentar',
-    captionEn: 'Cheerful party stickers for comments',
+    captionEn: enSeed.catalogs.shopVisualMap.pack_kuro_party,
   },
   pack_sakura_chibi: {
     imageUrl: './thumbnails/demo_vid_06.jpg',
     captionId: 'Set stiker musim gugur & panggung musik',
-    captionEn: 'Festival chibi stickers for comments',
+    captionEn: enSeed.catalogs.shopVisualMap.pack_sakura_chibi,
   },
   outfit_sailor_cap: {
     imageUrl: './thumbnails/demo_vid_12.jpg',
     captionId: 'Siap berlayar di atas ombak terbuka',
-    captionEn: 'Ready to sail across open waters',
+    captionEn: enSeed.catalogs.shopVisualMap.outfit_sailor_cap,
   },
   outfit_sakura_bow: {
     imageUrl: './thumbnails/demo_short_12.jpg',
     captionId: 'Pita merah muda khas festival musim gugur',
-    captionEn: 'Autumn blossom ribbon styling',
+    captionEn: enSeed.catalogs.shopVisualMap.outfit_sakura_bow,
   },
   outfit_cyber_visor: {
     imageUrl: './thumbnails/ch_banner_4.jpg',
     captionId: 'Perangkat optik futuristik dari Vektor Lab',
-    captionEn: 'Futuristic AR optics from Vektor Lab',
+    captionEn: enSeed.catalogs.shopVisualMap.outfit_cyber_visor,
   },
   outfit_oni_mask: {
     imageUrl: './thumbnails/ch_banner_2.jpg',
     captionId: 'Topeng edisi festival Kuro Matsuri',
-    captionEn: 'Limited Kuro Matsuri stage mask',
+    captionEn: enSeed.catalogs.shopVisualMap.outfit_oni_mask,
   },
   outfit_crown_aurora: {
     imageUrl: './thumbnails/banner_3.jpg',
     captionId: 'Mahkota kristal tertinggi di bawah aurora',
-    captionEn: 'Royal aurora crystal sovereign crown',
+    captionEn: enSeed.catalogs.shopVisualMap.outfit_crown_aurora,
   },
   item_streak_freeze: {
     imageUrl: './thumbnails/demo_vid_glacier.jpg',
     captionId: 'Es gletser abadi pelindung streak harian',
-    captionEn: 'Glacial shield protecting your daily streak',
+    captionEn: enSeed.catalogs.shopVisualMap.item_streak_freeze,
   },
 };
 
@@ -247,37 +248,37 @@ export function getShopItemVisual(itemId: string, category?: ShopCategory): Visu
       return {
         imageUrl: './thumbnails/avatar_crest.jpg',
         captionId: 'Bingkai avatar bercahaya',
-        captionEn: 'Glowing avatar border',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.avatar_frame,
       };
     case 'profile_theme':
       return {
         imageUrl: './thumbnails/banner_1.jpg',
         captionId: 'Latar tema kartu profil',
-        captionEn: 'Profile card scene theme',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.profile_theme,
       };
     case 'danmaku_style':
       return {
         imageUrl: './thumbnails/banner_2.jpg',
         captionId: 'Gaya efek teks Danmaku',
-        captionEn: 'Live Danmaku text effect',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.danmaku_style,
       };
     case 'sticker_pack':
       return {
         imageUrl: './thumbnails/demo_vid_06.jpg',
         captionId: 'Paket stiker komentar komunitas',
-        captionEn: 'Community comment sticker pack',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.sticker_pack,
       };
     case 'mascot_outfit':
       return {
         imageUrl: './thumbnails/demo_vid_12.jpg',
         captionId: 'Aksesori eksklusif maskot Kuro',
-        captionEn: 'Exclusive Kuro mascot accessory',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.mascot_outfit,
       };
     default:
       return {
         imageUrl: './thumbnails/demo_vid_glacier.jpg',
         captionId: 'Item pendukung progres harian',
-        captionEn: 'Daily progression utility item',
+        captionEn: enSeed.catalogs.shopCategoryFallbacks.default,
       };
   }
 }

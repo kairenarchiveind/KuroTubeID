@@ -22,25 +22,25 @@ import { helpTopics, helpCategories, localizeHelpTopic, HelpTopic } from '../dat
 import { HelpTopicDrawer } from '../components/help/HelpTopicDrawer';
 import { soundManager } from '../services/soundManager';
 import { submitUserFeedback, FeedbackDoc } from '../services/settingsService';
-import { translateHelpCategory, useT } from '../i18n';
+import { enSeed, translateHelpCategory, useT } from '../i18n';
 
 const QUICK_SEARCH_TAGS = [
-  { query: 'Danmaku', en: 'Danmaku', id: 'Danmaku' },
-  { query: 'Subtitle', en: 'Subtitle', id: 'Subtitle' },
-  { query: '60FPS', en: '60FPS', id: '60FPS' },
-  { query: 'Download', en: 'Download', id: 'Download' },
-  { query: 'PiP', en: 'PiP', id: 'PiP' },
-  { query: 'Akun', en: 'Account', id: 'Akun' },
+  { query: 'Danmaku', en: enSeed.ui.helpCenter.quickTags.Danmaku, id: 'Danmaku' },
+  { query: 'Subtitle', en: enSeed.ui.helpCenter.quickTags.Subtitle, id: 'Subtitle' },
+  { query: '60FPS', en: enSeed.ui.helpCenter.quickTags['60FPS'], id: '60FPS' },
+  { query: 'Download', en: enSeed.ui.helpCenter.quickTags.Download, id: 'Download' },
+  { query: 'PiP', en: enSeed.ui.helpCenter.quickTags.PiP, id: 'PiP' },
+  { query: 'Akun', en: enSeed.ui.helpCenter.quickTags.Akun, id: 'Akun' },
 ];
 
 const CONTACT_CATEGORY_OPTIONS = [
-  { value: 'Akun', labelEn: 'Account & Profile', labelId: 'Akun & Profil', span: 'col-span-2' },
-  { value: 'Menonton video', labelEn: 'Playback & 60FPS', labelId: 'Pemutaran & 60FPS', span: 'col-span-2' },
-  { value: 'Mengunggah video', labelEn: 'Creator Studio', labelId: 'Studio Kreator', span: 'col-span-2' },
-  { value: 'Komentar', labelEn: 'Comments & Danmaku', labelId: 'Komentar & Danmaku', span: 'col-span-3' },
-  { value: 'Keamanan & privasi', labelEn: 'Security & Privacy', labelId: 'Keamanan & Privasi', span: 'col-span-3' },
-  { value: 'Masalah teknis', labelEn: 'Bugs & Technical', labelId: 'Bug & Teknis', span: 'col-span-3' },
-  { value: 'Lainnya', labelEn: 'Other', labelId: 'Lainnya', span: 'col-span-3' },
+  { value: 'Akun', labelEn: enSeed.ui.helpCenter.categories.Akun, labelId: 'Akun & Profil', span: 'col-span-2' },
+  { value: 'Menonton video', labelEn: enSeed.ui.helpCenter.categories['Menonton video'], labelId: 'Pemutaran & 60FPS', span: 'col-span-2' },
+  { value: 'Mengunggah video', labelEn: enSeed.ui.helpCenter.categories['Mengunggah video'], labelId: 'Studio Kreator', span: 'col-span-2' },
+  { value: 'Komentar', labelEn: enSeed.ui.helpCenter.categories.Komentar, labelId: 'Komentar & Danmaku', span: 'col-span-3' },
+  { value: 'Keamanan & privasi', labelEn: enSeed.ui.helpCenter.categories['Keamanan & privasi'], labelId: 'Keamanan & Privasi', span: 'col-span-3' },
+  { value: 'Masalah teknis', labelEn: enSeed.ui.helpCenter.categories['Masalah teknis'], labelId: 'Bug & Teknis', span: 'col-span-3' },
+  { value: 'Lainnya', labelEn: enSeed.ui.helpCenter.categories.Lainnya, labelId: 'Lainnya', span: 'col-span-3' },
 ];
 
 function highlightText(text: string, query: string): React.ReactNode {

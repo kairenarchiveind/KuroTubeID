@@ -5,7 +5,7 @@ import { Button } from '../common/Button';
 import { submitReport } from '../../services/videoService';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 interface ReportModalProps {
   isOpen: boolean;
@@ -16,11 +16,11 @@ interface ReportModalProps {
 }
 
 const REPORT_REASONS = [
-  { id: 'spam', en: 'Spam or misleading content', idLabel: 'Spam atau konten menyesatkan' },
-  { id: 'copyright', en: 'Copyright infringement / re-upload', idLabel: 'Pelanggaran hak cipta / re-upload' },
-  { id: 'harassment', en: 'Hate speech or harassment', idLabel: 'Ujaran kebencian atau pelecehan' },
-  { id: 'inappropriate', en: 'Adult content / explicit violence', idLabel: 'Konten dewasa / kekerasan eksplisit' },
-  { id: 'other', en: 'Other', idLabel: 'Lainnya' },
+  { id: 'spam', en: enSeed.ui.reportReasons.spam, idLabel: 'Spam atau konten menyesatkan' },
+  { id: 'copyright', en: enSeed.ui.reportReasons.copyright, idLabel: 'Pelanggaran hak cipta / re-upload' },
+  { id: 'harassment', en: enSeed.ui.reportReasons.harassment, idLabel: 'Ujaran kebencian atau pelecehan' },
+  { id: 'inappropriate', en: enSeed.ui.reportReasons.inappropriate, idLabel: 'Konten dewasa / kekerasan eksplisit' },
+  { id: 'other', en: enSeed.ui.reportReasons.other, idLabel: 'Lainnya' },
 ];
 
 export const ReportModal: React.FC<ReportModalProps> = ({

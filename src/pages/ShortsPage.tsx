@@ -70,7 +70,7 @@ import { FollowButton, LikeButton } from '../components/common/InteractiveAction
 import { dataService } from '../services';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { useAppStore } from '../store/useAppStore';
-import { useT, txf, tx } from '../i18n';
+import { enSeed, useT, txf, tx } from '../i18n';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { KuroLogo } from '../components/mascot/KuroLogo';
 import { Avatar } from '../components/common/Displays';
@@ -123,12 +123,12 @@ const AI_DUB_LANGUAGES: { code: string; label: string; badge: string }[] = [
 ];
 
 const FEEDBACK_ISSUE_PRESETS: { value: string; en: string; id: string }[] = [
-  { value: 'Video tersendat / buffering', en: 'Video stuttering / buffering', id: 'Video tersendat / buffering' },
-  { value: 'Audio tidak sinkron', en: 'Audio out of sync', id: 'Audio tidak sinkron' },
-  { value: 'Kualitas gambar buram', en: 'Blurry video quality', id: 'Kualitas gambar buram' },
-  { value: 'Subtitle tidak cocok', en: 'Mismatched subtitles', id: 'Subtitle tidak cocok' },
-  { value: 'Tombol tidak merespons', en: 'Buttons not responding', id: 'Tombol tidak merespons' },
-  { value: 'Masalah tata letak layar', en: 'Screen layout issue', id: 'Masalah tata letak layar' },
+  { value: 'Video tersendat / buffering', en: enSeed.ui.shortsFeedbackIssues.stutter, id: 'Video tersendat / buffering' },
+  { value: 'Audio tidak sinkron', en: enSeed.ui.shortsFeedbackIssues.audioSync, id: 'Audio tidak sinkron' },
+  { value: 'Kualitas gambar buram', en: enSeed.ui.shortsFeedbackIssues.blurry, id: 'Kualitas gambar buram' },
+  { value: 'Subtitle tidak cocok', en: enSeed.ui.shortsFeedbackIssues.subtitles, id: 'Subtitle tidak cocok' },
+  { value: 'Tombol tidak merespons', en: enSeed.ui.shortsFeedbackIssues.buttons, id: 'Tombol tidak merespons' },
+  { value: 'Masalah tata letak layar', en: enSeed.ui.shortsFeedbackIssues.layout, id: 'Masalah tata letak layar' },
 ];
 
 // Multi-layered frosted glassmorphism tokens (distinct specular sheen + cool backdrop-saturate, never flat dark or near-invisible)
@@ -1922,11 +1922,11 @@ export const ShortsPage: React.FC = () => {
 
         let resolvedList = list.length > 0 ? [...list] : [];
         if (resolvedList.length === 0 && !isDeleted) {
-          resolvedList = getCatalogShortsFallback().map((s) => ({ ...s, isDemo: true }));
+          resolvedList = getCatalogShortsFallback(language).map((s) => ({ ...s, isDemo: true }));
         }
 
         if (startId && !resolvedList.some((s) => s.id === startId)) {
-          const picked = getPlayableVideoById(startId);
+          const picked = getPlayableVideoById(startId, language);
           resolvedList.unshift({
             ...picked,
             isShort: true,

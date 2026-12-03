@@ -148,7 +148,7 @@ export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React
               isCreator: true,
               pollOptions:
                 'pollOptions' in p
-                  ? p.pollOptions.map((o) => ({ ...o }))
+                  ? p.pollOptions?.map((o) => ({ ...o }))
                   : undefined,
               sampleReplies: p.sampleReplies.map((r) => ({ ...r })),
             }))

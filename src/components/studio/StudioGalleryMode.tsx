@@ -24,7 +24,7 @@ import { useToastStore } from '../../store/useToastStore';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 import { AnimatedFade, AnimatedPopover, AnimatedTabContent } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 export type StudioHubSection = 'upload' | 'content' | 'analytics' | 'premiere' | 'appeals';
 
@@ -47,7 +47,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_spring_opener',
     title: 'Opening Sinematik KuroTube Horizontal',
-    titleEn: 'KuroTube Horizontal Cinematic Opener',
+    titleEn: enSeed.ui.studioGalleryClips.clip_spring_opener,
     thumbnailUrl: './thumbnails/demo_vid_06.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 7,
@@ -61,7 +61,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_synth_session',
     title: 'Rekaman Synth & Audio Live Studio',
-    titleEn: 'Synth & Live Studio Audio Session',
+    titleEn: enSeed.ui.studioGalleryClips.clip_synth_session,
     thumbnailUrl: './thumbnails/demo_vid_05.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 25,
@@ -75,7 +75,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_elephants_reel',
     title: 'Reel Animasi Mecha & Render 3D',
-    titleEn: 'Mecha Animation & 3D Render Reel',
+    titleEn: enSeed.ui.studioGalleryClips.clip_elephants_reel,
     thumbnailUrl: './thumbnails/demo_vid_14.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 122,
@@ -89,7 +89,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_sakura_concert',
     title: 'Highlight Festival Malam Kuro Matsuri',
-    titleEn: 'Kuro Matsuri Night Festival Highlight',
+    titleEn: enSeed.ui.studioGalleryClips.clip_sakura_concert,
     thumbnailUrl: './thumbnails/banner_2.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 122,
@@ -103,7 +103,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_glacier_expedition',
     title: 'Dokumenter Laut & Kutub Utara',
-    titleEn: 'Ocean & Arctic Pole Documentary',
+    titleEn: enSeed.ui.studioGalleryClips.clip_glacier_expedition,
     thumbnailUrl: './thumbnails/demo_vid_glacier.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 64,
@@ -117,7 +117,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_vertical_short',
     title: 'Klip Vertikal KuroTube Shorts',
-    titleEn: 'KuroTube Vertical Shorts Clip',
+    titleEn: enSeed.ui.studioGalleryClips.clip_vertical_short,
     thumbnailUrl: './thumbnails/demo_short_01.jpg',
     videoUrl: './KuropeningV.mp4',
     durationSec: 6,
@@ -131,7 +131,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_moon_tycho',
     title: 'Timelapse Kawah Bulan Tycho HD',
-    titleEn: 'Tycho Lunar Crater HD Timelapse',
+    titleEn: enSeed.ui.studioGalleryClips.clip_moon_tycho,
     thumbnailUrl: './thumbnails/demo_vid_11.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 48,
@@ -145,7 +145,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_fractal_cube',
     title: 'Simulasi Shader Fractal Kubus 60FPS',
-    titleEn: '60FPS Fractal Cube Shader Simulation',
+    titleEn: enSeed.ui.studioGalleryClips.clip_fractal_cube,
     thumbnailUrl: './thumbnails/demo_vid_08.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 34,
@@ -159,7 +159,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_ocean_splash',
     title: 'Gerak Lambat Ombak Samudra 120FPS',
-    titleEn: '120FPS Ocean Waves Slow Motion',
+    titleEn: enSeed.ui.studioGalleryClips.clip_ocean_splash,
     thumbnailUrl: './thumbnails/demo_vid_10.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 19,
@@ -173,7 +173,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_short_cosplay',
     title: 'Teaser Kostum Karakter KuroTube',
-    titleEn: 'KuroTube Character Costume Teaser',
+    titleEn: enSeed.ui.studioGalleryClips.clip_short_cosplay,
     thumbnailUrl: './thumbnails/demo_short_12.jpg',
     videoUrl: './KuropeningV.mp4',
     durationSec: 15,
@@ -187,7 +187,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_bbb_nest',
     title: 'Cutscene Animasi Klasik Pagi',
-    titleEn: 'Classic Morning Animation Cutscene',
+    titleEn: enSeed.ui.studioGalleryClips.clip_bbb_nest,
     thumbnailUrl: './thumbnails/demo_vid_01.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 6,
@@ -201,7 +201,7 @@ const BUNDLED_STUDIO_CLIPS: BundledGalleryClip[] = [
   {
     id: 'clip_kangaroo_wild',
     title: 'Klip Alam Liar & Satwa Australia',
-    titleEn: 'Australian Wildlife & Nature Clip',
+    titleEn: enSeed.ui.studioGalleryClips.clip_kangaroo_wild,
     thumbnailUrl: './thumbnails/demo_vid_09.jpg',
     videoUrl: './KuropeningH.mp4',
     durationSec: 28,

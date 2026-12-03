@@ -22,7 +22,7 @@ import { useToastStore } from '../../store/useToastStore';
 import { StudioHubSection } from './StudioGalleryMode';
 import { AnimatedExpandablePanel, AnimatedFade } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { enSeed, useT } from '../../i18n';
 
 interface StudioPostingModeProps {
   currentUser: AuthUser | null;
@@ -33,9 +33,9 @@ interface StudioPostingModeProps {
 }
 
 const STUDIO_GALLERY_PICKS = [
-  { id: 'pick_1', labelEn: 'Kuro Matsuri Festival', labelId: 'Festival Kuro Matsuri', src: './thumbnails/banner_2.jpg' },
-  { id: 'pick_2', labelEn: 'Studio Animation Clip', labelId: 'Klip Animasi Studio', src: './thumbnails/demo_vid_06.jpg' },
-  { id: 'pick_3', labelEn: 'Sakura Short Spotlight', labelId: 'Sakura Short Spotlight', src: './thumbnails/demo_short_12.jpg' },
+  { id: 'pick_1', labelEn: enSeed.ui.studioPostingPicks.pick_1, labelId: 'Festival Kuro Matsuri', src: './thumbnails/banner_2.jpg' },
+  { id: 'pick_2', labelEn: enSeed.ui.studioPostingPicks.pick_2, labelId: 'Klip Animasi Studio', src: './thumbnails/demo_vid_06.jpg' },
+  { id: 'pick_3', labelEn: enSeed.ui.studioPostingPicks.pick_3, labelId: 'Sakura Short Spotlight', src: './thumbnails/demo_short_12.jpg' },
 ];
 
 export const StudioPostingMode: React.FC<StudioPostingModeProps> = ({

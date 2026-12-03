@@ -24,6 +24,8 @@ import {
   WebAuthnCredentialRecord,
 } from '../types';
 import { getActiveLanguage, lt, ltf } from '../i18n/langHelper';
+import { formatMessage } from '../i18n';
+import { enSeed } from '../i18n/locales/en';
 
 export interface EnrichedSessionItem extends UserSession {
   isCurrent: boolean;
@@ -610,7 +612,7 @@ export function getWebAuthnCapability(): WebAuthnCapability {
       supported: false,
       secureContext: false,
       reasonId: 'Passkey WebAuthn memerlukan konteks HTTPS / localhost aman.',
-      reasonEn: 'WebAuthn Passkeys require a secure HTTPS or localhost origin.',
+      reasonEn: enSeed.services.security.webAuthn.insecureContext,
     };
   }
   if (!supported) {
@@ -618,14 +620,14 @@ export function getWebAuthnCapability(): WebAuthnCapability {
       supported: false,
       secureContext: true,
       reasonId: 'WebAuthn tidak tersedia pada WebView/peramban ini.',
-      reasonEn: 'WebAuthn is not available in this WebView or browser.',
+      reasonEn: enSeed.services.security.webAuthn.unsupported,
     };
   }
   return {
     supported: true,
     secureContext: true,
     reasonId: 'WebAuthn Passkey siap digunakan pada perangkat ini.',
-    reasonEn: 'WebAuthn Passkeys are supported on this device.',
+    reasonEn: enSeed.services.security.webAuthn.supported,
   };
 }
 
@@ -938,14 +940,14 @@ export function getAppCheckStatus(): AppCheckDiagnostic {
       ? 'Kunci reCAPTCHA Enterprise Konfigurasi Siap (Mode Klien Lokal)'
       : 'Mode IndexedDB Lokal-Saja; Tidak Ada Penegakan App Check Server',
     labelEn: recaptchaKeyConfigured
-      ? 'reCAPTCHA Key Present (Local Client Runtime)'
-      : 'Local-Only IndexedDB Mode; No Server App Check Enforcement',
+      ? enSeed.services.security.appCheck.configuredLabel
+      : enSeed.services.security.appCheck.localLabel,
     detailId: recaptchaKeyConfigured
       ? 'Variabel lingkungan VITE_RECAPTCHA_SITE_KEY terdeteksi, namun penyimpanan saat ini berjalan secara lokal di IndexedDB tanpa backend Firebase produksi.'
       : 'KuroTube saat ini berjalan dalam mode lokal IndexedDB / WebView. Firebase App Check tidak menegakkan token jarak jauh secara server-side pada mode lokal ini.',
     detailEn: recaptchaKeyConfigured
-      ? 'VITE_RECAPTCHA_SITE_KEY is configured, while active persistence runs in local IndexedDB without a remote Firebase server enforcement endpoint.'
-      : 'KuroTube runs in local IndexedDB / WebView mode; Firebase App Check tokens are not server-enforced here.',
+      ? enSeed.services.security.appCheck.configuredDetail
+      : enSeed.services.security.appCheck.localDetail,
   };
 }
 
@@ -982,65 +984,78 @@ export async function evaluateSecurityCheckup(uid?: string): Promise<SecurityChe
     {
       id: 'password_hygiene',
       titleId: 'Kredensial Kata Sandi',
-      titleEn: 'Password Credential',
+      titleEn: enSeed.services.security.checkup.passwordTitle,
       descriptionId: hasPwd
         ? 'Kata sandi akun tersimpan menggunakan PBKDF2 SHA-256.'
         : 'Akun memakai login Google tanpa kata sandi lokal.',
       descriptionEn: hasPwd
-        ? 'Account password is protected with PBKDF2 SHA-256.'
-        : 'Account signs in via Google without a local password.',
+        ? enSeed.services.security.checkup.passwordDescHasPwd
+        : enSeed.services.security.checkup.passwordDescGoogle,
       passed: Boolean(user?.emailVerified || hasPwd),
       weight: 25,
       statusLabelId: user?.emailVerified ? 'Terverifikasi' : 'Perlu Cek',
-      statusLabelEn: user?.emailVerified ? 'Verified' : 'Review',
+      statusLabelEn: user?.emailVerified
+        ? enSeed.services.security.checkup.passwordVerified
+        : enSeed.services.security.checkup.passwordReview,
       targetSection: 'account',
     },
     {
       id: 'two_step_mfa',
       titleId: 'Verifikasi 2 Langkah (TOTP / Passkey)',
-      titleEn: 'Two-Step Verification (TOTP / Passkey)',
+      titleEn: enSeed.services.security.checkup.mfaTitle,
       descriptionId: 'Melindungi login dan aksi sensitif dengan kode 6-digit atau Passkey perangkat.',
-      descriptionEn: 'Protects sign-in and sensitive actions with 6-digit codes or a device Passkey.',
+      descriptionEn: enSeed.services.security.checkup.mfaDesc,
       passed: mfaActive,
       weight: 30,
       statusLabelId: mfaActive ? 'Aktif' : 'Belum Aktif',
-      statusLabelEn: mfaActive ? 'Enabled' : 'Disabled',
+      statusLabelEn: mfaActive
+        ? enSeed.services.security.checkup.statusEnabled
+        : enSeed.services.security.checkup.statusDisabled,
       targetSection: 'mfa',
     },
     {
       id: 'recovery_codes',
       titleId: 'Kode Pemulihan Darurat',
-      titleEn: 'Backup Recovery Codes',
+      titleEn: enSeed.services.security.checkup.recoveryTitle,
       descriptionId: 'Simpan kode satu-kali pakai jika perangkat autentikator hilang.',
-      descriptionEn: 'Keep single-use backup codes in case your authenticator is lost.',
+      descriptionEn: enSeed.services.security.checkup.recoveryDesc,
       passed: recoveryRemaining >= 3,
       weight: 15,
       statusLabelId: `${recoveryRemaining} Tersisa`,
-      statusLabelEn: `${recoveryRemaining} Remaining`,
+      statusLabelEn: formatMessage(enSeed.services.security.checkup.recoveryRemaining, {
+        count: recoveryRemaining,
+      }),
       targetSection: 'mfa',
     },
     {
       id: 'session_hygiene',
       titleId: 'Kebersihan Sesi Aktif',
-      titleEn: 'Active Session Hygiene',
+      titleEn: enSeed.services.security.checkup.sessionsTitle,
       descriptionId: 'Cabut perangkat lama atau sesi tidak dikenal yang jarang dipakai.',
-      descriptionEn: 'Revoke stale or unfamiliar devices not used in over 30 days.',
+      descriptionEn: enSeed.services.security.checkup.sessionsDesc,
       passed: staleSessionCount === 0,
       weight: 15,
       statusLabelId: staleSessionCount === 0 ? 'Bersih' : `${staleSessionCount} Sesi Lama`,
-      statusLabelEn: staleSessionCount === 0 ? 'Clean' : `${staleSessionCount} Stale`,
+      statusLabelEn:
+        staleSessionCount === 0
+          ? enSeed.services.security.checkup.sessionsClean
+          : formatMessage(enSeed.services.security.checkup.sessionsStale, {
+              count: staleSessionCount,
+            }),
       targetSection: 'sessions',
     },
     {
       id: 'app_lock',
       titleId: 'Kunci Aplikasi Lokal (PIN)',
-      titleEn: 'Local App Lock (PIN)',
+      titleEn: enSeed.services.security.checkup.appLockTitle,
       descriptionId: 'Mengkunci layar saat aplikasi berpindah ke latar belakang atau tidak aktif.',
-      descriptionEn: 'Locks the app screen when backgrounded or after inactivity.',
+      descriptionEn: enSeed.services.security.checkup.appLockDesc,
       passed: appLockActive,
       weight: 15,
       statusLabelId: appLockActive ? 'Aktif' : 'Nonaktif',
-      statusLabelEn: appLockActive ? 'Enabled' : 'Disabled',
+      statusLabelEn: appLockActive
+        ? enSeed.services.security.checkup.statusEnabled
+        : enSeed.services.security.checkup.statusDisabled,
       targetSection: 'applock',
     },
   ];

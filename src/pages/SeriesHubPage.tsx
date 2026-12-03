@@ -46,10 +46,10 @@ import {
 import { enSeed, tx } from '../i18n';
 
 const WATCHLIST_LABELS: Record<WatchlistStatus, { id: string; en: string }> = {
-  watching: { id: 'Sedang Ditonton', en: 'Watching' },
-  plan_to_watch: { id: 'Rencana Tonton', en: 'Plan to Watch' },
-  completed: { id: 'Selesai', en: 'Completed' },
-  dropped: { id: 'Dihentikan', en: 'Dropped' },
+  watching: { id: 'Sedang Ditonton', en: enSeed.ui.seriesWatchlistLabels.watching },
+  plan_to_watch: { id: 'Rencana Tonton', en: enSeed.ui.seriesWatchlistLabels.plan_to_watch },
+  completed: { id: 'Selesai', en: enSeed.ui.seriesWatchlistLabels.completed },
+  dropped: { id: 'Dihentikan', en: enSeed.ui.seriesWatchlistLabels.dropped },
 };
 
 const DAY_NAMES_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];

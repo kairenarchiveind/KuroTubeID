@@ -1,4 +1,4 @@
-import { EXTRA_CATALOG_VIDEOS, INITIAL_ANIME_FEED_VIDEOS } from '../data/videos';
+import { EXTRA_CATALOG_VIDEOS, INITIAL_ANIME_FEED_VIDEOS, getPlayableVideoById } from '../data/videos';
 import { idbGet } from './local/indexedDb';
 import {
   ChannelDoc,
@@ -7,7 +7,7 @@ import {
   SocialMetaBundleDto,
   VideoDoc,
 } from '../types';
-import { lt } from '../i18n/langHelper';
+import { getActiveLanguage, lt } from '../i18n/langHelper';
 
 export interface EmbedAccessEvaluation {
   allowed: boolean;
@@ -287,7 +287,10 @@ async function resolveVideoAndChannel(videoId: string): Promise<{
     return { video: dbVideo, channel };
   }
   const feedMatch = INITIAL_ANIME_FEED_VIDEOS.find((v) => v.id === videoId);
-  const catalogMatch = feedMatch || EXTRA_CATALOG_VIDEOS[videoId];
+  const hasCatalogMatch = Boolean(feedMatch || EXTRA_CATALOG_VIDEOS[videoId]);
+  const catalogMatch = hasCatalogMatch
+    ? getPlayableVideoById(videoId, getActiveLanguage())
+    : undefined;
   if (catalogMatch) {
     return {
       video: {

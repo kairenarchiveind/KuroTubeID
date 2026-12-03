@@ -5,7 +5,7 @@ import {
 } from '../../services/timelineReactionService';
 import { TimelineReactionDoc, TimelineReactionEmoji, Language } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
-import { useT, tx } from '../../i18n';
+import { enSeed, useT, tx } from '../../i18n';
 
 const MAX_POOL = 24;
 
@@ -20,7 +20,7 @@ interface ReactionVisualSpec {
 const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   '🔥': {
     label: 'Hype',
-    enLabel: 'Hype',
+    enLabel: enSeed.ui.timelineReactions.hype,
     colorClass: 'text-orange-400',
     ringClass: 'hover:border-orange-400/70',
     svgInner:
@@ -28,7 +28,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😂': {
     label: 'Ngakak',
-    enLabel: 'Funny',
+    enLabel: enSeed.ui.timelineReactions.funny,
     colorClass: 'text-amber-300',
     ringClass: 'hover:border-amber-300/70',
     svgInner:
@@ -36,7 +36,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😮': {
     label: 'Kagum',
-    enLabel: 'Amazed',
+    enLabel: enSeed.ui.timelineReactions.amazed,
     colorClass: 'text-sky-300',
     ringClass: 'hover:border-sky-300/70',
     svgInner:
@@ -44,7 +44,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😭': {
     label: 'Terharu',
-    enLabel: 'Moved',
+    enLabel: enSeed.ui.timelineReactions.moved,
     colorClass: 'text-indigo-300',
     ringClass: 'hover:border-indigo-300/70',
     svgInner:
@@ -52,7 +52,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '💖': {
     label: 'Suka',
-    enLabel: 'Love',
+    enLabel: enSeed.ui.timelineReactions.love,
     colorClass: 'text-pink-400',
     ringClass: 'hover:border-pink-400/70',
     svgInner:
@@ -60,7 +60,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '👏': {
     label: 'Mantap',
-    enLabel: 'Awesome',
+    enLabel: enSeed.ui.timelineReactions.awesome,
     colorClass: 'text-emerald-300',
     ringClass: 'hover:border-emerald-300/70',
     svgInner:

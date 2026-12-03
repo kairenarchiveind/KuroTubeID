@@ -18,7 +18,7 @@ import {
 import { useSettingsState } from '../services/settingsService';
 import { authService, AuthUser } from '../services';
 import { useAppStore } from '../store/useAppStore';
-import { tx, txf } from '../i18n';
+import { enSeed, tx, txf } from '../i18n';
 import { Button } from '../components/common/Button';
 import { CATEGORY_ICONS } from '../components/settings/SettingsRowPrimitive';
 import { SettingsCategories1to6 } from '../components/settings/SettingsCategories1to6';
@@ -77,19 +77,19 @@ const ROOT_SECTIONS: Array<{
 }> = [
   {
     id: 'account',
-    labelEn: 'Account & Wellbeing',
+    labelEn: enSeed.ui.settingsRootSections.account,
     labelId: 'Akun & Kesejahteraan',
     slugs: ['account-profile', 'time-management'],
   },
   {
     id: 'alerts',
-    labelEn: 'Notifications & Messaging',
+    labelEn: enSeed.ui.settingsRootSections.alerts,
     labelId: 'Notifikasi & Pesan',
     slugs: ['notification', 'message-settings'],
   },
   {
     id: 'preferences',
-    labelEn: 'Preferences & Playback',
+    labelEn: enSeed.ui.settingsRootSections.preferences,
     labelId: 'Preferensi & Pemutaran',
     slugs: [
       'other-settings',
@@ -103,7 +103,7 @@ const ROOT_SECTIONS: Array<{
   },
   {
     id: 'support',
-    labelEn: 'Support & Policies',
+    labelEn: enSeed.ui.settingsRootSections.support,
     labelId: 'Bantuan & Kebijakan',
     slugs: ['help-and-policy'],
   },

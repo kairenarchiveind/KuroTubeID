@@ -7,6 +7,7 @@ import { Dropdown } from '../common/Overlays';
 import { formatViews } from '../../utils';
 import { useAppStore } from '../../store/useAppStore';
 import { useToastStore } from '../../store/useToastStore';
+import { tx } from '../../i18n';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { PlaybackProgressBar } from './PlaybackProgressBar';
 import { toggleWatchLater, markNotInterested, resolveLocalizedThumbnail } from '../../services/videoService';
@@ -530,11 +531,10 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
 
   const actionItems = useMemo(() => {
     if (!video) return [];
-    const isEn = language === 'en';
     return [
       {
         id: 'watchLater',
-        label: isEn ? 'Watch Later' : 'Tonton Nanti',
+        label: tx(language, 'Watch Later', 'Tonton Nanti'),
         icon: <Clock className="w-4 h-4 text-[#38bdf8]" />,
         sfx: 'none' as const,
         onClick: async () => {
@@ -547,25 +547,28 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
             }
             addToast(
               added
-                ? (isEn ? 'Saved to Watch Later' : 'Disimpan ke Tonton Nanti')
-                : (isEn ? 'Removed from Watch Later' : 'Dihapus dari Tonton Nanti'),
+                ? tx(language, 'Saved to Watch Later', 'Disimpan ke Tonton Nanti')
+                : tx(language, 'Removed from Watch Later', 'Dihapus dari Tonton Nanti'),
               added ? 'success' : 'info'
             );
           } catch (err: any) {
-            addToast(err?.message || (isEn ? 'Sign in to use Watch Later' : 'Masuk akun untuk memakai Tonton Nanti'), 'warning');
+            addToast(
+              err?.message || tx(language, 'Sign in to use Watch Later', 'Masuk akun untuk memakai Tonton Nanti'),
+              'warning'
+            );
           }
         },
       },
       {
         id: 'playlist',
-        label: isEn ? 'Save to Playlist' : 'Simpan ke Playlist',
+        label: tx(language, 'Save to Playlist', 'Simpan ke Playlist'),
         icon: <ListPlus className="w-4 h-4 text-emerald-400" />,
         sfx: 'confirm' as const,
         onClick: () => setIsPlaylistOpen(true),
       },
       {
         id: 'share',
-        label: isEn ? 'Share Video' : 'Bagikan Video',
+        label: tx(language, 'Share Video', 'Bagikan Video'),
         icon: <Share2 className="w-4 h-4 text-slate-300" />,
         sfx: 'none' as const,
         onClick: async () => {
@@ -580,26 +583,26 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
           try {
             await navigator.clipboard?.writeText(shareUrl);
             soundManager.playConfirm();
-            addToast(isEn ? 'Video link copied to clipboard!' : 'Tautan video disalin ke clipboard!', 'success');
+            addToast(tx(language, 'Video link copied to clipboard!', 'Tautan video disalin ke clipboard!'), 'success');
           } catch {
-            addToast(isEn ? 'Unable to copy link' : 'Tidak dapat menyalin tautan', 'warning');
+            addToast(tx(language, 'Unable to copy link', 'Tidak dapat menyalin tautan'), 'warning');
           }
         },
       },
       {
         id: 'hide',
-        label: isEn ? 'Not Interested' : 'Tidak Tertarik',
+        label: tx(language, 'Not Interested', 'Tidak Tertarik'),
         icon: <EyeOff className="w-4 h-4 text-amber-400" />,
         sfx: 'cancel' as const,
         onClick: async () => {
           await markNotInterested(video.id);
           onNotInterested?.(video.id);
-          addToast(isEn ? 'Video hidden from your recommendations' : 'Video disembunyikan dari rekomendasi Anda', 'info');
+          addToast(tx(language, 'Video hidden from your recommendations', 'Video disembunyikan dari rekomendasi Anda'), 'info');
         },
       },
       {
         id: 'report',
-        label: isEn ? 'Report Video' : 'Laporkan Video',
+        label: tx(language, 'Report Video', 'Laporkan Video'),
         icon: <Flag className="w-4 h-4 text-rose-400" />,
         danger: true,
         sfx: 'confirm' as const,
@@ -722,7 +725,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
                 className="kuro-press inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold border border-white/20"
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>{language === 'en' ? 'Reveal Video' : 'Tampilkan'}</span>
+                <span>{tx(language, 'Reveal Video', 'Tampilkan')}</span>
               </button>
             </div>
           )}
@@ -743,7 +746,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
               {video.isStudyFriendly && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 backdrop-blur-sm">
                   <BookOpen className="w-2.5 h-2.5" />
-                  <span>{language === 'en' ? 'Study' : 'Belajar'}</span>
+                  <span>{tx(language, 'Study', 'Belajar')}</span>
                 </span>
               )}
               {video.duetSource && (
@@ -913,9 +916,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
           <div data-sfx="navigation" className="flex flex-col flex-1 min-w-0 cursor-pointer" onClick={handleThumbClick}>
             <h3 className="text-sm font-semibold text-slate-100 group-hover:text-[#38bdf8] transition-colors line-clamp-2 leading-snug font-['KuroFont']">
               {concealCard
-                ? language === 'en'
-                  ? 'Spoiler Guard active — tap video to reveal'
-                  : 'Dilindungi Spoiler Guard — ketuk untuk membuka'
+                ? tx(language, 'Spoiler Guard active — tap video to reveal', 'Dilindungi Spoiler Guard — ketuk untuk membuka')
                 : abVariant?.title || video.title}
             </h3>
 
@@ -927,7 +928,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
               >
                 <span className="truncate leading-none">{video.channelName}</span>
                 {video.isVerified && (
-                  <span className="inline-flex items-center justify-center shrink-0 self-center -translate-y-[1.5px]" title={language === 'en' ? 'Verified' : 'Terverifikasi'}>
+                  <span className="inline-flex items-center justify-center shrink-0 self-center -translate-y-[1.5px]" title={tx(language, 'Verified', 'Terverifikasi')}>
                     <svg
                       width="12"
                       height="12"
@@ -955,7 +956,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
                   type="button"
                   onClick={(e) => e.stopPropagation()}
                   className="p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors cursor-pointer"
-                  aria-label={language === 'en' ? 'Video options' : 'Opsi video'}
+                  aria-label={tx(language, 'Video options', 'Opsi video')}
                 >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                     <circle cx="12" cy="5" r="2" />

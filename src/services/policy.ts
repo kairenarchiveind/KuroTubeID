@@ -5,6 +5,7 @@ import {
   validateGroupPayload,
 } from '../config/settingsSchema';
 import { lt, ltf } from '../i18n/langHelper';
+import { enSeed } from '../i18n/locales/en';
 
 export interface PolicyContext {
   currentUser: AuthUser | null;
@@ -1265,7 +1266,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'blocked',
-      messageEn: 'You cannot interact with this creator because your account is on their blocklist.',
+      messageEn: enSeed.services.policyAntiHarassment.blocked,
       messageId: 'Anda tidak dapat berinteraksi karena akun Anda masuk daftar blokir kreator ini.',
     };
   }
@@ -1278,7 +1279,7 @@ export function checkAntiHarassmentPermission(
       return {
         allowed: false,
         reasonCode: 'disabled_all',
-        messageEn: 'This user has enabled One-click Anti-Harassment and is not receiving @ mentions.',
+        messageEn: enSeed.services.policyAntiHarassment.mentionDisabled,
         messageId: 'Pengguna ini mengaktifkan Anti-Pelecehan Sekali Klik dan menonaktifkan sebutan @.',
       };
     }
@@ -1286,7 +1287,7 @@ export function checkAntiHarassmentPermission(
       return {
         allowed: false,
         reasonCode: 'followed_only',
-        messageEn: 'Protected by One-click Anti-Harassment (followed accounts only).',
+        messageEn: enSeed.services.policyAntiHarassment.oneClickFollowedOnly,
         messageId: 'Dilindungi Anti-Pelecehan Sekali Klik (khusus akun yang diikuti).',
       };
     }
@@ -1307,7 +1308,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'disabled_all',
-      messageEn: 'This user has disabled this interaction in their Message Settings.',
+      messageEn: enSeed.services.policyAntiHarassment.disabledAll,
       messageId: 'Pengguna ini menonaktifkan interaksi ini di Pengaturan Pesan.',
     };
   }
@@ -1316,7 +1317,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'followed_only',
-      messageEn: 'Restricted to accounts followed by this user (Anti-Harassment setting).',
+      messageEn: enSeed.services.policyAntiHarassment.followedOnly,
       messageId: 'Dibatasi hanya untuk akun yang diikuti oleh pengguna ini (Pengaturan Anti-Pelecehan).',
     };
   }
