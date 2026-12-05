@@ -410,6 +410,11 @@ class PermissionBridge(private val activity: MainActivity) {
   }
 
   @JavascriptInterface
+  fun syncNativeStrings(json: String?) {
+    activity.updateNativeEnStrings(json)
+  }
+
+  @JavascriptInterface
   fun syncNativeEnStrings(json: String?) {
     activity.updateNativeEnStrings(json)
   }
@@ -617,7 +622,8 @@ internal class KuroTtsController(private val appContext: Context) {
 
 internal class KuroVoiceSearchController(
   private val activity: ComponentActivity,
-  private val getEnString: (String, String) -> String,
+  private val getLocalizedString: (String, Int) -> String,
+  private val resolveBcp47Tag: (String?) -> String,
   private val dispatchJs: (String) -> Unit
 ) {
   private var speechRecognizer: SpeechRecognizer? = null
@@ -649,14 +655,19 @@ internal class KuroVoiceSearchController(
           override fun onEndOfSpeech() {}
 
           override fun onError(error: Int) {
-            val isId = langTag.startsWith("id", ignoreCase = true)
             val (code, msg) = when (error) {
-              SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "permission_denied" to if (isId) "Izin mikrofon ditolak" else getEnString("voicePermissionDenied", "Microphone permission denied")
-              SpeechRecognizer.ERROR_NO_MATCH -> "no_match" to if (isId) "Ucapan tidak dikenali" else getEnString("voiceNoMatch", "No speech match")
-              SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "timeout" to if (isId) "Waktu ucapan habis" else getEnString("voiceTimeout", "Speech timeout")
-              SpeechRecognizer.ERROR_AUDIO -> "audio_error" to if (isId) "Kesalahan perekaman audio" else getEnString("voiceAudioError", "Audio recording error")
-              SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "network_error" to if (isId) "Kesalahan jaringan" else getEnString("voiceNetworkError", "Network error")
-              else -> "unknown" to if (isId) "Kesalahan suara $error" else getEnString("voiceUnknownError", "Speech error {error}").replace("{error}", error.toString())
+              SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
+                "permission_denied" to getLocalizedString("voicePermissionDenied", R.string.voice_permission_denied)
+              SpeechRecognizer.ERROR_NO_MATCH ->
+                "no_match" to getLocalizedString("voiceNoMatch", R.string.voice_no_match)
+              SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                "timeout" to getLocalizedString("voiceTimeout", R.string.voice_timeout)
+              SpeechRecognizer.ERROR_AUDIO ->
+                "audio_error" to getLocalizedString("voiceAudioError", R.string.voice_audio_error)
+              SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+                "network_error" to getLocalizedString("voiceNetworkError", R.string.voice_network_error)
+              else ->
+                "unknown" to getLocalizedString("voiceUnknownError", R.string.voice_unknown_error).replace("{error}", error.toString())
             }
             val quotedMsg = JSONObject.quote(msg)
             dispatchJs("window.onAndroidVoiceSearchError && window.onAndroidVoiceSearchError('$code', $quotedMsg);")
@@ -685,17 +696,13 @@ internal class KuroVoiceSearchController(
       val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
         putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-        putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (langTag == "id") "id-ID" else "en-US")
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, resolveBcp47Tag(langTag))
         putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, activity.packageName)
       }
       speechRecognizer?.startListening(intent)
     } catch (e: Exception) {
       Log.e("KuroTube-Voice", "Failed starting SpeechRecognizer", e)
-      val errMsg = if (langTag.startsWith("id", ignoreCase = true)) {
-        "Gagal memulai pengenal suara"
-      } else {
-        getEnString("voiceStartFailed", "Failed to start speech recognizer")
-      }
+      val errMsg = getLocalizedString("voiceStartFailed", R.string.voice_start_failed)
       dispatchJs("window.onAndroidVoiceSearchError && window.onAndroidVoiceSearchError('unavailable', ${JSONObject.quote(errMsg)});")
     }
   }
@@ -773,6 +780,7 @@ class MainActivity : ComponentActivity() {
   private val webErrorState = mutableStateOf<String?>(null)
   private val appLanguageState = mutableStateOf("en")
   private val nativeEnStrings = mutableStateMapOf<String, String>()
+  @Volatile private var lastNativeSyncMs: Long = 0L
 
   private var triedFileFallback = false
   private var crashCount = 0
@@ -783,9 +791,32 @@ class MainActivity : ComponentActivity() {
   private var introAudioFocusRequest: AudioFocusRequest? = null
   private val introAudioFocusListener = AudioManager.OnAudioFocusChangeListener { }
 
-  private fun normalizeLangTag(raw: String?): String {
-    val clean = raw?.trim()?.lowercase(Locale.US).orEmpty()
-    return if (clean.startsWith("id") || clean.startsWith("in")) "id" else "en"
+  internal fun normalizeLangTag(raw: String?): String {
+    val clean = raw?.trim()?.lowercase(Locale.US)?.replace('_', '-').orEmpty()
+    if (clean.isEmpty()) return "en"
+    if (SUPPORTED_LANGS.contains(clean)) return clean
+    if (clean == "in" || clean.startsWith("id-") || clean.startsWith("in-")) return "id"
+    if (clean == "zh-cn" || clean == "zh-hans" || clean.startsWith("zh-")) return "zh"
+    if (clean == "jp" || clean.startsWith("ja-")) return "ja"
+    val base = clean.substringBefore('-')
+    return if (SUPPORTED_LANGS.contains(base)) base else "en"
+  }
+
+  internal fun toBcp47Tag(langTag: String?): String {
+    return when (normalizeLangTag(langTag)) {
+      "id" -> "id-ID"
+      "ar" -> "ar-SA"
+      "es" -> "es-ES"
+      "hi" -> "hi-IN"
+      "ja" -> "ja-JP"
+      "ko" -> "ko-KR"
+      "nl" -> "nl-NL"
+      "pt" -> "pt-BR"
+      "ru" -> "ru-RU"
+      "th" -> "th-TH"
+      "zh" -> "zh-CN"
+      else -> "en-US"
+    }
   }
 
   private fun resolveInitialLanguageTag(): String {
@@ -802,9 +833,14 @@ class MainActivity : ComponentActivity() {
     }
   }
 
-  private fun createLocalizedContext(base: Context, langTag: String): Context {
+  internal fun createLocalizedContext(base: Context, langTag: String): Context {
     return try {
-      val locale = Locale.forLanguageTag(normalizeLangTag(langTag))
+      val normalized = normalizeLangTag(langTag)
+      val locale = if (normalized == "zh") {
+        Locale.SIMPLIFIED_CHINESE
+      } else {
+        Locale.forLanguageTag(toBcp47Tag(normalized))
+      }
       val config = Configuration(base.resources.configuration)
       config.setLocale(locale)
       base.createConfigurationContext(config)
@@ -817,9 +853,11 @@ class MainActivity : ComponentActivity() {
     return createLocalizedContext(this, appLanguageState.value).resources
   }
 
-  private fun loadCachedNativeEnStrings() {
+  private fun loadCachedNativeEnStrings(expectedLang: String) {
     try {
       val prefs = getSharedPreferences(PREFS_NATIVE_I18N, Context.MODE_PRIVATE)
+      val syncedLang = prefs.getString(KEY_NATIVE_LANG, "en")
+      if (syncedLang != expectedLang) return
       val rawJson = prefs.getString(KEY_NATIVE_EN_JSON, null) ?: return
       val obj = JSONObject(rawJson)
       val keys = obj.keys()
@@ -837,10 +875,13 @@ class MainActivity : ComponentActivity() {
     if (rawJson.isNullOrBlank()) return
     try {
       val obj = JSONObject(rawJson)
+      lastNativeSyncMs = System.currentTimeMillis()
       getSharedPreferences(PREFS_NATIVE_I18N, Context.MODE_PRIVATE).edit {
         putString(KEY_NATIVE_EN_JSON, rawJson)
+        putString(KEY_NATIVE_LANG, appLanguageState.value)
       }
       runOnUiThread {
+        nativeEnStrings.clear()
         val keys = obj.keys()
         while (keys.hasNext()) {
           val k = keys.next()
@@ -853,12 +894,13 @@ class MainActivity : ComponentActivity() {
     } catch (_: Exception) {}
   }
 
-  internal fun nativeEn(key: String, defaultEn: String): String {
-    return nativeEnStrings[key]?.takeIf { it.isNotBlank() } ?: defaultEn
-  }
-
-  private fun msgNative(key: String, defaultEn: String, idText: String): String {
-    return if (appLanguageState.value == "en") nativeEn(key, defaultEn) else idText
+  internal fun nativeString(key: String, resId: Int): String {
+    nativeEnStrings[key]?.takeIf { it.isNotBlank() }?.let { return it }
+    return try {
+      localizedResources().getString(resId)
+    } catch (_: Exception) {
+      getString(resId)
+    }
   }
 
   fun getActiveLanguageTag(): String = appLanguageState.value
@@ -869,9 +911,15 @@ class MainActivity : ComponentActivity() {
       getSharedPreferences(PREFS_LANG, Context.MODE_PRIVATE).edit {
         putString(KEY_APP_LANG, resolved)
       }
+      getSharedPreferences(PREFS_NATIVE_I18N, Context.MODE_PRIVATE).edit {
+        putString(KEY_NATIVE_LANG, resolved)
+      }
     } catch (_: Exception) {}
     runOnUiThread {
       if (appLanguageState.value != resolved) {
+        if (System.currentTimeMillis() - lastNativeSyncMs > 1500L) {
+          nativeEnStrings.clear()
+        }
         appLanguageState.value = resolved
       }
       pendingVoiceLanguage = resolved
@@ -1247,13 +1295,13 @@ class MainActivity : ComponentActivity() {
     return try {
       runOnUiThread {
         try {
-          val appTitle = msgNative("appName", getString(R.string.app_name), getString(R.string.app_name))
+          val appTitle = getString(R.string.app_name)
           val sendIntent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, title.ifBlank { appTitle })
             putExtra(Intent.EXTRA_TEXT, shareText)
           }
-          val fallbackShareTitle = msgNative("shareTitle", "Share", "Bagikan")
+          val fallbackShareTitle = nativeString("shareTitle", R.string.share_title)
           val chooser = Intent.createChooser(sendIntent, title.ifBlank { fallbackShareTitle })
           startActivity(chooser)
         } catch (e: Exception) {
@@ -1655,7 +1703,7 @@ class MainActivity : ComponentActivity() {
     if (granted) {
       voiceController.start(pendingVoiceLanguage)
     } else {
-      val deniedMsg = msgNative("voicePermissionDenied", "Microphone permission denied", "Izin mikrofon ditolak")
+      val deniedMsg = nativeString("voicePermissionDenied", R.string.voice_permission_denied)
       dispatchJs("window.onAndroidVoiceSearchError && window.onAndroidVoiceSearchError('permission_denied', ${JSONObject.quote(deniedMsg)});")
     }
   }
@@ -1699,7 +1747,7 @@ class MainActivity : ComponentActivity() {
     runOnUiThread {
       pendingVoiceLanguage = langTag
       if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-        val unavailableMsg = msgNative("voiceRecognizerUnavailable", "Speech recognition unavailable", "Pengenalan suara tidak tersedia")
+        val unavailableMsg = nativeString("voiceRecognizerUnavailable", R.string.voice_recognizer_unavailable)
         dispatchJs("window.onAndroidVoiceSearchError && window.onAndroidVoiceSearchError('unavailable', ${JSONObject.quote(unavailableMsg)});")
         return@runOnUiThread
       }
@@ -1775,13 +1823,13 @@ class MainActivity : ComponentActivity() {
         }
       }
       val chooserTitle = when {
-        wantsAll -> msgNative("chooserAll", "Select File (Video, Photo, Audio, Document)", "Pilih File (Video, Foto, Audio, Dokumen)")
-        wantsVideo && wantsImage -> msgNative("chooserVideoOrImage", "Select Video or Image", "Pilih Video atau Gambar")
-        wantsVideo -> msgNative("chooserVideo", "Select Video", "Pilih Video")
-        wantsAudio -> msgNative("chooserAudio", "Select Audio File", "Pilih File Audio")
-        wantsSubtitle -> msgNative("chooserSubtitle", "Select Subtitle File", "Pilih File Subtitle")
-        wantsImage -> msgNative("chooserImage", "Select Image / GIF", "Pilih Gambar / GIF")
-        else -> msgNative("chooserFile", "Select File", "Pilih File")
+        wantsAll -> nativeString("chooserAll", R.string.chooser_all)
+        wantsVideo && wantsImage -> nativeString("chooserVideoOrImage", R.string.chooser_video_or_image)
+        wantsVideo -> nativeString("chooserVideo", R.string.chooser_video)
+        wantsAudio -> nativeString("chooserAudio", R.string.chooser_audio)
+        wantsSubtitle -> nativeString("chooserSubtitle", R.string.chooser_subtitle)
+        wantsImage -> nativeString("chooserImage", R.string.chooser_image)
+        else -> nativeString("chooserFile", R.string.chooser_file)
       }
       fileChooserLauncher.launch(Intent.createChooser(contentIntent, chooserTitle))
       true
@@ -2081,14 +2129,15 @@ class MainActivity : ComponentActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    loadCachedNativeEnStrings()
     val initialLang = resolveInitialLanguageTag()
+    loadCachedNativeEnStrings(initialLang)
     appLanguageState.value = initialLang
     pendingVoiceLanguage = initialLang
     ttsController = KuroTtsController(applicationContext)
     voiceController = KuroVoiceSearchController(
       activity = this,
-      getEnString = { key, def -> nativeEn(key, def) },
+      getLocalizedString = { key, resId -> nativeString(key, resId) },
+      resolveBcp47Tag = { tag -> toBcp47Tag(tag) },
       dispatchJs = { dispatchJs(it) }
     )
 
@@ -2250,17 +2299,16 @@ class MainActivity : ComponentActivity() {
             }
 
             if (webError != null) {
-              val isEn = activeLang == "en"
               val defaultMascot = stringResource(id = R.string.mascot_logo_desc)
               val defaultTitle = stringResource(id = R.string.error_load_title)
               val defaultFallback = stringResource(id = R.string.error_load_fallback)
               val defaultRetry = stringResource(id = R.string.action_retry)
               KuroTubeNativeErrorOverlay(
                 errorDetail = webError,
-                mascotDesc = if (isEn) nativeEn("mascotLogoDesc", defaultMascot) else defaultMascot,
-                titleText = if (isEn) nativeEn("errorLoadTitle", defaultTitle) else defaultTitle,
-                fallbackText = if (isEn) nativeEn("errorLoadFallback", defaultFallback) else defaultFallback,
-                retryText = if (isEn) nativeEn("actionRetry", defaultRetry) else defaultRetry,
+                mascotDesc = nativeEnStrings["mascotLogoDesc"]?.takeIf { it.isNotBlank() } ?: defaultMascot,
+                titleText = nativeEnStrings["errorLoadTitle"]?.takeIf { it.isNotBlank() } ?: defaultTitle,
+                fallbackText = nativeEnStrings["errorLoadFallback"]?.takeIf { it.isNotBlank() } ?: defaultFallback,
+                retryText = nativeEnStrings["actionRetry"]?.takeIf { it.isNotBlank() } ?: defaultRetry,
                 onRetry = { retryLoadWebApp() }
               )
             } else if (!isWebReady) {
@@ -2566,7 +2614,7 @@ class MainActivity : ComponentActivity() {
           Log.d("KuroTube-Web", "Loading bundled app via virtual host https://kurotube.app/")
           wv.loadUrl("https://kurotube.app/")
         } else {
-          showWebError(msgNative("assetMissingError", "Bundled index.html not found in assets.", "Berkas index.html bawaan tidak ditemukan di aset."))
+          showWebError(nativeString("assetMissingError", R.string.asset_missing_error))
         }
       } catch (e: Exception) {
         Log.e("KuroTube-Web", "Failed loading virtual host, falling back to file asset", e)
@@ -2625,11 +2673,8 @@ class MainActivity : ComponentActivity() {
         }
         if (!probe.bootError.isNullOrBlank()) {
           showWebError(
-            msgNative(
-              "appLoadErrorPrefix",
-              "Failed to load application: {detail}",
-              "Terjadi kesalahan saat memuat aplikasi: ${probe.bootError}"
-            ).replace("{detail}", probe.bootError)
+            nativeString("appLoadErrorPrefix", R.string.app_load_error_prefix)
+              .replace("{detail}", probe.bootError)
           )
           return@launch
         }
@@ -2655,24 +2700,15 @@ class MainActivity : ComponentActivity() {
         }
         if (!probe.bootError.isNullOrBlank()) {
           showWebError(
-            msgNative(
-              "appLoadErrorPrefix",
-              "Failed to load application: {detail}",
-              "Terjadi kesalahan saat memuat aplikasi: ${probe.bootError}"
-            ).replace("{detail}", probe.bootError)
+            nativeString("appLoadErrorPrefix", R.string.app_load_error_prefix)
+              .replace("{detail}", probe.bootError)
           )
           return@launch
         }
       }
 
       if (webView === wv && !isWebContentReadyState.value && webErrorState.value == null) {
-        showWebError(
-          msgNative(
-            "appUnresponsiveError",
-            "Application content is not responding.",
-            "Konten aplikasi tidak merespons."
-          )
-        )
+        showWebError(nativeString("appUnresponsiveError", R.string.app_unresponsive_error))
       }
     }
   }
@@ -2896,13 +2932,7 @@ class MainActivity : ComponentActivity() {
           isWebContentReadyState.value = false
           webViewContainer?.post { mountNewWebView() }
         } else {
-          showWebError(
-            msgNative(
-              "rendererStoppedError",
-              "WebView renderer stopped unexpectedly.",
-              "Proses renderer WebView berhenti secara tak terduga."
-            )
-          )
+          showWebError(nativeString("rendererStoppedError", R.string.renderer_stopped_error))
         }
         return true
       }
@@ -2969,11 +2999,8 @@ class MainActivity : ComponentActivity() {
               forceRepaintAndSignalReady(view)
             } else if (!bootError.isNullOrBlank()) {
               showWebError(
-                msgNative(
-                  "appLoadErrorPrefix",
-                  "Failed to load application: {detail}",
-                  "Terjadi kesalahan saat memuat aplikasi: $bootError"
-                ).replace("{detail}", bootError)
+                nativeString("appLoadErrorPrefix", R.string.app_load_error_prefix)
+                  .replace("{detail}", bootError)
               )
             } else if (remainingChecks > 0) {
               view.postDelayed({ checkMounted(remainingChecks - 1) }, 200L)
@@ -3013,11 +3040,13 @@ class MainActivity : ComponentActivity() {
   }
 
   companion object {
+    private val SUPPORTED_LANGS = setOf("en", "id", "ar", "es", "hi", "ja", "ko", "nl", "pt", "ru", "th", "zh")
     private const val PREFS_OPENING_BG = "kurotube_opening_prefs"
     private const val PREFS_LANG = "kurotube_lang_prefs"
     private const val PREFS_NATIVE_I18N = "kurotube_native_i18n_prefs"
     private const val KEY_APP_LANG = "app_language"
     private const val KEY_NATIVE_EN_JSON = "en_native_json"
+    private const val KEY_NATIVE_LANG = "native_strings_lang"
     private const val PREFS_PERM = "kurotube_permission_prefs"
     private const val KEY_INITIAL_PERMS_REQUESTED = "initial_perms_requested"
     private const val KEY_ALL_FILES_PROMPTED = "all_files_prompted"

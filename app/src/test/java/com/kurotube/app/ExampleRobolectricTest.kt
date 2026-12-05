@@ -330,19 +330,40 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `default app language is English and updateAppLanguage updates and persists across relaunches`() {
+  fun `default app language is English and updateAppLanguage updates and persists across relaunches for all 12 languages`() {
     composeTestRule.waitForIdle()
     val activity = composeTestRule.activity
     assertEquals("en", activity.getActiveLanguageTag())
+    assertEquals("en", activity.normalizeLangTag("fr-FR"))
+    assertEquals("en", activity.normalizeLangTag(""))
+    assertEquals("zh", activity.normalizeLangTag("zh_CN"))
+    assertEquals("id", activity.normalizeLangTag("in_ID"))
+    assertEquals("zh-CN", activity.toBcp47Tag("zh"))
+    assertEquals("ja-JP", activity.toBcp47Tag("ja"))
 
-    activity.updateAppLanguage("id")
+    val supported = listOf("en", "id", "ar", "es", "hi", "ja", "ko", "nl", "pt", "ru", "th", "zh")
+    supported.forEach { lang ->
+      activity.updateAppLanguage(lang)
+      composeTestRule.waitForIdle()
+      assertEquals(lang, activity.getActiveLanguageTag())
+    }
+
+    val bridge = PermissionBridge(activity)
+    bridge.syncNativeStrings("""{"actionRetry":"再読み込み"}""")
+    bridge.setAppLanguage("ja")
     composeTestRule.waitForIdle()
-    assertEquals("id", activity.getActiveLanguageTag())
+    assertEquals("ja", activity.getActiveLanguageTag())
+    assertEquals("再読み込み", activity.nativeString("actionRetry", R.string.action_retry))
 
-    val relaunchedId = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-    assertEquals("id", relaunchedId.getActiveLanguageTag())
-    relaunchedId.updateAppLanguage("en")
-    relaunchedId.finish()
+    val relaunchedJa = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    assertEquals("ja", relaunchedJa.getActiveLanguageTag())
+    assertEquals("再読み込み", relaunchedJa.nativeString("actionRetry", R.string.action_retry))
+    relaunchedJa.updateAppLanguage("zh_CN")
+    composeTestRule.waitForIdle()
+    assertEquals("zh", relaunchedJa.getActiveLanguageTag())
+    assertEquals("重新加载", relaunchedJa.nativeString("actionRetry", R.string.action_retry))
+    relaunchedJa.updateAppLanguage("en")
+    relaunchedJa.finish()
 
     val relaunchedEn = Robolectric.buildActivity(MainActivity::class.java).setup().get()
     assertEquals("en", relaunchedEn.getActiveLanguageTag())

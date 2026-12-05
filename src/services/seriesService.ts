@@ -19,7 +19,7 @@ import {
   VideoItem,
   WatchlistStatus,
 } from '../types';
-import { lt, ltf } from '../i18n/langHelper';
+import { getIntlLocale, lt, ltf } from '../i18n';
 
 export interface HydratedSeriesEpisode extends SeriesEpisodeDoc {
   video: VideoDoc | null;
@@ -1014,12 +1014,13 @@ export async function getWeeklySchedule(opts?: {
       const targetMs = Date.parse(schedule.releaseAtIso);
       const localDate = new Date(targetMs);
       const localDateKey = getLocalDateKeyFromMs(targetMs);
-      const localTimeLabel = localDate.toLocaleTimeString(language === 'id' ? 'id-ID' : 'en-US', {
+      const intlLocale = getIntlLocale(language);
+      const localTimeLabel = localDate.toLocaleTimeString(intlLocale, {
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
       });
-      const localDateTimeLabel = localDate.toLocaleString(language === 'id' ? 'id-ID' : 'en-US', {
+      const localDateTimeLabel = localDate.toLocaleString(intlLocale, {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
