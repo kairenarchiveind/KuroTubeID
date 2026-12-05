@@ -1,9 +1,7 @@
-import { id } from './id';
-
-export const en: typeof id = {
+export const en = {
   common: {
     appName: 'KuroTube',
-    tagline: 'Modern Anime Video Streaming Platform',
+    tagline: 'Modern Video Streaming Platform',
     searchPlaceholder: 'Search KuroTube',
     upload: 'Upload',
     notifications: 'Notifications',
@@ -26,7 +24,7 @@ export const en: typeof id = {
     errorDesc: 'Sorry, a system error occurred. Please try again later.',
     backToHome: 'Back to Home',
     pageNotFound: 'Page Not Found',
-    pageNotFoundDesc: 'Tako searched the entire ocean depths but could not find this page.',
+    pageNotFoundDesc: 'Kuro searched the entire ocean depths but could not find this page :(',
     viewAll: 'View All',
   },
   nav: {
@@ -38,7 +36,7 @@ export const en: typeof id = {
     playlists: 'Playlists',
     watchLater: 'Watch Later',
     likedVideos: 'Liked Videos',
-    wallet: 'Virtual Coin Ledger',
+    wallet: 'Virtual Coin Wallet',
     rewards: 'Kuro Reward',
     shop: 'Kuro Shop',
     helpCenter: 'Help Center',
@@ -65,7 +63,7 @@ export const en: typeof id = {
     searchAria: 'Search bar',
     uploadTooltip: 'Upload new video',
     notificationsTooltip: 'Activity notifications',
-    mascotTooltip: 'Hello! I am Tako, KuroTube mascot!',
+    mascotTooltip: 'Hello! I am Kuro, Official KuroTube mascot!',
     mascotAnimationToggle: 'Mascot Animation',
     voiceListening: 'Listening...',
     voiceListeningPlaceholder: 'Listening... speak now',
@@ -77,7 +75,7 @@ export const en: typeof id = {
   },
   home: {
     heroTitle: 'Welcome to KuroTube!',
-    heroSubtitle: 'The gathering place for anime lovers and content creators. Watch original 60FPS videos with a modern anime aesthetic.',
+    heroSubtitle: 'A Free Video Upload Platform, Watch original videos in stunning quality up to 240 FPS with a modern visual theme.',
     exploreBtn: 'Explore Content',
     featuredTitle: 'Featured Videos',
     latestUploads: 'Latest Uploads',
@@ -108,7 +106,7 @@ export const en: typeof id = {
     subtitle: 'Comprehensive showcase of design tokens, typography, custom SVG icon set, and base UI components.',
     colorsSection: '1. Color Palette & Theme Tokens',
     typographySection: '2. Typography & KuroFont',
-    mascotSection: '3. Tako Mascot (Chibi Blue Octopus) 6 Expressions',
+    mascotSection: '3. Kuro Mascot (Chibi Blue Octopus) 6 Expressions',
     iconsSection: '4. Custom SVG Icon Set (26 Icons with Micro-animations)',
     componentsSection: '5. Reusable Base UI Components',
   },
@@ -347,7 +345,7 @@ export const enLegal: Record<'terms' | 'privacy' | 'guidelines', {
       "acceptance": {
         "heading": "1. Acceptance & Eligibility",
         "paragraphs": [
-          "By accessing or using KuroTube (com.kurotube.app), you agree to comply with these Terms of Service and all applicable local laws.",
+          "By accessing or using KuroTube, you agree to comply with these Terms of Service and all applicable local laws.",
           "You must be at least 13 years old (or the minimum digital consent age in your jurisdiction) or use a supervised Kids Profile managed by a parent or guardian."
         ]
       },
@@ -439,112 +437,112 @@ export const enZones = {
       "description": "Seasonal anime series, AMVs, sakuga breakdowns, and latest episode reviews.",
       "tagline": "Sakuga, AMV & Seasonal",
       "subCategories": {
-        "serial-musiman": "Seasonal Series",
+        "seasonal-series": "Seasonal Series",
         "anime-mv": "Anime MV / AMV",
         "sakuga": "Sakuga & Analysis",
-        "rekomendasi-anime": "Recommendations"
+        "anime-recommendations": "Recommendations"
       }
     },
-    "animasi": {
+    "animation": {
       "name": "Animation",
       "description": "Original 2D/3D animation, CGI, character rigging, and independent animator showcases.",
       "tagline": "2D, 3D CGI & Indie",
       "subCategories": {
-        "animasi-2d": "2D Animation",
-        "animasi-3d": "3D & CGI",
+        "animation-2d": "2D Animation",
+        "animation-3d": "3D & CGI",
         "motion-graphics": "Motion Graphics",
         "indie-short": "Indie Shorts"
       }
     },
-    "musik": {
+    "music": {
       "name": "Music",
       "description": "J-Pop covers, orchestral soundtracks, chill lo-fi, acoustic guitar, and original arrangements.",
       "tagline": "OST, Lo-Fi & Covers",
       "subCategories": {
-        "cover-akustik": "Cover & Acoustic",
-        "ost-orkestra": "OST & Orchestra",
+        "cover-acoustic": "Cover & Acoustic",
+        "ost-orchestra": "OST & Orchestra",
         "lofi-chill": "Lo-Fi & Chill",
-        "synth-elektronik": "Synth & Electronic"
+        "synth-electronic": "Synth & Electronic"
       }
     },
-    "tari": {
+    "dance": {
       "name": "Dance",
       "description": "Idol dance covers, traditional Nusantara dances, and modern street freestyle.",
       "tagline": "Choreography & Stage",
       "subCategories": {
         "dance-cover": "Dance Cover",
-        "tari-tradisional": "Traditional Dance",
+        "traditional-dance": "Traditional Dance",
         "freestyle": "Freestyle & Street"
       }
     },
-    "game": {
+    "games": {
       "name": "Games",
       "description": "Exciting gameplay, boss fight guides, lore deep-dives, and esports highlights.",
       "tagline": "Esports, Lore & Play",
       "subCategories": {
         "walkthrough": "Gameplay & Walkthrough",
         "esports": "Esports",
-        "review-game": "Reviews",
-        "lore-rahasia": "Lore & Secrets"
+        "game-reviews": "Reviews",
+        "lore-secrets": "Lore & Secrets"
       }
     },
-    "pengetahuan": {
+    "knowledge": {
       "name": "Knowledge",
       "description": "Popular science, astronomy, cultural history, Japanese language, and logic.",
       "tagline": "Science, History & Lang",
       "subCategories": {
-        "sains-antariksa": "Science & Space",
-        "sejarah-budaya": "History & Culture",
-        "bahasa": "Language Learning"
+        "science-space": "Science & Space",
+        "history-culture": "History & Culture",
+        "language": "Language Learning"
       }
     },
-    "teknologi": {
+    "technology": {
       "name": "Tech",
       "description": "Web & Android coding, creative tutorials, gadget reviews, and practical AI.",
       "tagline": "Coding, Gadget & AI",
       "subCategories": {
         "coding-ai": "Coding & AI",
-        "review-gadget": "Gadget Reviews",
-        "uiux-kreatif": "Design & Creative"
+        "gadget-reviews": "Gadget Reviews",
+        "uiux-creative": "Design & Creative"
       }
     },
-    "gaya-hidup": {
+    "lifestyle": {
       "name": "Lifestyle",
       "description": "Daily vlogs, aesthetic desk setups, productivity routines, and travel.",
       "tagline": "Vlog, Setup & Travel",
       "subCategories": {
-        "vlog-harian": "Daily Vlog",
-        "produktivitas": "Productivity",
+        "daily-vlog": "Daily Vlog",
+        "productivity": "Productivity",
         "travel": "Travel"
       }
     },
-    "kuliner": {
+    "food": {
       "name": "Food",
       "description": "Homemade ramen recipes, street food, Japanese desserts, and matcha craft.",
       "tagline": "Ramen, Recipes & Cafe",
       "subCategories": {
-        "resep-rumahan": "Home Recipes",
-        "kuliner-jepang": "Japanese & Asian Food",
-        "kafe-minuman": "Cafe & Drinks"
+        "home-recipes": "Home Recipes",
+        "japanese-asian-food": "Japanese & Asian Food",
+        "cafe-drinks": "Cafe & Drinks"
       }
     },
-    "hewan": {
+    "animals": {
       "name": "Animals",
       "description": "Cute cat moments, ocean & octopus aquariums, and wildlife education.",
       "tagline": "Pets, Marine & Wildlife",
       "subCategories": {
-        "kucing-anjing": "Pets",
-        "biota-laut": "Marine Life",
-        "edukasi-satwa": "Wildlife"
+        "cats-dogs": "Pets",
+        "marine-life": "Marine Life",
+        "wildlife-education": "Wildlife"
       }
     },
-    "olahraga": {
+    "sports": {
       "name": "Sports",
       "description": "Fitness workouts, badminton, morning runs, and match analysis.",
       "tagline": "Arena, Racket & Fit",
       "subCategories": {
         "workout": "Workout",
-        "raket-tim": "Badminton & Football"
+        "badminton-football": "Badminton & Football"
       }
     },
     "film": {
@@ -552,20 +550,20 @@ export const enZones = {
       "description": "Indie short films, cinematography breakdowns, and cinema color grading.",
       "tagline": "Cinema, Studio & Indie",
       "subCategories": {
-        "film-pendek": "Short Film",
-        "sinematografi": "Cinematography"
+        "short-film": "Short Film",
+        "cinematography": "Cinematography"
       }
     }
   },
   "homeCategoryChips": {
     "all": "All",
     "anime": "Anime",
-    "animasi": "Animation",
-    "musik": "Music",
-    "game": "Games",
-    "pengetahuan": "Science",
-    "teknologi": "Tech",
-    "kuliner": "Food",
+    "animation": "Animation",
+    "music": "Music",
+    "games": "Games",
+    "knowledge": "Science",
+    "technology": "Tech",
+    "food": "Food",
     "film": "Film",
     "new_creators": "New Creators"
   }
@@ -2867,7 +2865,7 @@ export const enHelpTopics: Record<string, EnHelpTopicSeed> = {
   },
   "art-upload-1": {
     "title": "Supported Video File Formats and Specification Standards in KuroTube Studio",
-    "summary": "KuroCreator Studio supports a variety of modern video file formats with high compression efficiency to deliver the best visual quality for the community.",
+    "summary": "KuroTube Studio supports a variety of modern video file formats with high compression efficiency to deliver the best visual quality for the community.",
     "notes": "The maximum file size per video uploaded via KuroCreator Studio is 10 GB per video.",
     "steps": [
       {
@@ -9666,7 +9664,7 @@ export const enSeed = {
   },
   seedUsers: {
     adminBio: "Official KuroTube Platform administrator. Overseeing community safety and stability.",
-    creatorBio: "Official KuroTube Japanese animation and pop music channel. Releasing quality content every Saturday!",
+    creatorBio: "Official KuroTube Creator channel. Releasing quality content every Saturday!",
     modBio: "KuroTube community moderator.",
     viewerBio: "Hardcore anime fan & loyal KuroTube viewer.",
   },
@@ -9848,21 +9846,21 @@ export const enSeed = {
   },
   takoCompanion: {
     petQuotesEn: [
-      "Ehehehe~ that tickles!",
-      "Kuro loves you!",
-      "Thank you for petting me! Kyuuu~",
+      "Ehehehe~ that tickles! (⁄ ⁄•⁄ω⁄•⁄ ⁄)",
+      "Kuro loves you! ♡ ( ˶ˆᗜˆ˵ ) ♡",
+      "Thank you for petting me! ( ˶ˆᗜˆ˵ )ﾉ",
     ],
     moodNamesEn: {
-      happy: "Happy!",
-      sad: "Sad...",
-      scared: "Spooked!",
-      angry: "Feisty!",
-      jealous: "Jealous!",
-      love: "Full of love!",
-      excited: "Super hyped!",
-      winking: "Winking!",
-      thinking: "Pondering anime...",
-      "thumbs-up": "Awesome!",
+      happy: "Happy! (≧▽≦)♡",
+      sad: "Sad... (╥﹏╥)",
+      scared: "Spooked! (⊙д⊙)",
+      angry: "Feisty! (ง •̀_•́)ง",
+      jealous: "Jealous! (¬_¬')",
+      love: "Full of love! ᥫ᭡(˶ᵔ ᵕ ᵔ˶)",
+      excited: "Super hyped! ヽ(>∀<☆)ノ",
+      winking: "Winking! (｡•̀ᴗ-)✧",
+      thinking: "Pondering anime... (￣ω￣;)",
+      "thumbs-up": "Awesome! (๑˃ᴗ˂)ﻭ",
     },
   },
   studioShorts: {
