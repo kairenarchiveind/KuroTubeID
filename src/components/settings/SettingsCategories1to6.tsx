@@ -43,7 +43,7 @@ import {
   REALTIME_TELEMETRY_EVENT,
 } from '../../services/realtimeTelemetryService';
 import { PLAYBACK_UPDATED_EVENT } from '../../hooks/usePlaybackPosition';
-import { UserBlockDoc, WellbeingLogDoc } from '../../types';
+import { Language, UserBlockDoc, WellbeingLogDoc } from '../../types';
 import { renderQrSvgString } from '../../utils/qrSvg';
 import { useToastStore } from '../../store/useToastStore';
 import { tx, txf } from '../../i18n';
@@ -75,7 +75,7 @@ import {
 interface CategoryPanelProps {
   categorySlug: string;
   settings: FullUserSettingsState;
-  lang: 'id' | 'en';
+  lang: Language;
   currentUser: AuthUser | null;
   highlightSettingId?: string | null;
   onUserUpdated?: (user: AuthUser | null) => void;

@@ -49,7 +49,7 @@ import {
   getSpoilerSettings,
   subscribeSpoilerSettings,
 } from '../services/spoilerGuardService';
-import { DuetSourceMeta, SpoilerGuardSettings, TrackDoc, VideoItem } from '../types';
+import { DuetSourceMeta, Language, SpoilerGuardSettings, TrackDoc, VideoItem } from '../types';
 import {
   addComment,
   getAppConfig,
@@ -70,7 +70,7 @@ import { FollowButton, LikeButton } from '../components/common/InteractiveAction
 import { dataService } from '../services';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { useAppStore } from '../store/useAppStore';
-import { enSeed, useT, txf, tx } from '../i18n';
+import { enSeed, formatCompactCount, useT, txf, tx } from '../i18n';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { KuroLogo } from '../components/mascot/KuroLogo';
 import { Avatar } from '../components/common/Displays';
@@ -150,24 +150,8 @@ const GLASS_PILL_OCEAN_ACTIVE =
 const SHORTS_GLASS_BTN_CLASS = `w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center ${GLASS_CIRCLE_BTN}`;
 const SHORTS_TOP_GLASS_BTN_CLASS = `kuro-press w-9 h-9 rounded-full flex items-center justify-center cursor-pointer ${GLASS_CIRCLE_BTN}`;
 
-function formatCompactShortCount(n: number, language: 'id' | 'en' = 'id'): string {
-  const num = Math.max(0, Math.round(n));
-  if (language === 'en') {
-    if (num >= 1_000_000) {
-      return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
-    }
-    if (num >= 1_000) {
-      return `${(num / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
-    }
-    return String(num);
-  }
-  if (num >= 1_000_000) {
-    return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} jt`;
-  }
-  if (num >= 1_000) {
-    return `${(num / 1_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} rb`;
-  }
-  return String(num);
+function formatCompactShortCount(n: number, language: Language = 'en'): string {
+  return formatCompactCount(n, language);
 }
 
 function getShortHandle(short: VideoItem): string {

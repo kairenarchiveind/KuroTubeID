@@ -819,9 +819,9 @@ class MainActivity : ComponentActivity() {
     }
   }
 
-  private fun resolveInitialLanguageTag(): String {
+  private fun resolveInitialLanguageTagFromContext(ctx: Context): String {
     return try {
-      val prefs = getSharedPreferences(PREFS_LANG, Context.MODE_PRIVATE)
+      val prefs = ctx.getSharedPreferences(PREFS_LANG, Context.MODE_PRIVATE)
       val saved = prefs.getString(KEY_APP_LANG, null)
       if (!saved.isNullOrBlank()) {
         normalizeLangTag(saved)
@@ -833,16 +833,28 @@ class MainActivity : ComponentActivity() {
     }
   }
 
+  private fun resolveInitialLanguageTag(): String {
+    return resolveInitialLanguageTagFromContext(this)
+  }
+
+  override fun attachBaseContext(newBase: Context) {
+    val initialLang = resolveInitialLanguageTagFromContext(newBase)
+    super.attachBaseContext(createLocalizedContext(newBase, initialLang))
+  }
+
   internal fun createLocalizedContext(base: Context, langTag: String): Context {
     return try {
       val normalized = normalizeLangTag(langTag)
-      val locale = if (normalized == "zh") {
-        Locale.SIMPLIFIED_CHINESE
-      } else {
-        Locale.forLanguageTag(toBcp47Tag(normalized))
+      val locale = when (normalized) {
+        "zh" -> Locale.SIMPLIFIED_CHINESE
+        "en" -> Locale.US
+        else -> Locale.forLanguageTag(toBcp47Tag(normalized))
       }
       val config = Configuration(base.resources.configuration)
       config.setLocale(locale)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        config.setLocales(android.os.LocaleList(locale))
+      }
       base.createConfigurationContext(config)
     } catch (_: Exception) {
       base
@@ -2299,10 +2311,18 @@ class MainActivity : ComponentActivity() {
             }
 
             if (webError != null) {
-              val defaultMascot = stringResource(id = R.string.mascot_logo_desc)
-              val defaultTitle = stringResource(id = R.string.error_load_title)
-              val defaultFallback = stringResource(id = R.string.error_load_fallback)
-              val defaultRetry = stringResource(id = R.string.action_retry)
+              val defaultMascot = remember(activeLang, localizedContext) {
+                localizedContext.getString(R.string.mascot_logo_desc)
+              }
+              val defaultTitle = remember(activeLang, localizedContext) {
+                localizedContext.getString(R.string.error_load_title)
+              }
+              val defaultFallback = remember(activeLang, localizedContext) {
+                localizedContext.getString(R.string.error_load_fallback)
+              }
+              val defaultRetry = remember(activeLang, localizedContext) {
+                localizedContext.getString(R.string.action_retry)
+              }
               KuroTubeNativeErrorOverlay(
                 errorDetail = webError,
                 mascotDesc = nativeEnStrings["mascotLogoDesc"]?.takeIf { it.isNotBlank() } ?: defaultMascot,

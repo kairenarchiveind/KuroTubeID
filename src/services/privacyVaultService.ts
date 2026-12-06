@@ -1,7 +1,7 @@
 import { authService, dataService } from './coreInstances';
 import { idbDeleteWhere, idbGet, idbGetAll } from './local/indexedDb';
 import { getMfaCredentialDoc, lockAppNow, verifyAppLockPin } from './securityService';
-import { HistoryAutoDeletePeriod, PrivateVaultDoc } from '../types';
+import { HistoryAutoDeletePeriod, Language, PrivateVaultDoc } from '../types';
 import { lt } from '../i18n/langHelper';
 
 const INCOGNITO_SESSION_KEY = 'kurotube_incognito_active_v1';
@@ -73,18 +73,23 @@ export function toggleIncognito(): boolean {
   return true;
 }
 
-export function getIncognitoLimitations(lang: 'id' | 'en'): string[] {
-  if (lang === 'en') {
-    return [
-      'Watch history, search queries, and resume playback positions are NOT saved locally during this session.',
-      'Videos watched in Incognito do NOT update feed recommendations or interest ranking.',
-      'Does NOT hide network activity from ISPs, school/work Wi-Fi, or external media hosts.',
-    ];
-  }
+export function getIncognitoLimitations(lang: Language): string[] {
   return [
-    'Riwayat tonton, riwayat pencarian, dan posisi lanjut putar TIDAK disimpan secara lokal selama sesi ini.',
-    'Tontonan dalam mode Samaran TIDAK memengaruhi sinyal rekomendasi beranda.',
-    'Mode ini TIDAK menyembunyikan lalu lintas jaringan dari ISP, penyedia Wi-Fi, atau server eksternal.',
+    lt(
+      'Watch history, search queries, and resume playback positions are NOT saved locally during this session.',
+      'Riwayat tonton, riwayat pencarian, dan posisi lanjut putar TIDAK disimpan secara lokal selama sesi ini.',
+      lang
+    ),
+    lt(
+      'Videos watched in Incognito do NOT update feed recommendations or interest ranking.',
+      'Tontonan dalam mode Samaran TIDAK memengaruhi sinyal rekomendasi beranda.',
+      lang
+    ),
+    lt(
+      'Does NOT hide network activity from ISPs, school/work Wi-Fi, or external media hosts.',
+      'Mode ini TIDAK menyembunyikan lalu lintas jaringan dari ISP, penyedia Wi-Fi, atau server eksternal.',
+      lang
+    ),
   ];
 }
 

@@ -202,17 +202,91 @@ const RAW_ZONES: ZoneBase[] = [
   },
 ];
 
+const EN_ZONE_KEY_MAP: Record<string, keyof typeof enSeed.zones.zones> = {
+  anime: 'anime',
+  animasi: 'animation',
+  musik: 'music',
+  tari: 'dance',
+  game: 'games',
+  pengetahuan: 'knowledge',
+  teknologi: 'technology',
+  'gaya-hidup': 'lifestyle',
+  kuliner: 'food',
+  hewan: 'animals',
+  olahraga: 'sports',
+  film: 'film',
+};
+
+const EN_SUBCATEGORY_KEY_MAP: Record<string, string> = {
+  'serial-musiman': 'seasonal-series',
+  'anime-mv': 'anime-mv',
+  sakuga: 'sakuga',
+  'rekomendasi-anime': 'anime-recommendations',
+  'animasi-2d': 'animation-2d',
+  'animasi-3d': 'animation-3d',
+  'motion-graphics': 'motion-graphics',
+  'indie-short': 'indie-short',
+  'cover-akustik': 'cover-acoustic',
+  'ost-orkestra': 'ost-orchestra',
+  'lofi-chill': 'lofi-chill',
+  'synth-elektronik': 'synth-electronic',
+  'dance-cover': 'dance-cover',
+  'tari-tradisional': 'traditional-dance',
+  freestyle: 'freestyle',
+  walkthrough: 'walkthrough',
+  esports: 'esports',
+  'review-game': 'game-reviews',
+  'lore-rahasia': 'lore-secrets',
+  'sains-antariksa': 'science-space',
+  'sejarah-budaya': 'history-culture',
+  bahasa: 'language',
+  'coding-ai': 'coding-ai',
+  'review-gadget': 'gadget-reviews',
+  'uiux-kreatif': 'uiux-creative',
+  'vlog-harian': 'daily-vlog',
+  produktivitas: 'productivity',
+  travel: 'travel',
+  'resep-rumahan': 'home-recipes',
+  'kuliner-jepang': 'japanese-asian-food',
+  'kafe-minuman': 'cafe-drinks',
+  'kucing-anjing': 'cats-dogs',
+  'biota-laut': 'marine-life',
+  'edukasi-satwa': 'wildlife-education',
+  workout: 'workout',
+  'raket-tim': 'badminton-football',
+  'film-pendek': 'short-film',
+  sinematografi: 'cinematography',
+};
+
+const EN_HOME_CHIP_KEY_MAP: Record<string, keyof typeof enSeed.zones.homeCategoryChips> = {
+  all: 'all',
+  anime: 'anime',
+  animasi: 'animation',
+  musik: 'music',
+  game: 'games',
+  pengetahuan: 'knowledge',
+  teknologi: 'technology',
+  kuliner: 'food',
+  film: 'film',
+  new_creators: 'new_creators',
+};
+
 export const ZONES: ZoneDefinition[] = RAW_ZONES.map((z) => {
-  const enZ = enSeed.zones.zones[z.id as keyof typeof enSeed.zones.zones];
+  const enKey = EN_ZONE_KEY_MAP[z.id] || (z.id as keyof typeof enSeed.zones.zones);
+  const enZ = enSeed.zones.zones[enKey];
+  const enSubs = (enZ?.subCategories || {}) as Record<string, string>;
   return {
     ...z,
-    nameEn: enZ.name,
-    descriptionEn: enZ.description,
-    taglineEn: enZ.tagline,
-    subCategories: z.subCategories.map((sc) => ({
-      ...sc,
-      labelEn: (enZ.subCategories as Record<string, string>)[sc.id] || sc.label,
-    })),
+    nameEn: enZ?.name || z.name,
+    descriptionEn: enZ?.description || z.description,
+    taglineEn: enZ?.tagline || z.tagline,
+    subCategories: z.subCategories.map((sc) => {
+      const enSubKey = EN_SUBCATEGORY_KEY_MAP[sc.id] || sc.id;
+      return {
+        ...sc,
+        labelEn: enSubs[enSubKey] || enSubs[sc.id] || sc.label,
+      };
+    }),
   };
 });
 
@@ -229,10 +303,13 @@ const RAW_HOME_CATEGORY_CHIPS = [
   { id: 'new_creators', label: 'Kreator Baru' },
 ];
 
-export const HOME_CATEGORY_CHIPS = RAW_HOME_CATEGORY_CHIPS.map((c) => ({
-  ...c,
-  labelEn: enSeed.zones.homeCategoryChips[c.id as keyof typeof enSeed.zones.homeCategoryChips] || c.label,
-}));
+export const HOME_CATEGORY_CHIPS = RAW_HOME_CATEGORY_CHIPS.map((c) => {
+  const enChipKey = EN_HOME_CHIP_KEY_MAP[c.id] || (c.id as keyof typeof enSeed.zones.homeCategoryChips);
+  return {
+    ...c,
+    labelEn: enSeed.zones.homeCategoryChips[enChipKey] || c.label,
+  };
+});
 
 export function getZoneById(zoneId?: string): ZoneDefinition | undefined {
   if (!zoneId) return undefined;

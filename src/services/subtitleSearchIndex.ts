@@ -1,5 +1,5 @@
 import { SubtitleCue, buildFallbackCuesFromVideo, parseWebVtt } from '../components/video/subtitleAndTranslate';
-import { SubtitleIndexDoc, SubtitleIndexPosting, TrackDoc, VideoDoc, VideoItem } from '../types';
+import { Language, SubtitleIndexDoc, SubtitleIndexPosting, TrackDoc, VideoDoc, VideoItem } from '../types';
 import { dataService, storageService } from './index';
 import { idbDeleteWhere, idbGet, idbGetAll, idbPut } from './local/indexedDb';
 import { getPublicVideoDocs, toVideoItem } from './videoService';
@@ -302,7 +302,7 @@ export async function ensureSubtitleIndexSeeded(): Promise<void> {
 
 export async function searchInsideVideos(
   query: string,
-  language: 'id' | 'en' = 'id',
+  language: Language = 'en',
   limit = 40
 ): Promise<InsideVideoSearchResult[]> {
   const clean = query.trim();

@@ -17,7 +17,7 @@ import {
   Share2,
   Trash2,
 } from 'lucide-react';
-import { PlaylistDoc, VideoItem } from '../../types';
+import { Language, PlaylistDoc, VideoItem } from '../../types';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import {
   getPublicVideoDocs,
@@ -84,7 +84,7 @@ export const PlaylistStackedThumb: React.FC<{
 interface PlaylistVideoRowProps {
   video: VideoItem;
   isOwner?: boolean;
-  language: 'id' | 'en';
+  language: Language;
   onPlay: () => void;
   onWatchLater: () => void;
   onShare: () => void;
@@ -213,7 +213,7 @@ interface PlaylistDetailViewProps {
   creatorName: string;
   creatorAvatar?: string;
   isOwner?: boolean;
-  language: 'id' | 'en';
+  language: Language;
   fallbackVideos?: VideoItem[];
   onClose: () => void;
   onPlayVideo: (videoId: string) => void;

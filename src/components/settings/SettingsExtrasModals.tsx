@@ -16,7 +16,7 @@ import {
   setChannelNotificationRule,
 } from '../../services/notificationDigestService';
 import { updateSettingsGroup } from '../../services/settingsService';
-import { ChannelNotificationRuleMode } from '../../types';
+import { ChannelNotificationRuleMode, Language } from '../../types';
 import { Button } from '../common/Button';
 import { RadioGroup, Switch } from '../common/Controls';
 import { Modal } from '../common/Overlays';
@@ -24,7 +24,7 @@ import { CompactListActionRow, SettingsSectionGroup } from './SettingsRowPrimiti
 import { tx, txf } from '../../i18n';
 
 interface BaseProps {
-  lang: 'id' | 'en';
+  lang: Language;
 }
 
 export const ChannelNotificationRulesModal: React.FC<

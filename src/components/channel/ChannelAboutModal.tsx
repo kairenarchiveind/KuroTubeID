@@ -17,7 +17,7 @@ import { ExternalLinkModal } from '../common/ExternalLinkModal';
 import { AnimatedBackdrop, AnimatedModalDialog } from '../common/MotionPrimitives';
 import { isExternalHttpUrl, isTrustedInternalUrl } from '../../utils/socialText';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface ChannelLinkItem {
   title: string;
@@ -152,7 +152,7 @@ export const ChannelAboutModal: React.FC<ChannelAboutModalProps> = React.memo(
   }) => {
     const addToast = useToastStore((s) => s.addToast);
     const { language, t, tf } = useT();
-    const locale = language === 'en' ? 'en-US' : 'id-ID';
+    const locale = getIntlLocale(language);
     const [pendingExternalUrl, setPendingExternalUrl] = useState<string | null>(null);
 
     useEffect(() => {
@@ -168,7 +168,7 @@ export const ChannelAboutModal: React.FC<ChannelAboutModalProps> = React.memo(
     }, [isOpen, onClose]);
 
     const cleanHandle = handle.startsWith('@') ? handle : `@${handle}`;
-    const displayLinks = links.length > 0 ? links : FALLBACK_LINKS_BY_LANG[language];
+    const displayLinks = links.length > 0 ? links : FALLBACK_LINKS_BY_LANG[language === 'id' ? 'id' : 'en'];
     const formattedViews = (viewsCount || 23221).toLocaleString(locale);
     const formattedSubs = (subscribersCount || 1010).toLocaleString(locale);
 

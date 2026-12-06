@@ -8,7 +8,7 @@ import {
   initSettingsService,
 } from './services/settingsService';
 import { logger } from './utils/logger';
-import { enNative } from './i18n/locales/en';
+import { getLocaleNative, normalizeLanguage } from './i18n/localeRegistry';
 
 installGlobalNoEmojiGuard();
 
@@ -41,9 +41,15 @@ try {
 }
 
 try {
-  const initialLang = localStorage.getItem('kurotube_lang') === 'id' ? 'id' : 'en';
+  const initialLang = normalizeLanguage(localStorage.getItem('kurotube_lang'));
+  const nativeDict = getLocaleNative(initialLang);
   document.documentElement.lang = initialLang;
-  window.AndroidPermission?.syncNativeEnStrings?.(JSON.stringify(enNative));
+  document.documentElement.dir = initialLang === 'ar' ? 'rtl' : 'ltr';
+  const nativeJson = JSON.stringify(nativeDict);
+  window.AndroidPermission?.syncNativeStrings?.(nativeJson);
+  if (initialLang === 'en') {
+    window.AndroidPermission?.syncNativeEnStrings?.(nativeJson);
+  }
   window.AndroidPermission?.setAppLanguage?.(initialLang);
 } catch {
   // Ignore when native Android bridge is unavailable
@@ -104,18 +110,19 @@ function renderNativeMountFallback(rootElement: HTMLElement, err: unknown) {
   box.setAttribute('data-testid', 'boot_fallback_overlay');
   box.style.cssText =
     'min-height:100vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#00040C;color:#f1f5f9;text-align:center;font-family:sans-serif;box-sizing:border-box;';
-  const isEnFallback = (() => {
+  const fallbackLang = (() => {
     try {
       const stored = localStorage.getItem('kurotube_lang');
-      if (stored === 'en' || stored === 'id') return stored === 'en';
-      return document.documentElement.lang === 'en';
+      if (stored) return normalizeLanguage(stored);
+      return normalizeLanguage(document.documentElement.lang);
     } catch {
-      return document.documentElement.lang === 'en';
+      return normalizeLanguage(document.documentElement.lang);
     }
   })();
+  const fallbackNative = getLocaleNative(fallbackLang);
   const title = document.createElement('h2');
   title.style.cssText = 'margin:0 0 8px;font-size:18px;font-weight:700;';
-  title.textContent = isEnFallback ? enNative.bootFailedTitle : 'Gagal Memulai KuroTube';
+  title.textContent = fallbackNative.bootFailedTitle;
   const detail = document.createElement('p');
   detail.style.cssText = 'margin:0 0 18px;font-size:13px;color:#94a3b8;max-width:360px;word-break:break-word;';
   detail.textContent = msg;
@@ -123,7 +130,7 @@ function renderNativeMountFallback(rootElement: HTMLElement, err: unknown) {
   btn.type = 'button';
   btn.style.cssText =
     'min-height:48px;padding:0 24px;border:none;border-radius:999px;background:#2596be;color:#fff;font-size:14px;font-weight:600;cursor:pointer;';
-  btn.textContent = isEnFallback ? enNative.bootReload : 'Muat Ulang';
+  btn.textContent = fallbackNative.bootReload;
   btn.onclick = () => window.location.reload();
   box.appendChild(title);
   box.appendChild(detail);

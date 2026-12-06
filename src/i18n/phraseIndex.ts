@@ -1,4 +1,6 @@
-import { enDynamic, enPhrases } from './locales/en';
+import { en, enDynamic, enPhrases } from './locales/en';
+import type { Language } from '../types';
+import { getLocaleDynamic, getLocaleMain, getLocalePhrases, normalizeLanguage } from './localeRegistry';
 
 export const EN_PHRASE_GETTERS: Record<string, () => string> = {
   " (+1 Streak Shield)": () => enPhrases.gamification.msg_1StreakShield,
@@ -5277,6 +5279,96 @@ export function resolveEnDynamic(keyOrTemplate: string): string {
   if (dynGetter) return dynGetter();
   const phraseGetter = EN_PHRASE_GETTERS[keyOrTemplate];
   return phraseGetter ? phraseGetter() : keyOrTemplate;
+}
+
+let cachedMainReverseMap: Map<string, [string, string]> | null = null;
+let cachedPhraseReverseMap: Map<string, [string, string]> | null = null;
+let cachedDynamicReverseMap: Map<string, string> | null = null;
+
+function getMainReverseMap(): Map<string, [string, string]> {
+  if (!cachedMainReverseMap) {
+    cachedMainReverseMap = new Map<string, [string, string]>();
+    for (const [sec, obj] of Object.entries(en as Record<string, Record<string, string>>)) {
+      if (!obj || typeof obj !== 'object') continue;
+      for (const [k, val] of Object.entries(obj)) {
+        if (typeof val === 'string' && !cachedMainReverseMap.has(val)) {
+          cachedMainReverseMap.set(val, [sec, k]);
+        }
+      }
+    }
+  }
+  return cachedMainReverseMap;
+}
+
+function getPhraseReverseMap(): Map<string, [string, string]> {
+  if (!cachedPhraseReverseMap) {
+    cachedPhraseReverseMap = new Map<string, [string, string]>();
+    for (const [sec, obj] of Object.entries(enPhrases as Record<string, Record<string, string>>)) {
+      if (!obj || typeof obj !== 'object') continue;
+      for (const [k, val] of Object.entries(obj)) {
+        if (typeof val === 'string' && !cachedPhraseReverseMap.has(val)) {
+          cachedPhraseReverseMap.set(val, [sec, k]);
+        }
+      }
+    }
+  }
+  return cachedPhraseReverseMap;
+}
+
+function getDynamicReverseMap(): Map<string, string> {
+  if (!cachedDynamicReverseMap) {
+    cachedDynamicReverseMap = new Map<string, string>();
+    for (const [k, val] of Object.entries(enDynamic as Record<string, string>)) {
+      if (typeof val === 'string' && !cachedDynamicReverseMap.has(val)) {
+        cachedDynamicReverseMap.set(val, k);
+      }
+    }
+  }
+  return cachedDynamicReverseMap;
+}
+
+export function resolveLocalizedPhrase(enText: string, language?: Language | string | null): string {
+  const norm = normalizeLanguage(language);
+  const resolvedEn = resolveEnPhrase(enText);
+  if (norm === 'en') return resolvedEn;
+
+  const mainLoc = getMainReverseMap().get(resolvedEn) || getMainReverseMap().get(enText);
+  if (mainLoc) {
+    const mainBundle = getLocaleMain(norm) as Record<string, Record<string, string>>;
+    const candidate = mainBundle?.[mainLoc[0]]?.[mainLoc[1]];
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  }
+
+  const phraseLoc = getPhraseReverseMap().get(resolvedEn) || getPhraseReverseMap().get(enText);
+  if (phraseLoc) {
+    const phraseBundle = getLocalePhrases(norm) as Record<string, Record<string, string>>;
+    const candidate = phraseBundle?.[phraseLoc[0]]?.[phraseLoc[1]];
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  }
+
+  return resolvedEn;
+}
+
+export function resolveLocalizedDynamic(
+  keyOrTemplate: string,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const resolvedEn = resolveEnDynamic(keyOrTemplate);
+  if (norm === 'en') return resolvedEn;
+
+  const dynBundle = getLocaleDynamic(norm) as Record<string, string>;
+  if (Object.prototype.hasOwnProperty.call(dynBundle, keyOrTemplate)) {
+    const candidate = dynBundle[keyOrTemplate];
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
+  }
+
+  const dynKey = getDynamicReverseMap().get(resolvedEn) || getDynamicReverseMap().get(keyOrTemplate);
+  if (dynKey && typeof dynBundle[dynKey] === 'string' && dynBundle[dynKey].length > 0) {
+    return dynBundle[dynKey];
+  }
+
+  return resolveLocalizedPhrase(resolvedEn, norm);
 }
 
 export function formatMessage(

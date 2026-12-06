@@ -34,10 +34,10 @@ import { InsideVideoSearchResult, searchInsideVideos } from '../services/subtitl
 import { formatTimestampSec } from '../utils/markdownAndTimestamps';
 import { MOOD_DEFINITIONS } from '../services/moodService';
 import { MoodIcon } from '../components/video/MoodIcon';
-import { MoodId } from '../types';
+import { Language, MoodId } from '../types';
 import { tx, txf } from '../i18n';
 
-const ChannelResultRow: React.FC<{ channel: any; language: 'id' | 'en'; onClick: () => void }> = ({
+const ChannelResultRow: React.FC<{ channel: any; language: Language; onClick: () => void }> = ({
   channel,
   language,
   onClick,

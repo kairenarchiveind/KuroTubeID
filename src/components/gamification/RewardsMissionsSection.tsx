@@ -12,11 +12,11 @@ import {
   Users,
 } from 'lucide-react';
 import { HydratedMission } from '../../store/useGamificationStore';
-import { MissionActionType, MissionPeriod } from '../../types';
+import { Language, MissionActionType, MissionPeriod } from '../../types';
 import { tx, txf } from '../../i18n';
 
 interface RewardsMissionsSectionProps {
-  language: 'id' | 'en';
+  language: Language;
   missions: HydratedMission[];
   missionFilter: 'all' | MissionPeriod;
   busyId: string | null;
@@ -46,7 +46,7 @@ function getMissionActionIcon(actionType: MissionActionType) {
   }
 }
 
-function getPeriodLabel(period: MissionPeriod, language: 'id' | 'en'): string {
+function getPeriodLabel(period: MissionPeriod, language: Language): string {
   switch (period) {
     case 'daily':
       return tx(language, 'Daily', 'Harian');

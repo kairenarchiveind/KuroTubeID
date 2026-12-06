@@ -1,5 +1,6 @@
 import { authService } from './index';
 import { lt } from '../i18n/langHelper';
+import type { Language } from '../types';
 
 export const REALTIME_TELEMETRY_EVENT = 'kurotube:realtime-telemetry';
 export const ANALYTICS_UPDATED_EVENT = 'kurotube:analytics-updated';
@@ -349,7 +350,7 @@ export function getRealtimeTelemetrySnapshot(uid?: string): RealtimeSensorSnapsh
   };
 }
 
-export function formatSecondsCompact(totalSec: number, lang: 'id' | 'en' = 'en'): string {
+export function formatSecondsCompact(totalSec: number, lang: Language = 'en'): string {
   const sec = Math.max(0, Math.round(totalSec));
   if (sec < 60) return `${sec}${lt("s", "d", lang)}`;
   const mins = Math.floor(sec / 60);

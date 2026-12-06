@@ -16,12 +16,12 @@ import {
 } from 'lucide-react';
 import { CHECKIN_REWARDS, LEVEL_CONFIGS, getLevelConfig } from '../../services/gamificationCatalog';
 import { getCheckInDayVisual, getLevelTierVisual } from '../../services/gamificationVisuals';
-import { GamificationProfileDoc } from '../../types';
+import { GamificationProfileDoc, Language } from '../../types';
 import { UserLevelBadge } from './UserLevelBadge';
 import { tx, txf } from '../../i18n';
 
 interface RewardsCheckInSectionProps {
-  language: 'id' | 'en';
+  language: Language;
   profile: GamificationProfileDoc | null;
   checkedInToday: boolean;
   activeDayNumber: number;

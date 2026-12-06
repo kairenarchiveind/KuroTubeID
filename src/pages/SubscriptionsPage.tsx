@@ -23,7 +23,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { ChannelDoc, VideoItem } from '../types';
+import { ChannelDoc, Language, VideoItem } from '../types';
 import {
   getAppConfig,
   getFollowedChannels,
@@ -69,7 +69,7 @@ import {
 } from '../components/channel/SubscriptionManageSheets';
 import { tx, txf } from '../i18n';
 
-function formatShortGridViews(views: number, lang: 'id' | 'en'): string {
+function formatShortGridViews(views: number, lang: Language): string {
   const n = Math.max(0, Number(views) || 0);
   if (n >= 1_000_000) {
     const val = (n / 1_000_000).toFixed(1).replace(/\.0$/, '');
@@ -111,7 +111,7 @@ const ChannelRowAvatar: React.FC<{ src?: string; title: string }> = ({ src, titl
 
 const SubscriptionShortCard: React.FC<{
   video: VideoItem;
-  language: 'id' | 'en';
+  language: Language;
   onOpenShort: () => void;
   onOpenOptions: () => void;
 }> = ({ video, language, onOpenShort, onOpenOptions }) => {
@@ -180,7 +180,7 @@ const SubscriptionShortCard: React.FC<{
 const DiscoverChannelCard: React.FC<{
   ch: ChannelDoc;
   isFollowing: boolean;
-  language: 'id' | 'en';
+  language: Language;
   onOpenChannel: () => void;
   onFollow: () => void;
 }> = ({ ch, isFollowing, language, onOpenChannel, onFollow }) => {

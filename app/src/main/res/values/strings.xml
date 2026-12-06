@@ -4,4 +4,24 @@
     <string name="error_load_fallback">KuroTube encountered an error loading the interface. Tap the button below to try again.</string>
     <string name="action_retry">Reload</string>
     <string name="mascot_logo_desc">KuroTube Logo</string>
+    <string name="share_title">Share</string>
+    <string name="voice_permission_denied">Microphone permission denied</string>
+    <string name="voice_no_match">No speech match</string>
+    <string name="voice_timeout">Speech timeout</string>
+    <string name="voice_audio_error">Audio recording error</string>
+    <string name="voice_network_error">Network error</string>
+    <string name="voice_unknown_error">Speech error {error}</string>
+    <string name="voice_recognizer_unavailable">Speech recognition unavailable</string>
+    <string name="voice_start_failed">Failed to start speech recognizer</string>
+    <string name="chooser_all">Select File (Video, Photo, Audio, Document)</string>
+    <string name="chooser_video_or_image">Select Video or Image</string>
+    <string name="chooser_video">Select Video</string>
+    <string name="chooser_audio">Select Audio File</string>
+    <string name="chooser_subtitle">Select Subtitle File</string>
+    <string name="chooser_image">Select Image / GIF</string>
+    <string name="chooser_file">Select File</string>
+    <string name="asset_missing_error">Bundled index.html not found in assets.</string>
+    <string name="app_load_error_prefix">Failed to load application: {detail}</string>
+    <string name="app_unresponsive_error">Application content is not responding.</string>
+    <string name="renderer_stopped_error">WebView renderer stopped unexpectedly.</string>
 </resources>

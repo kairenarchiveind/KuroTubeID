@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { Language, Theme, NavTabId, UserProfile, NotificationItem, MascotExpression, PermissionKey } from '../types';
 import { lt } from '../i18n/langHelper';
-import { enNative, enSeed } from '../i18n/locales/en';
+import { getLocaleNative, normalizeLanguage } from '../i18n/localeRegistry';
+import { enSeed } from '../i18n/locales/en';
 
 interface AppState {
   theme: Theme;
@@ -97,7 +98,7 @@ const safeSet = (key: string, value: string) => {
   } catch {}
 };
 
-const bootLang: Language = safeGet('kurotube_lang', 'en') === 'id' ? 'id' : 'en';
+const bootLang: Language = normalizeLanguage(safeGet('kurotube_lang', 'en'));
 const isBootEn = bootLang === 'en';
 
 const initialNotifications: NotificationItem[] = [
@@ -244,7 +245,7 @@ const initialPermissions: Record<PermissionKey, boolean> = (() => {
 
 export const useAppStore = create<AppState>((set) => ({
   theme: (safeGet('kurotube_theme', 'dark') as Theme) || 'dark',
-  language: (safeGet('kurotube_lang', 'en') as Language) || 'en',
+  language: bootLang,
   isSidebarOpen: true,
   isMobileDrawerOpen: false,
   activeNavTab: 'home',
@@ -367,13 +368,18 @@ export const useAppStore = create<AppState>((set) => ({
   },
 
   setLanguage: (language) => {
-    const safeLang: Language = language === 'id' ? 'id' : 'en';
+    const safeLang: Language = normalizeLanguage(language);
     safeSet('kurotube_lang', safeLang);
     try {
       document.documentElement.lang = safeLang;
+      document.documentElement.dir = safeLang === 'ar' ? 'rtl' : 'ltr';
     } catch {}
     try {
-      window.AndroidPermission?.syncNativeEnStrings?.(JSON.stringify(enNative));
+      const nativeDict = JSON.stringify(getLocaleNative(safeLang));
+      window.AndroidPermission?.syncNativeStrings?.(nativeDict);
+      if (safeLang === 'en') {
+        window.AndroidPermission?.syncNativeEnStrings?.(nativeDict);
+      }
       window.AndroidPermission?.setAppLanguage?.(safeLang);
     } catch {}
     set({ language: safeLang });

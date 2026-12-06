@@ -19,7 +19,7 @@ import {
   ChevronDown,
   Check,
 } from 'lucide-react';
-import { PlaylistDoc, VideoItem } from '../types';
+import { Language, PlaylistDoc, VideoItem } from '../types';
 import { authService } from '../services';
 import {
   createPlaylist,
@@ -67,7 +67,7 @@ interface HistoryGroup {
   entries: HistoryEntryVideo[];
 }
 
-function getDateBucketLabel(isoDate: string, language: 'id' | 'en'): string {
+function getDateBucketLabel(isoDate: string, language: Language): string {
   const isEn = language === 'en';
   const target = new Date(isoDate);
   if (Number.isNaN(target.getTime())) return tx(language, "Today", "Hari Ini");
@@ -85,7 +85,7 @@ function getDateBucketLabel(isoDate: string, language: 'id' | 'en'): string {
 
 interface ViewerHistoryCardProps {
   entry: HistoryEntryVideo;
-  language: 'id' | 'en';
+  language: Language;
   onOpen: (videoId: string) => void;
   onRemove: (videoId: string) => void;
   onWatchLater: (videoId: string) => void;

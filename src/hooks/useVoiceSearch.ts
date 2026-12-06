@@ -1,8 +1,10 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { acquireSharedAudioContext, releaseSharedAudioContext } from '../utils/sharedAudioContext';
+import { getIntlLocale } from '../i18n';
+import type { Language } from '../types';
 
 export interface UseVoiceSearchOptions {
-  language: 'id' | 'en';
+  language: Language;
   onTranscript: (text: string, isFinal: boolean) => void;
   onError?: (code: 'permission_denied' | 'no_match' | 'unavailable' | 'aborted' | 'unknown', message?: string) => void;
 }
@@ -279,7 +281,7 @@ export function useVoiceSearch({
     if (SpeechRecognitionCtor) {
       try {
         const recognition = new SpeechRecognitionCtor();
-        recognition.lang = language === 'id' ? 'id-ID' : 'en-US';
+        recognition.lang = getIntlLocale(language);
         recognition.interimResults = true;
         recognition.continuous = false;
         recognition.maxAlternatives = 1;

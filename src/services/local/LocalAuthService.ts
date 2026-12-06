@@ -16,7 +16,7 @@ import {
 import { idbGet, idbPut, idbGetAll, idbDelete } from './indexedDb';
 import { generateSaltHex, hashPassword, verifyPassword, generateId } from './crypto';
 import { parseUserAgentInfo, getApproximateLocationLabel } from '../../utils/securityCrypto';
-import type { MfaCredentialDoc } from '../../types';
+import type { Language, MfaCredentialDoc } from '../../types';
 import { logger } from '../../utils/logger';
 import { getActiveLanguage, lt, ltf } from '../../i18n/langHelper';
 
@@ -327,7 +327,7 @@ export class LocalAuthService implements AuthService {
         type: 'main'
       };
 
-      const activeLang: 'en' | 'id' = getActiveLanguage();
+      const activeLang: Language = getActiveLanguage();
 
       rawUser = {
         id: uid,
@@ -434,7 +434,7 @@ export class LocalAuthService implements AuthService {
       type: 'main'
     };
 
-    const activeLang: 'en' | 'id' = getActiveLanguage();
+    const activeLang: Language = getActiveLanguage();
 
     const rawUser: any = {
       id: uid,
@@ -680,8 +680,9 @@ export class LocalAuthService implements AuthService {
 
   async updateProfile(payload: UpdateProfilePayload): Promise<AuthUser> {
     if (!this.currentUser) throw new Error(lt('Must be signed in to update profile', 'Harus login untuk memperbarui profil'));
+    const targetUid = this.currentUser.id;
 
-    const user = await idbGet<any>('users', this.currentUser.id);
+    const user = await idbGet<any>('users', targetUid);
     if (!user) throw new Error(lt('User not found', 'Pengguna tidak ditemukan'));
 
     if (payload.username && payload.username !== user.username) {
@@ -729,14 +730,18 @@ export class LocalAuthService implements AuthService {
       await idbPut('channels', channel);
     }
 
-    this.currentUser = this.sanitizeUser(user);
-    this.notifyAuthChange();
-    return this.currentUser;
+    const sanitized = this.sanitizeUser(user);
+    if (this.currentUser?.id === targetUid) {
+      this.currentUser = sanitized;
+      this.notifyAuthChange();
+    }
+    return sanitized;
   }
 
   async createSubProfile(profile: Omit<UserSubProfile, 'id'>): Promise<UserSubProfile> {
     if (!this.currentUser) throw new Error(lt('Must be signed in', 'Harus login'));
-    const user = await idbGet<any>('users', this.currentUser.id);
+    const targetUid = this.currentUser.id;
+    const user = await idbGet<any>('users', targetUid);
     const newProf: UserSubProfile = {
       ...profile,
       id: generateId('prof')
@@ -746,14 +751,17 @@ export class LocalAuthService implements AuthService {
     user.updatedAt = new Date().toISOString();
     await idbPut('users', user);
 
-    this.currentUser = this.sanitizeUser(user);
-    this.notifyAuthChange();
+    if (this.currentUser?.id === targetUid) {
+      this.currentUser = this.sanitizeUser(user);
+      this.notifyAuthChange();
+    }
     return newProf;
   }
 
   async switchSubProfile(profileId: string): Promise<AuthUser> {
     if (!this.currentUser) throw new Error(lt('Must be signed in', 'Harus login'));
-    const user = await idbGet<any>('users', this.currentUser.id);
+    const targetUid = this.currentUser.id;
+    const user = await idbGet<any>('users', targetUid);
     const exists = user.profiles?.some((p: any) => p.id === profileId);
     if (!exists) throw new Error(lt('Profile not found', 'Profil tidak ditemukan'));
 
@@ -761,14 +769,18 @@ export class LocalAuthService implements AuthService {
     user.updatedAt = new Date().toISOString();
     await idbPut('users', user);
 
-    this.currentUser = this.sanitizeUser(user);
-    this.notifyAuthChange();
-    return this.currentUser;
+    const sanitized = this.sanitizeUser(user);
+    if (this.currentUser?.id === targetUid) {
+      this.currentUser = sanitized;
+      this.notifyAuthChange();
+    }
+    return sanitized;
   }
 
   async requestAccountDeletion(): Promise<{ gracePeriodDays: number; deletionDate: string }> {
     if (!this.currentUser) throw new Error(lt('Must be signed in', 'Harus login'));
-    const user = await idbGet<any>('users', this.currentUser.id);
+    const targetUid = this.currentUser.id;
+    const user = await idbGet<any>('users', targetUid);
     const gracePeriodDays = 14;
     const delDate = new Date(Date.now() + gracePeriodDays * 24 * 60 * 60 * 1000).toISOString();
 
@@ -776,23 +788,28 @@ export class LocalAuthService implements AuthService {
     user.security.deletionRequestedAt = user.deletionRequestedAt;
     await idbPut('users', user);
 
-    this.currentUser = this.sanitizeUser(user);
-    this.notifyAuthChange();
+    if (this.currentUser?.id === targetUid) {
+      this.currentUser = this.sanitizeUser(user);
+      this.notifyAuthChange();
+    }
 
     return { gracePeriodDays, deletionDate: delDate };
   }
 
   async cancelAccountDeletion(): Promise<void> {
     if (!this.currentUser) throw new Error(lt('Must be signed in', 'Harus login'));
-    const user = await idbGet<any>('users', this.currentUser.id);
+    const targetUid = this.currentUser.id;
+    const user = await idbGet<any>('users', targetUid);
     delete user.deletionRequestedAt;
     if (user.security) {
       delete user.security.deletionRequestedAt;
     }
     await idbPut('users', user);
 
-    this.currentUser = this.sanitizeUser(user);
-    this.notifyAuthChange();
+    if (this.currentUser?.id === targetUid) {
+      this.currentUser = this.sanitizeUser(user);
+      this.notifyAuthChange();
+    }
   }
 
   async listActiveSessions(): Promise<UserSession[]> {

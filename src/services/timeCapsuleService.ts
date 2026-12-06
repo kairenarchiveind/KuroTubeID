@@ -132,7 +132,7 @@ export function formatUtcInTimeZone(utcIso: string, timezone: string, locale = '
 
 export function formatCapsuleCountdown(
   unlockAtUtc: string,
-  lang: 'id' | 'en' = 'id',
+  lang: Language = 'en',
   nowMs = Date.now()
 ): string {
   const unlockMs = Date.parse(unlockAtUtc);

@@ -63,11 +63,6 @@ import {
   VideoDoc,
 } from '../types';
 import { MOOD_DEFINITIONS } from '../services/moodService';
-import {
-  getLocalizedMissionText,
-  getLocalizedSeasonalEventText,
-  getLocalizedShopItemText,
-} from '../services/gamificationCatalog';
 import { MoodIcon } from '../components/video/MoodIcon';
 import { getSecurityAuditLogsForAdmin } from '../services/securityService';
 import { useToastStore } from '../store/useToastStore';

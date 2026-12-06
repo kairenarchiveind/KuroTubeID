@@ -6,6 +6,7 @@ import {
   AchievementDoc,
   BadgeRarity,
   GamificationProfileDoc,
+  Language,
 } from '../../types';
 import { useInitialListStaggerAllowed } from '../../config/transitions';
 import {
@@ -19,7 +20,7 @@ import { soundManager } from '../../services/soundManager';
 import { tx, txf } from '../../i18n';
 
 interface BadgesSectionProps {
-  language: 'id' | 'en';
+  language: Language;
   profile: GamificationProfileDoc | null;
   achievements: AchievementDoc[];
   unlockedMap: Map<string, string>;

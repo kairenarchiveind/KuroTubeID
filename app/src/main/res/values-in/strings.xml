@@ -4,4 +4,24 @@
     <string name="error_load_fallback">KuroTube mengalami kendala saat memuat tampilan. Ketuk tombol di bawah untuk mencoba lagi.</string>
     <string name="action_retry">Muat Ulang</string>
     <string name="mascot_logo_desc">Logo KuroTube</string>
+    <string name="share_title">Bagikan</string>
+    <string name="voice_permission_denied">Izin mikrofon ditolak</string>
+    <string name="voice_no_match">Tidak ada ucapan yang cocok</string>
+    <string name="voice_timeout">Waktu habis untuk ucapan</string>
+    <string name="voice_audio_error">Kesalahan perekaman audio</string>
+    <string name="voice_network_error">Kesalahan jaringan</string>
+    <string name="voice_unknown_error">Kesalahan ucapan {error}</string>
+    <string name="voice_recognizer_unavailable">Pengenalan ucapan tidak tersedia</string>
+    <string name="voice_start_failed">Gagal memulai pengenal ucapan</string>
+    <string name="chooser_all">Pilih Berkas (Video, Foto, Audio, Dokumen)</string>
+    <string name="chooser_video_or_image">Pilih Video atau Gambar</string>
+    <string name="chooser_video">Pilih Video</string>
+    <string name="chooser_audio">Pilih Audio</string>
+    <string name="chooser_subtitle">Pilih Berkas Subtitle</string>
+    <string name="chooser_image">Pilih Gambar / GIF</string>
+    <string name="chooser_file">Pilih Berkas</string>
+    <string name="asset_missing_error">Berkas index.html bawaan tidak ditemukan di aset.</string>
+    <string name="app_load_error_prefix">Gagal memuat aplikasi: {detail}</string>
+    <string name="app_unresponsive_error">Konten aplikasi tidak merespons.</string>
+    <string name="renderer_stopped_error">Renderer WebView berhenti secara tidak terduga.</string>
 </resources>

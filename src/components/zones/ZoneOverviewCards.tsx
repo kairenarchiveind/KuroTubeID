@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronRight } from 'lucide-react';
-import { ZoneDefinition } from '../../types';
+import { Language, ZoneDefinition } from '../../types';
 import { ZoneVectorCover } from './ZoneVectorCover';
 import { tx } from '../../i18n';
 
@@ -12,7 +12,7 @@ export interface ZoneStat {
 export const ZoneDirectoryCard: React.FC<{
   zone: ZoneDefinition;
   stat?: ZoneStat;
-  language: 'id' | 'en';
+  language: Language;
   onOpenZone: (zoneId: string) => void;
 }> = ({ zone, stat, language, onOpenZone }) => {
   const title = language === 'id' ? zone.name : zone.nameEn;

@@ -1,15 +1,16 @@
 import React from 'react';
 import { useSavedPlaybackPosition, formatPlaybackTime } from '../../hooks/usePlaybackPosition';
 import { tx } from '../../i18n';
+import type { Language } from '../../types';
 
 interface PlaybackProgressBarProps {
   videoId?: string;
   showResumeBadge?: boolean;
-  language?: 'id' | 'en';
+  language?: Language;
 }
 
 export const PlaybackProgressBar: React.FC<PlaybackProgressBarProps> = React.memo(
-  ({ videoId, showResumeBadge = false, language = 'id' }) => {
+  ({ videoId, showResumeBadge = false, language = 'en' }) => {
     const saved = useSavedPlaybackPosition(videoId);
 
     if (!saved) return null;

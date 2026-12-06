@@ -6,6 +6,8 @@
 
 import { enSeed } from '../i18n/locales/en';
 import { formatMessage } from '../i18n/phraseIndex';
+import { isSupportedLanguage } from '../i18n/localeRegistry';
+import type { Language } from '../types';
 
 export const SETTINGS_SCHEMA_VERSION = 1;
 
@@ -254,7 +256,7 @@ export interface AdvancedGroupSettings {
   surfaceColor: string;
   motionMode: MotionPreference;
   touchTargetSize: TouchTargetSize;
-  language: 'id' | 'en';
+  language: Language;
   alwaysTranslatePosts: boolean;
   contentRegion: string;
   defaultPlaybackSpeed: number;
@@ -1986,7 +1988,7 @@ export function validateGroupPayload(
       if (payload.motionMode !== undefined && !VALID_MOTIONS.has(payload.motionMode)) {
         return { valid: false, error: enSeed.settingsSchema.validation.invalidMotionMode };
       }
-      if (payload.language !== undefined && payload.language !== 'id' && payload.language !== 'en') {
+      if (payload.language !== undefined && !isSupportedLanguage(payload.language)) {
         return { valid: false, error: enSeed.settingsSchema.validation.invalidLanguage };
       }
       if (payload.alwaysTranslatePosts !== undefined && typeof payload.alwaysTranslatePosts !== 'boolean') {

@@ -25,10 +25,10 @@ import {
 import { getDefaultTimeZone, isValidTimeZone } from '../services/timeCapsuleService';
 import { saveOrShareCapturedMedia } from '../utils/mediaCapture';
 import { useToastStore } from '../store/useToastStore';
-import { MascotExpression, MemoriesFeedResult, MemoryDayGroup, MemoryItemKind } from '../types';
+import { Language, MascotExpression, MemoriesFeedResult, MemoryDayGroup, MemoryItemKind } from '../types';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { TakoMascot } from '../components/mascot/TakoMascot';
-import { enSeed, useT } from '../i18n';
+import { enSeed, getIntlLocale, tx, useT } from '../i18n';
 
 const COMMON_TIMEZONES: Array<{ id: string; enLabel: string; idLabel: string }> = [
   { id: 'Asia/Jakarta', enLabel: enSeed.ui.memoriesTimezones['Asia/Jakarta'], idLabel: 'Jakarta (WIB)' },
@@ -44,16 +44,16 @@ const COMMON_TIMEZONES: Array<{ id: string; enLabel: string; idLabel: string }> 
 
 type MemoryFilterTab = 'all' | 'history' | 'clip' | 'achievement';
 
-function formatTimeZoneOptionLabel(tz: string, language: 'en' | 'id'): string {
+function formatTimeZoneOptionLabel(tz: string, language: Language): string {
   const known = COMMON_TIMEZONES.find((item) => item.id === tz);
-  if (known) return language === 'id' ? known.idLabel : known.enLabel;
+  if (known) return tx(language, known.enLabel, known.idLabel);
   const city = tz.includes('/') ? tz.split('/').pop()?.replace(/_/g, ' ') || tz : tz;
   return city;
 }
 
-function getLiveClockLabel(ms: number, timezone: string, language: 'en' | 'id'): string {
+function getLiveClockLabel(ms: number, timezone: string, language: Language): string {
   try {
-    return new Intl.DateTimeFormat(language === 'id' ? 'id-ID' : 'en-US', {
+    return new Intl.DateTimeFormat(getIntlLocale(language), {
       timeZone: timezone,
       hour: '2-digit',
       minute: '2-digit',

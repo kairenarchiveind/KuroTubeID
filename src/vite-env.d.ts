@@ -32,6 +32,7 @@ interface Window {
     getStorageSummaryJson?: () => string;
     setAppLanguage?: (langTag: string) => void;
     syncNativeEnStrings?: (json: string) => void;
+    syncNativeStrings?: (json: string) => void;
     openAppSettings: () => boolean;
     openNotificationSettings?: () => boolean;
     isAvailable?: () => boolean;

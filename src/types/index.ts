@@ -1,6 +1,18 @@
-export type { AuthUser, UserRole, UserSession, UserSubProfile } from '../services/types';
+export type { AuthUser, UserRole, UserSession, UserSubProfile, AppLanguage } from '../services/types';
 
-export type Language = 'id' | 'en';
+export type Language =
+  | 'en'
+  | 'id'
+  | 'ar'
+  | 'es'
+  | 'hi'
+  | 'ja'
+  | 'ko'
+  | 'nl'
+  | 'pt'
+  | 'ru'
+  | 'th'
+  | 'zh';
 
 export type Theme = 'dark' | 'light';
 

@@ -1,5 +1,5 @@
 import React, { useId } from 'react';
-import { ShopCategory } from '../../types';
+import { Language, ShopCategory } from '../../types';
 import { CostumeThemeGroup, getMascotCostumeDef } from '../mascot/costumeCatalog';
 import { MascotCostumeFaceLayer } from '../mascot/MascotCostumeFaceLayer';
 import { MascotCostumeItemLayer } from '../mascot/MascotCostumeItemLayer';
@@ -188,7 +188,7 @@ const renderCostumeThemeBackdropSvg = (
   );
 };
 
-const StaticCostumeArtwork: React.FC<{ previewToken: string; language: 'id' | 'en' }> = React.memo(({ previewToken, language }) => {
+const StaticCostumeArtwork: React.FC<{ previewToken: string; language: Language }> = React.memo(({ previewToken, language }) => {
   const rawId = useId();
   const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '');
   const costume = getMascotCostumeDef(previewToken);
@@ -251,7 +251,7 @@ interface ShopItemArtworkProps {
   category: ShopCategory;
   previewToken: string;
   creatorAvatarUrl?: string;
-  language?: 'id' | 'en';
+  language?: Language;
 }
 
 export const ShopItemArtwork: React.FC<ShopItemArtworkProps> = React.memo(({

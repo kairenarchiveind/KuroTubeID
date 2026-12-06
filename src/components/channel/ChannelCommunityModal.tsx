@@ -942,7 +942,7 @@ export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React
                     <span className="text-[10px] font-bold text-slate-400 shrink-0">
                       {t('Visual:', 'Visual:')}
                     </span>
-                    {MEDIA_PRESETS_BY_LANG[language].map((preset) => {
+                    {MEDIA_PRESETS_BY_LANG[language === 'id' ? 'id' : 'en'].map((preset) => {
                       const chosen = composerImageUrl === preset.url;
                       return (
                         <button

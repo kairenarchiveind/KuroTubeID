@@ -140,6 +140,7 @@ import {
   InteractiveChoice,
   InteractiveEventDoc,
   InteractivePathDoc,
+  Language,
   PremiereChatDoc,
   SpoilerGuardSettings,
   TimelineReactionDoc,
@@ -349,7 +350,7 @@ function formatCompactCount(num: number): string {
 
 interface UpNextItemProps {
   video: VideoItem;
-  language: 'id' | 'en';
+  language: Language;
   onSelect: (id: string) => void;
   onSaveWatchLater: (id: string) => void;
   onNotInterested: (id: string) => void;

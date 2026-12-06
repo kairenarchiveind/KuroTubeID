@@ -1,10 +1,11 @@
 import React from 'react';
 import { getLevelConfig } from '../../services/gamificationCatalog';
+import type { Language } from '../../types';
 
 export interface UserLevelBadgeProps {
   level?: number;
   showTitle?: boolean;
-  language?: 'id' | 'en';
+  language?: Language;
   size?: 'xs' | 'sm';
   className?: string;
 }
@@ -26,7 +27,7 @@ const LEVEL_BADGE_STYLES: Record<number, { bg: string; text: string; border: str
 export const UserLevelBadge: React.FC<UserLevelBadgeProps> = React.memo(({
   level = 0,
   showTitle = false,
-  language = 'id',
+  language = 'en',
   size = 'xs',
   className = '',
 }) => {

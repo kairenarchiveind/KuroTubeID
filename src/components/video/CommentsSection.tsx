@@ -230,9 +230,9 @@ const CommentAttachmentImage: React.FC<{
   src: string;
   fileName?: string;
   mimeType?: string;
-  language?: 'id' | 'en';
+  language?: Language;
   onZoom: (resolvedUrl: string, fileName?: string) => void;
-}> = ({ src, fileName, mimeType, language = 'id', onZoom }) => {
+}> = ({ src, fileName, mimeType, language = 'en', onZoom }) => {
   const resolved = useMediaUrl(src);
   const displayUrl = safeMediaUrl(resolved, src);
   const [decodeError, setDecodeError] = useState(false);

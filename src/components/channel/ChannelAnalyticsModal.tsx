@@ -77,7 +77,7 @@ function getLocalDateKey(date: Date): string {
 
 function formatCompactCountLocalized(n: number, lang: Language): string {
   const num = Math.max(0, Math.round(n));
-  const locale = lang === 'en' ? 'en-US' : 'id-ID';
+  const locale = lang === 'en' ? 'en-US' : lang === 'id' ? 'id-ID' : undefined;
   if (num >= 1_000_000) {
     const val = (num / 1_000_000).toFixed(1).replace(/\.0$/, '');
     return txf(lang, "m", "{val} jt", { val: tx(lang, val, val.replace('.', ',')) });
@@ -95,7 +95,7 @@ function formatWatchDurationLabel(totalSec: number, lang: Language): string {
     return formatSecondsCompact(sec, lang);
   }
   const hrs = sec / 3600;
-  const locale = lang === 'en' ? 'en-US' : 'id-ID';
+  const locale = lang === 'en' ? 'en-US' : lang === 'id' ? 'id-ID' : undefined;
   if (hrs >= 10) {
     return `${Math.round(hrs).toLocaleString(locale)} ${tx(lang, "hrs", "jam")}`;
   }

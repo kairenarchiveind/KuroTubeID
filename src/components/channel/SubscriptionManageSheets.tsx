@@ -15,7 +15,7 @@ import {
   UserMinus,
   X,
 } from 'lucide-react';
-import { ChannelDoc } from '../../types';
+import { ChannelDoc, Language } from '../../types';
 import {
   saveSubscriptionCategory,
   setChannelCategoryMembership,
@@ -107,7 +107,7 @@ interface FollowManagementSheetProps {
   isOpen: boolean;
   channel: ChannelDoc | null;
   notificationLevel: SubscriptionNotificationLevel;
-  language: 'id' | 'en';
+  language: Language;
   onClose: () => void;
   onSelectNotificationLevel: (level: SubscriptionNotificationLevel) => void;
   onOpenSaveToCategory: () => void;
@@ -262,7 +262,7 @@ interface SaveChannelToCategoriesSheetProps {
   channel: ChannelDoc | null;
   categories: SubscriptionCategory[];
   channelMap: Map<string, ChannelDoc>;
-  language: 'id' | 'en';
+  language: Language;
   uid?: string;
   onClose: () => void;
   onRequestNewCategory: () => void;
@@ -452,7 +452,7 @@ interface CreateCategoryFlowModalProps {
   channels: ChannelDoc[];
   preselectedChannelIds?: string[];
   editingCategory?: SubscriptionCategory | null;
-  language: 'id' | 'en';
+  language: Language;
   uid?: string;
   onClose: () => void;
   onCreated: (cat: SubscriptionCategory) => void;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Trophy, Play, Crown, Sparkles } from 'lucide-react';
 import { getZoneById } from '../../data/zones';
-import { VideoItem } from '../../types';
+import { Language, VideoItem } from '../../types';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { formatViews } from '../../utils';
 import { tx } from '../../i18n';
@@ -56,7 +56,7 @@ const RankThumbImg: React.FC<{
 export const RankingList: React.FC<{
   rankings: { video: VideoItem; rankScore: number }[];
   showDemoBadge: boolean;
-  language: 'id' | 'en';
+  language: Language;
   loading: boolean;
   onSelectVideo: (videoId: string) => void;
   showZoneLabel?: boolean;

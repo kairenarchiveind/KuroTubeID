@@ -44,9 +44,9 @@ import { authService } from '../../services';
 import { GlobalSettingsBridge } from '../common/GlobalSettingsBridge';
 import { logger } from '../../utils/logger';
 import { tx } from '../../i18n';
+import type { Language } from '../../types';
 
-function getRouteDocumentTitle(pathname: string, language: 'id' | 'en' = 'en'): string {
-  const isEn = language === 'en';
+function getRouteDocumentTitle(pathname: string, language: Language = 'en'): string {
   if (pathname === '/' || pathname === '') {
     return tx(language, "KuroTube — Anime, Music & Creative Video", "KuroTube — Video Anime, Musik & Kreator");
   }

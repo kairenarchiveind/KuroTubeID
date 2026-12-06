@@ -371,6 +371,21 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  @Config(sdk = [36], qualifiers = "ko-rKR")
+  fun `fresh launch under Korean system locale defaults to English native strings`() {
+    val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+    val act = controller.get()
+    assertEquals("en", act.getActiveLanguageTag())
+    assertEquals("Failed to Load Page", act.nativeString("errorLoadTitle", R.string.error_load_title))
+    assertEquals("Reload", act.nativeString("actionRetry", R.string.action_retry))
+    assertEquals(
+      "Failed to load application: boom",
+      act.nativeString("appLoadErrorPrefix", R.string.app_load_error_prefix).replace("{detail}", "boom")
+    )
+    act.finish()
+  }
+
+  @Test
   fun `manifest declares ordered primary and secondary device permissions including full storage and sensors`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
     val pkgInfo = context.packageManager.getPackageInfo(

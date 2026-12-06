@@ -21,6 +21,7 @@ import {
 import { updateSettingsGroup } from '../../services/settingsService';
 import { AuthUser } from '../../services';
 import { useAppStore } from '../../store/useAppStore';
+import { SUPPORTED_LANGUAGES } from '../../i18n/localeRegistry';
 import { usePerformance } from '../../context/PerformanceContext';
 import { useSound } from '../../hooks/useSound';
 import { exportFullUserDataJson } from '../../services/wellbeingService';
@@ -35,7 +36,7 @@ import {
 } from '../../services/notificationDigestService';
 import { autoCorrectForegroundForContrast, computeContrastRatio } from '../../utils/contrast';
 import { useToastStore } from '../../store/useToastStore';
-import { NotificationPreferencesDoc, PerformanceMode } from '../../types';
+import { Language, NotificationPreferencesDoc, PerformanceMode } from '../../types';
 import { Button } from '../common/Button';
 import { RadioGroup, Slider, Switch } from '../common/Controls';
 import { OpmlImportModal } from '../common/OpmlImportModal';
@@ -55,7 +56,7 @@ interface AdvMediaProps {
     | 'adv-notifications'
     | 'adv-about';
   settings: FullUserSettingsState;
-  lang: 'id' | 'en';
+  lang: Language;
   currentUser: AuthUser | null;
 }
 
@@ -296,10 +297,11 @@ export const AdvancedMediaAppearancePanel: React.FC<AdvMediaProps> = ({
   }
 
   if (tabSlug === 'adv-language-region') {
-    const languageOptions: Array<{ code: 'en' | 'id'; label: string }> = [
-      { code: 'en', label: 'English' },
-      { code: 'id', label: 'Bahasa Indonesia' },
-    ];
+    const languageOptions = SUPPORTED_LANGUAGES.map((meta) => ({
+      code: meta.code,
+      label: meta.nativeName,
+      sublabel: meta.englishName,
+    }));
 
     return (
       <div className="space-y-5">
@@ -320,13 +322,20 @@ export const AdvancedMediaAppearancePanel: React.FC<AdvMediaProps> = ({
                   onClick={() => void updateSettingsGroup('advanced', { language: opt.code })}
                   className="kuro-touch-target w-full min-h-[52px] flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#151c2c] active:bg-[#1a2336] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38bdf8]"
                 >
-                  <span
-                    className={`text-[15px] font-medium ${
-                      selected ? 'text-white' : 'text-slate-200'
-                    }`}
-                  >
-                    {opt.label}
-                  </span>
+                  <div className="min-w-0 flex items-center gap-2.5">
+                    <span
+                      className={`text-[15px] font-medium truncate ${
+                        selected ? 'text-white' : 'text-slate-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                    {opt.sublabel !== opt.label && (
+                      <span className="text-xs text-slate-400 truncate">
+                        {opt.sublabel}
+                      </span>
+                    )}
+                  </div>
                   {selected && (
                     <Check className="w-5 h-5 text-[#38bdf8] shrink-0" aria-hidden="true" />
                   )}

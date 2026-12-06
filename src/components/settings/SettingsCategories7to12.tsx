@@ -40,6 +40,7 @@ import {
 } from '../../services/settingsService';
 import { useToastStore } from '../../store/useToastStore';
 import { enSeed, tx, txf } from '../../i18n';
+import type { Language } from '../../types';
 import { Button } from '../common/Button';
 import { RadioGroup, Slider } from '../common/Controls';
 import { Modal } from '../common/Overlays';
@@ -55,15 +56,15 @@ import {
 interface CategoryPanel7to12Props {
   categorySlug: string;
   settings: FullUserSettingsState;
-  lang: 'id' | 'en';
+  lang: Language;
   highlightSettingId?: string | null;
   onNavigateTab?: (slug: string) => void;
 }
 
-const labelOf = (item: ChecklistSettingItem, lang: 'id' | 'en') =>
-  lang === 'id' ? item.labelId : item.labelEn;
-const descOf = (item: ChecklistSettingItem, lang: 'id' | 'en') =>
-  lang === 'id' ? item.descriptionId : item.descriptionEn;
+const labelOf = (item: ChecklistSettingItem, lang: Language) =>
+  lang === 'id' ? item.labelId : tx(lang, item.labelEn, item.labelId);
+const descOf = (item: ChecklistSettingItem, lang: Language) =>
+  lang === 'id' ? item.descriptionId : tx(lang, item.descriptionEn, item.descriptionId);
 
 export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
   categorySlug,

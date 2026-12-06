@@ -78,7 +78,7 @@ function getLocalDateKeyFromMs(ms: number): string {
   return `${y}-${m}-${day}`;
 }
 
-export function formatReleaseCountdown(diffMs: number, language: Language = 'id'): string {
+export function formatReleaseCountdown(diffMs: number, language: Language = 'en'): string {
   if (diffMs <= 0 && diffMs >= -3600_000) {
     return lt("Airing Now", "Baru Tayang", language);
   }
@@ -831,7 +831,7 @@ export async function getContinueNextEpisodeForUser(uid?: string): Promise<Conti
 
 export async function getWatchPageSeriesContext(
   video: VideoItem,
-  language: Language = 'id'
+  language: Language = 'en'
 ): Promise<{ seriesName: string; seriesId?: string; videos: VideoItem[]; watchedVideoIds: string[] }> {
   const user = authService.getCurrentUser();
   const [episodesAll, seasonsAll, videosAll, progressAll] = await Promise.all([

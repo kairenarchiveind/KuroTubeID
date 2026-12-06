@@ -1,5 +1,31 @@
-import { id } from './locales/id';
 import { en, enDynamic, enNative, enPhrases, enSeed } from './locales/en';
+import {
+  DEFAULT_LANGUAGE,
+  LOCALE_BUNDLES,
+  SUPPORTED_LANGUAGES,
+  SUPPORTED_LANGUAGE_CODES,
+  getLanguageMeta,
+  getLocaleAnalytics,
+  getLocaleBundle,
+  getLocaleCatalogs,
+  getLocaleDynamic,
+  getLocaleHelpTopics,
+  getLocaleIntlTag,
+  getLocaleLegal,
+  getLocaleMain,
+  getLocaleNative,
+  getLocalePhrases,
+  getLocaleSeed,
+  getLocaleServices,
+  getLocaleSettingsSchema,
+  getLocaleUi,
+  getLocaleVideos,
+  getLocaleZones,
+  isSupportedLanguage,
+  normalizeLanguage,
+  type LanguageOptionMeta,
+  type LocaleBundle,
+} from './localeRegistry';
 import {
   EN_DYNAMIC_GETTERS,
   EN_PHRASE_GETTERS,
@@ -8,6 +34,8 @@ import {
   hasEnPhrase,
   resolveEnDynamic,
   resolveEnPhrase,
+  resolveLocalizedDynamic,
+  resolveLocalizedPhrase,
 } from './phraseIndex';
 import { getActiveLanguage, lt, ltf } from './langHelper';
 import { Language, NotificationItem } from '../types';
@@ -22,27 +50,67 @@ export {
   EN_DYNAMIC_GETTERS,
   resolveEnPhrase,
   resolveEnDynamic,
+  resolveLocalizedPhrase,
+  resolveLocalizedDynamic,
   formatMessage,
   hasEnPhrase,
   getMissingEnPhrases,
   getActiveLanguage,
   lt,
   ltf,
+  DEFAULT_LANGUAGE,
+  SUPPORTED_LANGUAGES,
+  SUPPORTED_LANGUAGE_CODES,
+  LOCALE_BUNDLES,
+  isSupportedLanguage,
+  normalizeLanguage,
+  getLanguageMeta,
+  getLocaleBundle,
+  getLocaleMain,
+  getLocaleNative,
+  getLocaleVideos,
+  getLocaleLegal,
+  getLocaleZones,
+  getLocaleSettingsSchema,
+  getLocaleHelpTopics,
+  getLocaleCatalogs,
+  getLocaleServices,
+  getLocaleAnalytics,
+  getLocaleUi,
+  getLocaleSeed,
+  getLocaleDynamic,
+  getLocalePhrases,
+  getLocaleIntlTag,
+  type LanguageOptionMeta,
+  type LocaleBundle,
 };
 
 export type FormatParams = Record<string, string | number | boolean | null | undefined>;
 
-export const translations = {
-  id,
-  en,
+export const translations: Record<Language, LocaleBundle['main']> = {
+  en: LOCALE_BUNDLES.en.main,
+  id: LOCALE_BUNDLES.id.main,
+  ar: LOCALE_BUNDLES.ar.main,
+  es: LOCALE_BUNDLES.es.main,
+  hi: LOCALE_BUNDLES.hi.main,
+  ja: LOCALE_BUNDLES.ja.main,
+  ko: LOCALE_BUNDLES.ko.main,
+  nl: LOCALE_BUNDLES.nl.main,
+  pt: LOCALE_BUNDLES.pt.main,
+  ru: LOCALE_BUNDLES.ru.main,
+  th: LOCALE_BUNDLES.th.main,
+  zh: LOCALE_BUNDLES.zh.main,
 };
 
 export function getTranslation(lang: Language) {
-  return translations[lang] || translations.en;
+  return translations[normalizeLanguage(lang)] || translations.en;
 }
 
 export function tx(language: Language, enText: string, idText: string): string {
-  return language === 'en' ? resolveEnPhrase(enText) : idText;
+  const norm = normalizeLanguage(language);
+  if (norm === 'en') return resolveEnPhrase(enText);
+  if (norm === 'id') return idText;
+  return resolveLocalizedPhrase(enText, norm);
 }
 
 export function txf(
@@ -51,273 +119,198 @@ export function txf(
   idTemplate: string,
   params?: FormatParams
 ): string {
-  const template = language === 'en' ? resolveEnDynamic(enTemplateOrKey) : idTemplate;
+  const norm = normalizeLanguage(language);
+  const template =
+    norm === 'en'
+      ? resolveEnDynamic(enTemplateOrKey)
+      : norm === 'id'
+        ? idTemplate
+        : resolveLocalizedDynamic(enTemplateOrKey, norm);
   return formatMessage(template, params);
 }
 
 export function useT() {
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
-  const t = (enText: string, idText: string): string => tx(language, enText, idText);
+  const norm = normalizeLanguage(language);
+  const isEn = norm === 'en';
+  const t = (enText: string, idText: string): string => tx(norm, enText, idText);
   const tf = (enTemplateOrKey: string, idTemplate: string, params?: FormatParams): string =>
-    txf(language, enTemplateOrKey, idTemplate, params);
-  return { language, isEn, isId: !isEn, t, tf, dict: getTranslation(language) };
+    txf(norm, enTemplateOrKey, idTemplate, params);
+  return { language: norm, isEn, isId: norm === 'id', t, tf, dict: getTranslation(norm) };
 }
 
 export function getIntlLocale(language: Language): string {
-  return language === 'en' ? 'en-US' : 'id-ID';
+  return getLocaleIntlTag(language);
 }
 
 export function formatCompactCount(n: number, language: Language): string {
-  if (language === 'en') {
+  const norm = normalizeLanguage(language);
+  if (norm === 'en') {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
     if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
     return n.toLocaleString('en-US');
   }
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} jt`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} rb`;
-  return n.toLocaleString('id-ID');
-}
-
-const SEEDED_NOTIF_TRANSLATIONS: Record<
-  string,
-  {
-    en: { author?: string; title?: string; message?: string };
-    id: { author?: string; title?: string; message?: string };
+  if (norm === 'id') {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} jt`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} rb`;
+    return n.toLocaleString('id-ID');
   }
-> = {
-  n1: {
-    en: { message: enSeed.notifications.n1.message },
-    id: { message: 'Mengupload: Big Buck Bunny 4K 60fps — Film Animasi Open-Source Blender.' },
-  },
-  n2: {
-    en: { message: enSeed.notifications.n2.message },
-    id: { message: 'Mengupload: Uji Gerak Cepat 240 FPS & 120 FPS Asli Benchmark.' },
-  },
-  n3: {
-    en: {
-      author: enSeed.notifications.n3.author,
-      title: enSeed.notifications.n3.title,
-      message: enSeed.notifications.n3.message,
-    },
-    id: {
-      author: 'Untuk Anda',
-      title: 'Untuk Anda',
-      message: 'Aurora Borealis Time-Lapse — Cahaya Hijau Langit Kutub Utara 1080p',
-    },
-  },
-  n4: {
-    en: { author: enSeed.notifications.n4.author, title: enSeed.notifications.n4.title },
-    id: { author: 'Untuk Anda', title: 'Untuk Anda' },
-  },
-  n5: {
-    en: {
-      author: enSeed.notifications.n5.author,
-      title: enSeed.notifications.n5.title,
-      message: enSeed.notifications.n5.message,
-    },
-    id: {
-      author: 'Anda mendapatkan 6 suka',
-      title: 'Anda mendapatkan 6 suka',
-      message: '"Detail animasi 60 FPS-nya bening banget!" pada Big Buck Bunny 4K',
-    },
-  },
-  n6: {
-    en: {
-      title: enSeed.notifications.n6.title,
-      message: enSeed.notifications.n6.message,
-    },
-    id: {
-      title: 'Pembaruan KuroTube v1.1.7',
-      message: 'Katalog video 4K & 240 FPS serta dukungan multi-window kini aktif!',
-    },
-  },
-  n7: {
-    en: {
-      message: enSeed.notifications.n7.message,
-    },
-    id: {
-      message: 'Membalas komentar Anda: "Setuju banget, adegan hutan Spring memukau!"',
-    },
-  },
-  n8: {
-    en: {
-      message: enSeed.notifications.n8.message,
-    },
-    id: {
-      message: 'Menyebut Anda dalam komentar: "@takokuro coba cek demo 240 FPS ini deh"',
-    },
-  },
-};
+  try {
+    return new Intl.NumberFormat(getIntlLocale(norm), {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(n);
+  } catch {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+    return String(n);
+  }
+}
 
 export function localizeRelativeTime(raw: string, language: Language): string {
   if (!raw) return raw;
   const trimmed = raw.trim();
-  if (language === 'en') {
-    const rt = enSeed.relativeTime;
-    if (/^baru\s+saja$/i.test(trimmed)) return rt.justNow;
-    if (/^kemarin$/i.test(trimmed)) return rt.yesterday;
-    if (/^minggu\s+lalu$/i.test(trimmed)) return rt.lastWeek;
-    if (/^bulan\s+lalu$/i.test(trimmed)) return rt.lastMonth;
-    if (/^hari\s+ini$/i.test(trimmed)) return rt.today;
+  const norm = normalizeLanguage(language);
+  const rt = getLocaleSeed(norm).relativeTime;
+
+  if (norm === 'id') {
+    if (/^just\s+now$/i.test(trimmed)) return rt.justNow;
+    if (/^yesterday$/i.test(trimmed)) return rt.yesterday;
+    if (/^last\s+week$/i.test(trimmed)) return rt.lastWeek;
+    if (/^last\s+month$/i.test(trimmed)) return rt.lastMonth;
+    if (/^today$/i.test(trimmed)) return rt.today;
     return trimmed
-      .replace(/(\d+)\s+detik\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
-      .replace(/(\d+)\s+menit\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.minutesAgo, { count: c }))
-      .replace(/(\d+)\s+jam\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.hoursAgo, { count: c }))
-      .replace(/(\d+)\s+hari\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.daysAgo, { count: c }))
-      .replace(/(\d+)\s+minggu\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.weeksAgo, { count: c }))
-      .replace(/(\d+)\s+bulan\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.monthsAgo, { count: c }))
-      .replace(/(\d+)\s+tahun\s+(?:yang\s+)?lalu/gi, (_, c) => formatMessage(rt.yearsAgo, { count: c }));
+      .replace(/(\d+)\s*s\s+ago/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
+      .replace(/(\d+)\s+(?:sec|secs|second|seconds)\s+ago/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
+      .replace(/(\d+)\s+(?:min|mins|minute|minutes)\s+ago/gi, (_, c) => formatMessage(rt.minutesAgo, { count: c }))
+      .replace(/(\d+)\s+(?:hr|hrs|hour|hours)\s+ago/gi, (_, c) => formatMessage(rt.hoursAgo, { count: c }))
+      .replace(/(\d+)\s+(?:day|days)\s+ago/gi, (_, c) => formatMessage(rt.daysAgo, { count: c }))
+      .replace(/(\d+)\s+(?:wk|wks|week|weeks)\s+ago/gi, (_, c) => formatMessage(rt.weeksAgo, { count: c }))
+      .replace(/(\d+)\s+(?:mo|mos|month|months)\s+ago/gi, (_, c) => formatMessage(rt.monthsAgo, { count: c }))
+      .replace(/(\d+)\s+(?:yr|yrs|year|years)\s+ago/gi, (_, c) => formatMessage(rt.yearsAgo, { count: c }));
   }
 
-  if (/^just\s+now$/i.test(trimmed)) return 'Baru saja';
-  if (/^yesterday$/i.test(trimmed)) return 'Kemarin';
-  if (/^last\s+week$/i.test(trimmed)) return 'Minggu lalu';
-  if (/^last\s+month$/i.test(trimmed)) return 'Bulan lalu';
-  if (/^today$/i.test(trimmed)) return 'Hari ini';
+  if (/^(?:baru\s+saja|just\s+now)$/i.test(trimmed)) return rt.justNow;
+  if (/^(?:kemarin|yesterday)$/i.test(trimmed)) return rt.yesterday;
+  if (/^(?:minggu\s+lalu|last\s+week)$/i.test(trimmed)) return rt.lastWeek;
+  if (/^(?:bulan\s+lalu|last\s+month)$/i.test(trimmed)) return rt.lastMonth;
+  if (/^(?:hari\s+ini|today)$/i.test(trimmed)) return rt.today;
+
   return trimmed
-    .replace(/(\d+)\s*s\s+ago/gi, '$1 detik yang lalu')
-    .replace(/(\d+)\s+(?:sec|secs|second|seconds)\s+ago/gi, '$1 detik yang lalu')
-    .replace(/(\d+)\s+(?:min|mins|minute|minutes)\s+ago/gi, '$1 menit yang lalu')
-    .replace(/(\d+)\s+(?:hr|hrs|hour|hours)\s+ago/gi, '$1 jam yang lalu')
-    .replace(/(\d+)\s+(?:day|days)\s+ago/gi, '$1 hari yang lalu')
-    .replace(/(\d+)\s+(?:wk|wks|week|weeks)\s+ago/gi, '$1 minggu yang lalu')
-    .replace(/(\d+)\s+(?:mo|mos|month|months)\s+ago/gi, '$1 bulan yang lalu')
-    .replace(/(\d+)\s+(?:yr|yrs|year|years)\s+ago/gi, '$1 tahun yang lalu');
+    .replace(/(\d+)\s+(?:detik|dtk)(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
+    .replace(/(\d+)\s+(?:menit|mnt)(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.minutesAgo, { count: c }))
+    .replace(/(\d+)\s+jam(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.hoursAgo, { count: c }))
+    .replace(/(\d+)\s+hari(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.daysAgo, { count: c }))
+    .replace(/(\d+)\s+minggu(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.weeksAgo, { count: c }))
+    .replace(/(\d+)\s+bulan(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.monthsAgo, { count: c }))
+    .replace(/(\d+)\s+tahun(?:\s+yang)?\s+lalu/gi, (_, c) => formatMessage(rt.yearsAgo, { count: c }))
+    .replace(/(\d+)\s*s\s+ago/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
+    .replace(/(\d+)\s+(?:sec|secs|second|seconds)\s+ago/gi, (_, c) => formatMessage(rt.secondsAgo, { count: c }))
+    .replace(/(\d+)\s+(?:min|mins|minute|minutes)\s+ago/gi, (_, c) => formatMessage(rt.minutesAgo, { count: c }))
+    .replace(/(\d+)\s+(?:hr|hrs|hour|hours)\s+ago/gi, (_, c) => formatMessage(rt.hoursAgo, { count: c }))
+    .replace(/(\d+)\s+(?:day|days)\s+ago/gi, (_, c) => formatMessage(rt.daysAgo, { count: c }))
+    .replace(/(\d+)\s+(?:wk|wks|week|weeks)\s+ago/gi, (_, c) => formatMessage(rt.weeksAgo, { count: c }))
+    .replace(/(\d+)\s+(?:mo|mos|month|months)\s+ago/gi, (_, c) => formatMessage(rt.monthsAgo, { count: c }))
+    .replace(/(\d+)\s+(?:yr|yrs|year|years)\s+ago/gi, (_, c) => formatMessage(rt.yearsAgo, { count: c }));
 }
 
 function translateNotificationTextBidirectional(text: string, language: Language): string {
   if (!text) return text;
-  if (language === 'en') {
-    const nd = enSeed.notificationDigest;
-    return text
-      .replace(/^Untuk Anda$/i, nd.forYou)
-      .replace(/^Anda mendapatkan (\d+) suka$/i, (_, count) => formatMessage(nd.receivedLikes, { count }))
-      .replace(
-        /^Ringkasan (Harian|Mingguan):\s*(\d+)\s*pembaruan$/i,
-        (_, cadence, count) =>
-          formatMessage(nd.digestCount, {
-            cadence: cadence.toLowerCase() === 'mingguan' ? 'Weekly' : 'Daily',
-            count,
-          })
-      )
-      .replace(
-        /^(\d+)\s*pembaruan dari (\d+)\s*kanal \((Harian|Mingguan)\)\.?$/i,
-        (_, count, channels, cadence) =>
-          formatMessage(nd.updatesFromChannels, {
-            count,
-            channels,
-            cadence: cadence.toLowerCase() === 'mingguan' ? 'Weekly' : 'Daily',
-          })
-      )
-      .replace(
-        /^Belum ada pembaruan baru untuk ringkasan (harian|mingguan) \(([^)]+)\)\.?$/i,
-        (_, cadence, period) =>
-          formatMessage(nd.noNewUpdates, {
-            cadence: cadence.toLowerCase() === 'mingguan' ? 'weekly' : 'daily',
-            period,
-          })
-      )
-      .replace(/^Ringkasan Harian$/i, nd.dailyDigest)
-      .replace(/^Ringkasan Mingguan$/i, nd.weeklyDigest)
-      .replace(/^Ringkasan Notifikasi$/i, nd.digestSummary)
-      .replace(/^Ringkasan\s+(.+)$/i, `$1 ${nd.digestSuffix}`)
-      .replace(/^Mengupload:\s*/i, nd.uploadedPrefix)
-      .replace(/^Menyebut Anda dalam komentar:\s*/i, nd.mentionedPrefix)
-      .replace(/^Membalas komentar Anda:\s*/i, nd.repliedPrefix)
-      .replace(/^Menyukai komentar Anda:\s*/i, nd.likedPrefix)
-      .replace(/^Memulai Pemutaran 4K 60FPS:\s*/i, nd.premierePrefix)
-      .replace(
-        /^Ada (\d+) pembaruan dalam ringkasan ini\.$/i,
-        (_, count) => formatMessage(nd.summaryUpdates, { count })
-      );
-  }
+  const norm = normalizeLanguage(language);
+  const nd = getLocaleSeed(norm).notificationDigest;
+  const dyn = getLocaleDynamic(norm) as Record<string, string>;
+  const weeklyLabel = resolveLocalizedPhrase('Weekly', norm);
+  const dailyLabel = resolveLocalizedPhrase('Daily', norm);
 
   return text
-    .replace(/^For You$/i, 'Untuk Anda')
-    .replace(/^You received (\d+) likes$/i, 'Anda mendapatkan $1 suka')
-    .replace(
-      /^(Daily|Weekly) Digest:\s*(\d+)\s*updates?$/i,
-      (_, cadence, count) =>
-        `Ringkasan ${cadence.toLowerCase() === 'weekly' ? 'Mingguan' : 'Harian'}: ${count} pembaruan`
+    .replace(/^(?:Untuk Anda|For You)$/i, nd.forYou)
+    .replace(/^(?:Anda mendapatkan|You received) (\d+) (?:suka|likes?)$/i, (_, count) =>
+      formatMessage(nd.receivedLikes, { count })
     )
     .replace(
-      /^(\d+)\s*updates? from (\d+)\s*channels? \((Daily|Weekly)\)\.?$/i,
-      (_, count, channels, cadence) =>
-        `${count} pembaruan dari ${channels} kanal (${
-          cadence.toLowerCase() === 'weekly' ? 'Mingguan' : 'Harian'
-        }).`
+      /^(?:Ringkasan (Harian|Mingguan)|(Daily|Weekly) Digest):\s*(\d+)\s*(?:pembaruan|updates?)$/i,
+      (_, idCad, enCad, count) => {
+        const isWeekly = (idCad || enCad || '').toLowerCase().startsWith('m') || (enCad || '').toLowerCase() === 'weekly';
+        return formatMessage(nd.digestCount, {
+          cadence: isWeekly ? weeklyLabel : dailyLabel,
+          count,
+        });
+      }
     )
     .replace(
-      /^No new updates for (daily|weekly) digest \(([^)]+)\)\.?$/i,
-      (_, cadence, period) =>
-        `Belum ada pembaruan baru untuk ringkasan ${
-          cadence.toLowerCase() === 'weekly' ? 'mingguan' : 'harian'
-        } (${period}).`
+      /^(\d+)\s*(?:pembaruan|updates?) (?:dari|from) (\d+)\s*(?:kanal|channels?) \((Harian|Mingguan|Daily|Weekly)\)\.?$/i,
+      (_, count, channels, cad) => {
+        const isWeekly = cad.toLowerCase() === 'mingguan' || cad.toLowerCase() === 'weekly';
+        return formatMessage(nd.updatesFromChannels, {
+          count,
+          channels,
+          cadence: isWeekly ? weeklyLabel : dailyLabel,
+        });
+      }
     )
-    .replace(/^Daily Digest$/i, 'Ringkasan Harian')
-    .replace(/^Weekly Digest$/i, 'Ringkasan Mingguan')
-    .replace(/^Digest Summary$/i, 'Ringkasan Notifikasi')
-    .replace(/^Uploaded:\s*/i, 'Mengupload: ')
-    .replace(/^Mentioned you in a comment:\s*/i, 'Menyebut Anda dalam komentar: ')
-    .replace(/^Replied to your comment:\s*/i, 'Membalas komentar Anda: ')
-    .replace(/^Liked your comment:\s*/i, 'Menyukai komentar Anda: ')
-    .replace(/^Started 4K 60FPS Premiere:\s*/i, 'Memulai Pemutaran 4K 60FPS: ')
     .replace(
-      /^You have (\d+) updates in this summary\.$/i,
-      'Ada $1 pembaruan dalam ringkasan ini.'
+      /^(?:Belum ada pembaruan baru untuk ringkasan (harian|mingguan)|No new updates for (daily|weekly) digest) \(([^)]+)\)\.?$/i,
+      (_, idCad, enCad, period) => {
+        const isWeekly = (idCad || enCad || '').toLowerCase() === 'mingguan' || (enCad || '').toLowerCase() === 'weekly';
+        return formatMessage(nd.noNewUpdates, {
+          cadence: isWeekly ? weeklyLabel.toLowerCase() : dailyLabel.toLowerCase(),
+          period,
+        });
+      }
+    )
+    .replace(/^(?:Ringkasan Harian|Daily Digest)$/i, nd.dailyDigest)
+    .replace(/^(?:Ringkasan Mingguan|Weekly Digest)$/i, nd.weeklyDigest)
+    .replace(/^(?:Ringkasan Notifikasi|Digest Summary)$/i, nd.digestSummary)
+    .replace(/^Ringkasan\s+(.+)$/i, `$1 ${nd.digestSuffix}`)
+    .replace(/^(?:Mengupload|Diunggah|Uploaded):\s*/i, nd.uploadedPrefix)
+    .replace(/^(?:Menyebut Anda dalam komentar|Mentioned you in a comment):\s*/i, nd.mentionedPrefix)
+    .replace(/^(?:Membalas komentar Anda|Replied to your comment):\s*/i, nd.repliedPrefix)
+    .replace(/^(?:Menyukai komentar Anda|Liked your comment):\s*/i, nd.likedPrefix)
+    .replace(/^(?:Memulai Pemutaran 4K 60FPS|Started 4K 60FPS Premiere):\s*/i, nd.premierePrefix)
+    .replace(
+      /^(?:Ada (\d+) pembaruan dalam ringkasan ini|You have (\d+) updates in this summary)\.?$/i,
+      (_, c1, c2) => formatMessage(nd.summaryUpdates || dyn.summaryUpdates || '{count}', { count: c1 || c2 })
     );
 }
 
 export function localizeNotificationItem(item: NotificationItem, language: Language): NotificationItem {
-  const override = SEEDED_NOTIF_TRANSLATIONS[item.id]?.[language];
+  const norm = normalizeLanguage(language);
+  const seedNotifs = getLocaleSeed(norm).notifications as Record<
+    string,
+    { author?: string; title?: string; message?: string }
+  >;
+  const override = seedNotifs[item.id];
   return {
     ...item,
-    author: override?.author ?? translateNotificationTextBidirectional(item.author, language),
-    title: override?.title ?? translateNotificationTextBidirectional(item.title, language),
-    message: override?.message ?? translateNotificationTextBidirectional(item.message, language),
-    timeAgo: localizeRelativeTime(item.timeAgo, language),
+    author: override?.author ?? translateNotificationTextBidirectional(item.author, norm),
+    title: override?.title ?? translateNotificationTextBidirectional(item.title, norm),
+    message: override?.message ?? translateNotificationTextBidirectional(item.message, norm),
+    timeAgo: localizeRelativeTime(item.timeAgo, norm),
   };
 }
 
 export function localizeEqPresetLabel(preset: string, language: Language): string {
-  const map: Record<string, { en: string; id: string }> = {
-    flat: { en: enSeed.eqPresets.flat, id: 'Datar (Flat)' },
-    anime_ost: { en: enSeed.eqPresets.anime_ost, id: 'OST Anime' },
-    anime_vocals: { en: enSeed.eqPresets.anime_vocals, id: 'Vokal Anime' },
-    voice: { en: enSeed.eqPresets.voice, id: 'Vokal Jelas' },
-    bass_boost: { en: enSeed.eqPresets.bass_boost, id: 'Bass Mantap' },
-    concert: { en: enSeed.eqPresets.concert, id: 'Konser' },
-    night: { en: enSeed.eqPresets.night, id: 'Mode Malam' },
-  };
-  const entry = map[preset];
-  if (!entry) return preset.replace(/_/g, ' ');
-  return language === 'en' ? entry.en : entry.id;
+  const norm = normalizeLanguage(language);
+  const presets = getLocaleSeed(norm).eqPresets as Record<string, string>;
+  return presets[preset] || preset.replace(/_/g, ' ');
 }
 
 export function localizeShortcutActionLabel(action: string, language: Language): string {
-  const map: Record<string, { en: string; id: string }> = {
-    play_pause: { en: enSeed.shortcutActions.play_pause, id: 'Putar / Jeda' },
-    seek_back: { en: enSeed.shortcutActions.seek_back, id: 'Mundur Cepat' },
-    seek_forward: { en: enSeed.shortcutActions.seek_forward, id: 'Maju Cepat' },
-    mute: { en: enSeed.shortcutActions.mute, id: 'Bisukan Audio' },
-    fullscreen: { en: enSeed.shortcutActions.fullscreen, id: 'Layar Penuh' },
-    theater: { en: enSeed.shortcutActions.theater, id: 'Mode Teater' },
-    captions: { en: enSeed.shortcutActions.captions, id: 'Takarir / Subtitle' },
-    danmaku: { en: enSeed.shortcutActions.danmaku, id: 'Aktif/Nonaktifkan Danmaku' },
-    pip: { en: enSeed.shortcutActions.pip, id: 'Gambar dalam Gambar (PiP)' },
-    volume_up: { en: enSeed.shortcutActions.volume_up, id: 'Naikkan Volume' },
-    volume_down: { en: enSeed.shortcutActions.volume_down, id: 'Turunkan Volume' },
-    help: { en: enSeed.shortcutActions.help, id: 'Pintasan Keyboard' },
-  };
-  const entry = map[action];
-  if (!entry) return action.replace(/_/g, ' ');
-  return language === 'en' ? entry.en : entry.id;
+  const norm = normalizeLanguage(language);
+  const actions = getLocaleSeed(norm).shortcutActions as Record<string, string>;
+  return actions[action] || action.replace(/_/g, ' ');
 }
 
-const HELP_CATEGORY_EN: Record<string, string> = enSeed.helpCategories;
-
 export function translateHelpCategory(category: string, language: Language): string {
-  if (language !== 'en') return category;
-  return HELP_CATEGORY_EN[category] || category;
+  const norm = normalizeLanguage(language);
+  const helpCats = getLocaleSeed(norm).helpCategories as Record<string, string>;
+  if (helpCats[category]) return helpCats[category];
+  // Check reverse lookup from idSeed.helpCategories or enSeed.helpCategories
+  for (const [k, v] of Object.entries(LOCALE_BUNDLES.id.seed.helpCategories as Record<string, string>)) {
+    if (v === category && helpCats[k]) return helpCats[k];
+  }
+  for (const [k, v] of Object.entries(enSeed.helpCategories as Record<string, string>)) {
+    if (v === category && helpCats[k]) return helpCats[k];
+  }
+  return category;
 }

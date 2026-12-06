@@ -1,7 +1,8 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { logger } from '../../utils/logger';
 import { useAppStore } from '../../store/useAppStore';
-import { tx } from '../../i18n';
+import { tx, normalizeLanguage } from '../../i18n';
+import type { Language } from '../../types';
 
 interface Props {
   children: ReactNode;
@@ -16,11 +17,11 @@ interface State {
   error: Error | null;
 }
 
-function getLang(): 'en' | 'id' {
+function getLang(): Language {
   try {
-    return useAppStore.getState().language === 'en' ? 'en' : 'id';
+    return normalizeLanguage(useAppStore.getState().language);
   } catch {
-    return 'id';
+    return 'en';
   }
 }
 

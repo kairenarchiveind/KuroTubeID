@@ -109,7 +109,7 @@ export interface RealAnalyticsSummary {
 
 const sessionViewedIds = new Set<string>();
 
-export function formatRelativeTime(isoDate?: string, language: Language = 'id'): string {
+export function formatRelativeTime(isoDate?: string, language: Language = 'en'): string {
   if (!isoDate) return lt("Just now", "Baru saja", language);
   const time = new Date(isoDate).getTime();
   if (!Number.isFinite(time)) return lt("Just now", "Baru saja", language);
@@ -166,7 +166,7 @@ export function resolveLocalizedThumbnail(
   return defaultThumb;
 }
 
-export function toVideoItem(doc: VideoDoc, language: Language = 'id'): VideoItem {
+export function toVideoItem(doc: VideoDoc, language: Language = 'en'): VideoItem {
   return {
     id: doc.id,
     title: doc.title,
@@ -483,7 +483,7 @@ export async function getHomeFeed(params: {
   category: string;
   language?: Language;
 }): Promise<VideoItem[]> {
-  const { tab, category, language = 'id' } = params;
+  const { tab, category, language = 'en' } = params;
   const [docs, signals, channelsRes] = await Promise.all([
     getPublicVideoDocs({ type: 'video' }),
     getActiveUserSignals(),
@@ -535,7 +535,7 @@ export async function getHomeFeed(params: {
   return ordered.map((d) => toVideoItem(d, language));
 }
 
-export async function getShortsFeed(language: Language = 'id'): Promise<VideoItem[]> {
+export async function getShortsFeed(language: Language = 'en'): Promise<VideoItem[]> {
   const docs = await getPublicVideoDocs({ type: 'short' });
   const signals = await getActiveUserSignals();
   const ordered = scoreRecommendedVideos(docs, signals);
@@ -546,7 +546,7 @@ export async function getZoneVideos(
   zoneId: string,
   options: { subCategory?: string; sort?: ZoneSort; language?: Language }
 ): Promise<VideoItem[]> {
-  const { subCategory = 'all', sort = 'popular', language = 'id' } = options;
+  const { subCategory = 'all', sort = 'popular', language = 'en' } = options;
   const docs = await getPublicVideoDocs({ type: 'all' });
   const zLow = zoneId.toLowerCase();
 
@@ -575,7 +575,7 @@ export async function getZoneVideos(
 export async function getZoneRankings(
   zoneId: string,
   period: RankingPeriod,
-  language: Language = 'id'
+  language: Language = 'en'
 ): Promise<{ video: VideoItem; rankScore: number }[]> {
   const docs = await getPublicVideoDocs({ type: 'all' });
   const zLow = zoneId.toLowerCase();
@@ -773,7 +773,7 @@ export async function removeSearchHistoryItem(id: string): Promise<void> {
 export async function searchContent(
   query: string,
   filters: SearchFilters = {},
-  language: Language = 'id'
+  language: Language = 'en'
 ): Promise<SearchResults> {
   const clean = query.trim().toLowerCase();
   const terms = clean.split(/\s+/).filter((t) => t.length > 0);
@@ -2081,7 +2081,7 @@ export async function getUserCommentReactions(
 
 export async function getSeriesVideosForWatch(
   video: VideoItem,
-  language: Language = 'id'
+  language: Language = 'en'
 ): Promise<{ seriesName: string; videos: VideoItem[] }> {
   // Priority -1: Stage 11 Series & Seasons Hub
   const stage11Ctx = await getWatchPageSeriesContext(video, language).catch(() => null);
@@ -2316,7 +2316,7 @@ export async function getFollowedChannels(): Promise<ChannelDoc[]> {
     .filter((c): c is ChannelDoc => Boolean(c));
 }
 
-export async function getSubscriptionsFeed(channelFilterId = 'all', language: Language = 'id'): Promise<VideoItem[]> {
+export async function getSubscriptionsFeed(channelFilterId = 'all', language: Language = 'en'): Promise<VideoItem[]> {
   const followed = await getFollowedChannels();
   if (followed.length === 0) return [];
   const followedIds = new Set(followed.map((c) => c.id));
@@ -2394,7 +2394,7 @@ export interface HistoryEntryVideo {
   resumeLabel?: string;
 }
 
-export async function getUserHistoryDetails(language: Language = 'id'): Promise<HistoryEntryVideo[]> {
+export async function getUserHistoryDetails(language: Language = 'en'): Promise<HistoryEntryVideo[]> {
   const uid = getActiveHistoryUid();
   await ensureInitialHistorySeeded(uid);
 
@@ -2473,7 +2473,7 @@ export async function getUserHistoryDetails(language: Language = 'id'): Promise<
   });
 }
 
-export async function getUserHistoryVideos(language: Language = 'id'): Promise<VideoItem[]> {
+export async function getUserHistoryVideos(language: Language = 'en'): Promise<VideoItem[]> {
   const details = await getUserHistoryDetails(language);
   return details.map((d) => d.video);
 }
@@ -2506,7 +2506,7 @@ export async function clearAllWatchHistory(): Promise<void> {
   emitHistoryUpdated();
 }
 
-export async function getUserWatchLaterVideos(language: Language = 'id'): Promise<VideoItem[]> {
+export async function getUserWatchLaterVideos(language: Language = 'en'): Promise<VideoItem[]> {
   const wl = await getWatchLaterPlaylist();
   if (!wl?.videoIds?.length) return [];
   const docs = await getPublicVideoDocs({ type: 'all', includeUnlisted: true });
@@ -2517,7 +2517,7 @@ export async function getUserWatchLaterVideos(language: Language = 'id'): Promis
     .map((d) => toVideoItem(d, language));
 }
 
-export async function getUserLikedVideos(language: Language = 'id'): Promise<VideoItem[]> {
+export async function getUserLikedVideos(language: Language = 'en'): Promise<VideoItem[]> {
   const user = authService.getCurrentUser();
   if (!user) return [];
   const [reactRes, docs] = await Promise.all([

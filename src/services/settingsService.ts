@@ -22,6 +22,8 @@ import { useAppStore } from '../store/useAppStore';
 import { logger } from '../utils/logger';
 import { checkAntiHarassmentPermission, AntiHarassmentAction, AntiHarassmentCheckResult } from './policy';
 import { saveSubtitleReadabilityPrefs } from './accessibilityTracksService';
+import { getLocaleNative, isSupportedLanguage, normalizeLanguage } from '../i18n/localeRegistry';
+import type { Language } from '../types';
 
 const CACHE_PREFIX = 'kurotube_settings_cache_v1_';
 const DEVICE_SETTINGS_KEY = 'kurotube_device_settings_v1';
@@ -132,7 +134,7 @@ function loadCachedStateForUid(uid: string | null): {
         next.advanced.theme = legacyTheme;
       }
       const legacyLang = localStorage.getItem('kurotube_lang');
-      if (!raw.meta?.advanced?.language && (legacyLang === 'en' || legacyLang === 'id')) {
+      if (!raw.meta?.advanced?.language && isSupportedLanguage(legacyLang)) {
         next.advanced.language = legacyLang;
       }
       const legacyReduced = localStorage.getItem('kurotube_reduced_motion');
@@ -176,10 +178,17 @@ export function applyVisualTokensToDocument(
 ): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  const resolvedLang = adv.language === 'id' ? 'id' : 'en';
+  const resolvedLang = normalizeLanguage(adv.language);
   root.lang = resolvedLang;
+  root.dir = resolvedLang === 'ar' ? 'rtl' : 'ltr';
   try {
-    (window as any)?.AndroidPermission?.setAppLanguage?.(resolvedLang);
+    const win = window as any;
+    const nativeDict = JSON.stringify(getLocaleNative(resolvedLang));
+    win?.AndroidPermission?.syncNativeStrings?.(nativeDict);
+    if (resolvedLang === 'en') {
+      win?.AndroidPermission?.syncNativeEnStrings?.(nativeDict);
+    }
+    win?.AndroidPermission?.setAppLanguage?.(resolvedLang);
   } catch {}
 
   // Theme class tokens (B-05 / B-07)
@@ -250,14 +259,16 @@ export function hydrateSettingsCacheBeforeFirstPaint(): void {
   try {
     const existingStoredLang = localStorage.getItem('kurotube_lang');
     if (meta.advanced?.language) {
-      const targetLang = state.advanced.language === 'id' ? 'id' : 'en';
+      const targetLang = normalizeLanguage(state.advanced.language);
       if (existingStoredLang !== targetLang) {
         localStorage.setItem('kurotube_lang', targetLang);
       }
-    } else if (existingStoredLang === 'en' || existingStoredLang === 'id') {
+    } else if (isSupportedLanguage(existingStoredLang)) {
       state.advanced.language = existingStoredLang;
     } else {
-      localStorage.setItem('kurotube_lang', state.advanced.language === 'id' ? 'id' : 'en');
+      const fallbackLang = normalizeLanguage(state.advanced.language);
+      state.advanced.language = fallbackLang;
+      localStorage.setItem('kurotube_lang', fallbackLang);
     }
   } catch {}
   applyVisualTokensToDocument(state.advanced, state.playback);
@@ -509,7 +520,7 @@ function syncSharedStoresFromGroup(
       if (store.theme !== targetTheme) {
         store.setTheme(targetTheme);
       }
-      if (groupData.language === 'en' || groupData.language === 'id') {
+      if (isSupportedLanguage(groupData.language)) {
         if (store.language !== groupData.language) {
           store.setLanguage(groupData.language);
         } else {
@@ -521,6 +532,7 @@ function syncSharedStoresFromGroup(
         }
         if (typeof document !== 'undefined') {
           document.documentElement.lang = groupData.language;
+          document.documentElement.dir = groupData.language === 'ar' ? 'rtl' : 'ltr';
         }
       }
       const nextReduced = groupData.motionMode !== 'full';
@@ -546,7 +558,7 @@ function syncSharedStoresFromGroup(
           currentPrivacy.savedPlaylistsPrivate !== nextPrivacy.savedPlaylistsPrivate ||
           currentPrivacy.readReceiptsEnabled !== nextPrivacy.readReceiptsEnabled ||
           currentPrivacy.optOutLeaderboard !== nextPrivacy.optOutLeaderboard;
-        const targetLang = groupData.language === 'en' || groupData.language === 'id' ? groupData.language : user.preferences?.language;
+        const targetLang = isSupportedLanguage(groupData.language) ? groupData.language : user.preferences?.language;
         const langChanged = Boolean(targetLang && user.preferences?.language !== targetLang);
         if (privacyChanged || langChanged) {
           void authService
@@ -642,14 +654,14 @@ async function handleAuthUserChange(userId: string | null): Promise<void> {
   }
 
   if (!cached.meta.advanced?.language) {
-    let activeDeviceLang: 'en' | 'id' | null = null;
+    let activeDeviceLang: Language | null = null;
     try {
       const stored = localStorage.getItem('kurotube_lang');
-      if (stored === 'en' || stored === 'id') activeDeviceLang = stored;
+      if (isSupportedLanguage(stored)) activeDeviceLang = stored;
     } catch {}
     const seededLang =
       activeDeviceLang ||
-      (user?.preferences?.language === 'en' || user?.preferences?.language === 'id'
+      (isSupportedLanguage(user?.preferences?.language)
         ? user.preferences.language
         : null);
     if (seededLang) {

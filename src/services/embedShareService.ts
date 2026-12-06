@@ -3,6 +3,7 @@ import { idbGet } from './local/indexedDb';
 import {
   ChannelDoc,
   EmbedConfigOptions,
+  Language,
   OEmbedResponseDto,
   SocialMetaBundleDto,
   VideoDoc,
@@ -31,7 +32,7 @@ export function evaluateEmbedAccess(
     channel?: Partial<ChannelDoc> | null;
     isInPrivateVault?: boolean;
   },
-  language: 'id' | 'en' = 'id'
+  language: Language = 'en'
 ): EmbedAccessEvaluation {
   const { video, channel, isInPrivateVault } = input;
   const isEn = language === 'en';

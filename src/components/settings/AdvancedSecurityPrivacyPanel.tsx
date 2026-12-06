@@ -48,7 +48,7 @@ import {
   getSpoilerSettings,
   saveSpoilerSettings,
 } from '../../services/spoilerGuardService';
-import { HistoryAutoDeletePeriod, MfaCredentialDoc, SecurityAuditLogDoc } from '../../types';
+import { HistoryAutoDeletePeriod, Language, MfaCredentialDoc, SecurityAuditLogDoc } from '../../types';
 import { renderQrSvgString } from '../../utils/qrSvg';
 import { useToastStore } from '../../store/useToastStore';
 import { tx, txf } from '../../i18n';
@@ -60,7 +60,7 @@ import { SettingsCard, SettingsToggleRow } from './SettingsRowPrimitive';
 interface AdvSecurityProps {
   tabSlug: 'adv-account' | 'adv-privacy' | 'adv-security' | 'adv-parental-controls';
   settings: FullUserSettingsState;
-  lang: 'id' | 'en';
+  lang: Language;
   currentUser: AuthUser | null;
   onUserUpdated?: (user: AuthUser | null) => void;
 }

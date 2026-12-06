@@ -325,7 +325,7 @@ export function parseAndValidateSdhText(
 
 export function formatTrackRoleLabel(
   track: Pick<TrackDoc, 'label' | 'language' | 'type' | 'accessibilityRole'>,
-  lang: Language = 'id'
+  lang: Language = 'en'
 ): string {
   const role: TrackAccessibilityRole = track.accessibilityRole || 'standard';
   if (role === 'audio_description') {

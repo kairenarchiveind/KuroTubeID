@@ -10,14 +10,14 @@ import {
 } from 'lucide-react';
 import { ECONOMY_RULES } from '../../services/gamificationCatalog';
 import { useMediaUrl, safeMediaUrl } from '../../hooks/useMediaUrl';
-import { GamificationProfileDoc, LevelConfig, SeasonalEventDoc } from '../../types';
+import { GamificationProfileDoc, Language, LevelConfig, SeasonalEventDoc } from '../../types';
 import { UserLevelBadge } from './UserLevelBadge';
 import { tx } from '../../i18n';
 
 interface RewardsHeroCardProps {
   displayName: string;
   avatarUrl?: string;
-  language: 'id' | 'en';
+  language: Language;
   profile: GamificationProfileDoc | null;
   currentLevelCfg: LevelConfig;
   nextLevelCfg: LevelConfig | null;

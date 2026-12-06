@@ -2,6 +2,20 @@
  * KuroTube Service Layer Abstraction (Rule 10)
  */
 
+export type AppLanguage =
+  | 'en'
+  | 'id'
+  | 'ar'
+  | 'es'
+  | 'hi'
+  | 'ja'
+  | 'ko'
+  | 'nl'
+  | 'pt'
+  | 'ru'
+  | 'th'
+  | 'zh';
+
 export type UserRole = 'viewer' | 'creator' | 'moderator' | 'admin';
 
 export interface UserSession {
@@ -43,7 +57,7 @@ export interface AuthUser {
   role: UserRole;
   interests: string[];
   preferences: {
-    language: 'id' | 'en';
+    language: AppLanguage;
     theme: 'dark' | 'light';
     autoPlay: boolean;
     kidsMode: boolean;

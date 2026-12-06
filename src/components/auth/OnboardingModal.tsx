@@ -27,7 +27,8 @@ import {
   AnimatedTabContent,
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, tx, txf } from '../../i18n';
+import { enSeed, normalizeLanguage, SUPPORTED_LANGUAGES, tx, txf } from '../../i18n';
+import type { Language } from '../../types';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -68,7 +69,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
   const [uploadProgress, setUploadProgress] = useState(0);
   const [selectedInterests, setSelectedInterests] = useState<string[]>(['Anime', 'Gaming', 'Music']);
   const [localTheme, setLocalTheme] = useState<'dark' | 'light'>((theme as 'dark' | 'light') || 'dark');
-  const [localLanguage, setLocalLanguage] = useState<'id' | 'en'>((language as 'id' | 'en') || 'id');
+  const [localLanguage, setLocalLanguage] = useState<Language>(normalizeLanguage(language));
   const [submitting, setSubmitting] = useState(false);
 
   const isEn = localLanguage === 'en';
@@ -83,7 +84,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
   }, []);
 
   useEffect(() => {
-    setLocalLanguage((language as 'id' | 'en') || 'id');
+    setLocalLanguage(normalizeLanguage(language));
   }, [language]);
 
   const goToStep = useCallback((next: 1 | 2 | 3) => {
@@ -400,41 +401,30 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
                     {/* Language Selector */}
                     <div>
                       <label className="text-xs font-bold text-slate-300 block mb-2">{t('Primary Language', 'Bahasa Utama')}</label>
-                      <div className="grid grid-cols-2 gap-3">
-                        <button
-                          type="button"
-                          data-sfx="regular"
-                          onClick={() => {
-                            setLocalLanguage('id');
-                            setLanguage('id');
-                            void updateSettingsGroup('advanced', { language: 'id' });
-                          }}
-                          className={`kuro-press p-3.5 rounded-2xl border flex items-center justify-center gap-2 text-xs font-bold transition-[background-color,border-color,color] duration-150 cursor-pointer ${
-                            localLanguage === 'id'
-                              ? 'bg-[#1b273b] border-[#2596be] text-white shadow-md'
-                              : 'bg-[#10141f] border-[#242e44] text-slate-400'
-                          }`}
-                        >
-                          <CountryFlagIcon countryOrLang="id" className="w-5 h-3.5" />
-                          <span>Bahasa Indonesia</span>
-                        </button>
-                        <button
-                          type="button"
-                          data-sfx="regular"
-                          onClick={() => {
-                            setLocalLanguage('en');
-                            setLanguage('en');
-                            void updateSettingsGroup('advanced', { language: 'en' });
-                          }}
-                          className={`kuro-press p-3.5 rounded-2xl border flex items-center justify-center gap-2 text-xs font-bold transition-[background-color,border-color,color] duration-150 cursor-pointer ${
-                            localLanguage === 'en'
-                              ? 'bg-[#1b273b] border-[#2596be] text-white shadow-md'
-                              : 'bg-[#10141f] border-[#242e44] text-slate-400'
-                          }`}
-                        >
-                          <CountryFlagIcon countryOrLang="en" className="w-5 h-3.5" />
-                          <span>English</span>
-                        </button>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-0.5">
+                        {SUPPORTED_LANGUAGES.map((opt) => {
+                          const selected = localLanguage === opt.code;
+                          return (
+                            <button
+                              key={opt.code}
+                              type="button"
+                              data-sfx="regular"
+                              onClick={() => {
+                                setLocalLanguage(opt.code);
+                                setLanguage(opt.code);
+                                void updateSettingsGroup('advanced', { language: opt.code });
+                              }}
+                              className={`kuro-press p-2.5 rounded-2xl border flex items-center gap-2 text-xs font-bold transition-[background-color,border-color,color] duration-150 cursor-pointer ${
+                                selected
+                                  ? 'bg-[#1b273b] border-[#2596be] text-white shadow-md'
+                                  : 'bg-[#10141f] border-[#242e44] text-slate-400'
+                              }`}
+                            >
+                              <CountryFlagIcon countryOrLang={opt.code} className="w-5 h-3.5 shrink-0" />
+                              <span className="truncate">{opt.nativeName}</span>
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

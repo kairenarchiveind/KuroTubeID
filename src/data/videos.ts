@@ -1,5 +1,5 @@
 import { Language, VideoItem } from '../types';
-import { enSeed } from '../i18n/locales/en';
+import { getLocaleSeed } from '../i18n/localeRegistry';
 import { formatMessage } from '../i18n/phraseIndex';
 
 export interface PlayableVideoMeta extends VideoItem {
@@ -506,26 +506,27 @@ export const EXTRA_CATALOG_VIDEOS: Record<string, PlayableVideoMeta> = {
 
 export function localizePlayableVideoMeta(
   meta: PlayableVideoMeta,
-  language: Language = 'id'
+  language: Language = 'en'
 ): PlayableVideoMeta {
-  if (language !== 'en') return meta;
-  const enEntry = (enSeed.videos.items as Record<string, {
+  if (language === 'id') return meta;
+  const seedVideos = getLocaleSeed(language).videos;
+  const localizedEntry = (seedVideos.items as Record<string, {
     title: string;
     timestamp: string;
     description?: string;
     likesFormatted?: string;
   }>)[meta.id];
-  if (!enEntry) return meta;
+  if (!localizedEntry) return meta;
   return {
     ...meta,
-    title: enEntry.title || meta.title,
-    timestamp: enEntry.timestamp || meta.timestamp,
-    description: enEntry.description || meta.description,
-    likesFormatted: enEntry.likesFormatted || meta.likesFormatted,
+    title: localizedEntry.title || meta.title,
+    timestamp: localizedEntry.timestamp || meta.timestamp,
+    description: localizedEntry.description || meta.description,
+    likesFormatted: localizedEntry.likesFormatted || meta.likesFormatted,
   };
 }
 
-export function getCatalogShortsFallback(language: Language = 'id'): PlayableVideoMeta[] {
+export function getCatalogShortsFallback(language: Language = 'en'): PlayableVideoMeta[] {
   return ['cs1', 'cs2', 'cs3'].map((id) =>
     localizePlayableVideoMeta(EXTRA_CATALOG_VIDEOS[id], language)
   );
@@ -533,24 +534,25 @@ export function getCatalogShortsFallback(language: Language = 'id'): PlayableVid
 
 export function getPlayableVideoById(
   videoId?: string,
-  language: Language = 'id'
+  language: Language = 'en'
 ): PlayableVideoMeta {
   const id = videoId || 'v1';
+  const seedVideos = getLocaleSeed(language).videos;
 
   const feedMatch = INITIAL_ANIME_FEED_VIDEOS.find((v) => v.id === id);
   if (feedMatch) {
-    if (language === 'en') {
-      const enEntry = (enSeed.videos.items as Record<string, { title: string; timestamp: string }>)[
+    if (language !== 'id') {
+      const localizedEntry = (seedVideos.items as Record<string, { title: string; timestamp: string }>)[
         feedMatch.id
       ];
-      const title = enEntry?.title || feedMatch.title;
+      const title = localizedEntry?.title || feedMatch.title;
       return {
         ...feedMatch,
         title,
-        timestamp: enEntry?.timestamp || feedMatch.timestamp,
+        timestamp: localizedEntry?.timestamp || feedMatch.timestamp,
         videoUrl: feedMatch.videoUrl || feedMatch.previewVideoUrl || './KuropeningH.mp4',
-        description: formatMessage(enSeed.videos.fallback.feedDescription, { title }),
-        likesFormatted: enSeed.videos.fallback.feedLikesFormatted,
+        description: formatMessage(seedVideos.fallback.feedDescription, { title }),
+        likesFormatted: seedVideos.fallback.feedLikesFormatted,
       };
     }
     return {
@@ -566,16 +568,16 @@ export function getPlayableVideoById(
   }
 
   const looksLikeShort = id.startsWith('cs') || id.includes('short');
-  if (language === 'en') {
+  if (language !== 'id') {
     return {
       id,
       title: id.startsWith('v_fresh')
-        ? enSeed.videos.fallback.latestReleaseTitle
-        : formatMessage(enSeed.videos.fallback.streamTitle, { id }),
+        ? seedVideos.fallback.latestReleaseTitle
+        : formatMessage(seedVideos.fallback.streamTitle, { id }),
       channelName: 'KuroTube Showcase',
       channelAvatar: './thumbnails/avatar_crest.jpg',
       views: 128400,
-      timestamp: enSeed.videos.fallback.justNowTimestamp,
+      timestamp: seedVideos.fallback.justNowTimestamp,
       duration: '00:06',
       durationSeconds: 6,
       thumbnailUrl: looksLikeShort ? './thumbnails/demo_short_01.jpg' : './thumbnails/demo_vid_01.jpg',
@@ -584,8 +586,8 @@ export function getPlayableVideoById(
       category: looksLikeShort ? 'Short' : 'Animasi',
       isShort: looksLikeShort,
       isVerified: true,
-      description: enSeed.videos.fallback.defaultDescription,
-      likesFormatted: enSeed.videos.fallback.defaultLikesFormatted,
+      description: seedVideos.fallback.defaultDescription,
+      likesFormatted: seedVideos.fallback.defaultLikesFormatted,
     };
   }
 
@@ -613,7 +615,7 @@ export function getPlayableVideoById(
 
 export function getRelatedPlayableVideos(
   currentId: string,
-  language: Language = 'id'
+  language: Language = 'en'
 ): PlayableVideoMeta[] {
   return INITIAL_ANIME_FEED_VIDEOS.filter((v) => v.id !== currentId).map((v) =>
     getPlayableVideoById(v.id, language)
