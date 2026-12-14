@@ -13,9 +13,9 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.kurotube.app.iaojko"
-    minSdk = 24
-    targetSdk = 36
+    applicationId = "com.kurotube.app"
+    minSdk = 26
+    targetSdk = 42
     versionCode = 15
     versionName = "1.1.8+Stable.202611292200"
 

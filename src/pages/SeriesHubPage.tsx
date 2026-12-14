@@ -12,7 +12,9 @@ import {
   Search,
   X,
   ArrowUpRight,
+  ChevronDown,
   ChevronRight,
+  Check,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -30,7 +32,6 @@ import { eventBus } from '../services/local/eventBus';
 import { soundManager } from '../services/soundManager';
 import { logger } from '../utils/logger';
 import {
-  EmojiCalendarArt,
   EmojiClapper,
   EmojiCompassZone,
   EmojiCrownGold,
@@ -43,7 +44,7 @@ import {
   EmojiStarBurst,
   EmojiTicketStub,
 } from '../components/common/KuroCustomEmojis';
-import { getLocaleSeed, getLocaleUi, tx } from '../i18n';
+import { getLocaleUi, tx } from '../i18n';
 
 const WATCHLIST_LABELS_ID: Record<WatchlistStatus, string> = {
   watching: 'Sedang Ditonton',
@@ -51,8 +52,6 @@ const WATCHLIST_LABELS_ID: Record<WatchlistStatus, string> = {
   completed: 'Selesai',
   dropped: 'Dihentikan',
 };
-
-const DAY_NAMES_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
 type SortMode = 'updated' | 'rating' | 'followers' | 'ongoing';
 
@@ -155,14 +154,11 @@ export const SeriesHubPage: React.FC = () => {
     () => getLocaleUi(language).seriesWatchlistLabels,
     [language]
   );
-  const dayShortNames = useMemo(
-    () => getLocaleSeed(language).calendar.daysShortEn,
-    [language]
-  );
 
   const [tab, setTab] = useState<'discover' | 'watchlist'>('discover');
   const [zoneFilter, setZoneFilter] = useState<string>('all');
   const [sortMode, setSortMode] = useState<SortMode>('updated');
+  const [openMenu, setOpenMenu] = useState<'zone' | 'sort' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [watchlistFilter, setWatchlistFilter] = useState<'all' | WatchlistStatus>('all');
   const [seriesList, setSeriesList] = useState<SeriesDoc[]>([]);
@@ -170,7 +166,28 @@ export const SeriesHubPage: React.FC = () => {
   const [spotlightIndex, setSpotlightIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const hasLoadedOnceRef = useRef(false);
+  const filterMenuRef = useRef<HTMLDivElement | null>(null);
   const currentUser = authService.getCurrentUser();
+
+  useEffect(() => {
+    if (!openMenu) return;
+    const handleOutside = (event: MouseEvent | TouchEvent) => {
+      if (filterMenuRef.current && !filterMenuRef.current.contains(event.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenMenu(null);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('touchstart', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('touchstart', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [openMenu]);
 
   const loadData = useCallback(async () => {
     if (!hasLoadedOnceRef.current) {
@@ -329,27 +346,14 @@ export const SeriesHubPage: React.FC = () => {
           className="rounded-2xl bg-[#0a1222] border-2 border-[#1d3354] p-4 sm:p-5 flex flex-col gap-3.5"
           style={{ contain: 'layout style' }}
         >
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-            <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2.5 flex-wrap">
-                <EmojiRetroBroadcastTv size={24} />
-                <span>{tx(language, "Seasons Archive & Watchlist", "Arsip Musim & Watchlist")}</span>
-              </h1>
-              <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                {tx(language, "Curated multi-season episodes, auto-tracked progress, and watchlist management.", "Kurasi serial episode berurutan, progres tonton otomatis, dan pelacakan watchlist.")}
-              </p>
-            </div>
-
-            <div className="flex items-center w-full md:w-auto shrink-0">
-              <Link
-                to="/calendar"
-                data-testid="hub_open_calendar_link"
-                className="w-full md:w-auto min-h-[42px] px-4 rounded-xl bg-[#101e36] border-2 border-[#2a436e] text-xs font-extrabold text-white flex items-center justify-center gap-1.5"
-              >
-                <EmojiCalendarArt size={15} />
-                <span>{tx(language, "Calendar", "Jadwal Tayang")}</span>
-              </Link>
-            </div>
+          <div className="flex flex-col gap-1.5 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2.5 flex-wrap">
+              <EmojiRetroBroadcastTv size={24} />
+              <span>{tx(language, "Seasons Archive & Watchlist", "Arsip Musim & Watchlist")}</span>
+            </h1>
+            <p className="text-xs text-slate-300 leading-relaxed max-w-2xl">
+              {tx(language, "Curated multi-season episodes, auto-tracked progress, and watchlist management.", "Kurasi serial episode berurutan, progres tonton otomatis, dan pelacakan watchlist.")}
+            </p>
           </div>
 
           {/* Metrics Row */}
@@ -407,17 +411,12 @@ export const SeriesHubPage: React.FC = () => {
                 <EmojiCrownGold size={12} />
                 <span>{tx(language, "SERIES SPOTLIGHT", "SOROTAN SERIAL")}</span>
               </span>
-              <div className="flex items-center gap-2">
-                <span className="px-2 py-0.5 rounded-md bg-[#122540] border border-[#24436e] text-[10px] font-bold text-slate-200">
-                  {activeSpotlight.seasonsCount} Season • {activeSpotlight.episodesCount} Ep
+              <span className="px-2 py-0.5 rounded-md bg-[#070d1a] border border-amber-500 text-amber-300 text-xs font-black inline-flex items-center gap-1">
+                <EmojiStarBurst size={12} />
+                <span>
+                  {activeSpotlight.ratingAvg > 0 ? activeSpotlight.ratingAvg.toFixed(1) : 'NEW'}
                 </span>
-                <span className="px-2 py-0.5 rounded-md bg-[#070d1a] border border-amber-500 text-amber-300 text-xs font-black inline-flex items-center gap-1">
-                  <EmojiStarBurst size={12} />
-                  <span>
-                    {activeSpotlight.ratingAvg > 0 ? activeSpotlight.ratingAvg.toFixed(1) : 'NEW'}
-                  </span>
-                </span>
-              </div>
+              </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
@@ -519,10 +518,7 @@ export const SeriesHubPage: React.FC = () => {
         )}
 
         {/* Mode Switcher + Search + Filters */}
-        <section
-          className="flex flex-col gap-3 bg-[#00040C]"
-          style={{ contain: 'layout style' }}
-        >
+        <section className="relative z-20 flex flex-col gap-3 bg-[#00040C]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex gap-1.5 p-1 rounded-xl bg-[#0a1222] border-2 border-[#1d2c46]">
               <button
@@ -582,67 +578,154 @@ export const SeriesHubPage: React.FC = () => {
             )}
           </div>
 
-          {tab === 'discover' ? (
-            <div className="flex flex-col gap-2 bg-[#00040C]">
-              <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                <button
-                  type="button"
-                  data-sfx="regular"
-                  onClick={() => setZoneFilter('all')}
-                  className={`w-full min-h-[38px] px-2.5 rounded-xl text-xs font-bold whitespace-nowrap border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-                    zoneFilter === 'all'
-                      ? 'bg-[#132c47] border-[#38bdf8] text-[#7dd3fc]'
-                      : 'bg-[#0a1222] border-[#1d2c46] text-slate-300'
-                  }`}
-                >
-                  <EmojiSparkleCluster size={14} />
-                  <span className="truncate">{tx(language, "All Zones", "Semua Zona")}</span>
-                </button>
-                {localizedZones.slice(0, 7).map((z) => (
-                  <button
-                    key={z.id}
-                    type="button"
-                    data-sfx="regular"
-                    onClick={() => setZoneFilter(z.id)}
-                    className={`w-full min-h-[38px] px-2.5 rounded-xl text-xs font-bold whitespace-nowrap border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-                      zoneFilter === z.id
-                        ? 'bg-[#132c47] border-[#38bdf8] text-[#7dd3fc]'
-                        : 'bg-[#0a1222] border-[#1d2c46] text-slate-300'
-                    }`}
-                  >
-                    {renderZoneEmoji(z.id, 14)}
-                    <span className="truncate">{z.nameEn}</span>
-                  </button>
-                ))}
-              </div>
+          {tab === 'discover' ? (() => {
+            const zoneOptions = [
+              { id: 'all', label: tx(language, "All Zones", "Semua Zona"), icon: <EmojiSparkleCluster size={14} /> },
+              ...localizedZones.slice(0, 7).map((z) => ({
+                id: z.id,
+                label: z.nameEn,
+                icon: renderZoneEmoji(z.id, 14),
+              })),
+            ];
+            const sortOptions: Array<{ id: SortMode; label: string; icon: React.ReactNode }> = [
+              { id: 'updated', label: tx(language, "Latest", "Terbaru"), icon: <EmojiSparkleCluster size={14} /> },
+              { id: 'rating', label: tx(language, "Top Rated", "Rating Top"), icon: <EmojiStarBurst size={14} /> },
+              { id: 'followers', label: tx(language, "Popular", "Terpopuler"), icon: <EmojiFireAura size={14} /> },
+              { id: 'ongoing', label: tx(language, "Ongoing", "Tayang"), icon: <EmojiRetroBroadcastTv size={14} /> },
+            ];
+            const selectedZone = zoneOptions.find((z) => z.id === zoneFilter) ?? zoneOptions[0];
+            const selectedSort = sortOptions.find((s) => s.id === sortMode) ?? sortOptions[0];
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {(
-                  [
-                    { id: 'updated', label: tx(language, "Latest", "Terbaru"), icon: <EmojiSparkleCluster size={13} /> },
-                    { id: 'rating', label: tx(language, "Top Rated", "Rating Top"), icon: <EmojiStarBurst size={13} /> },
-                    { id: 'followers', label: tx(language, "Popular", "Terpopuler"), icon: <EmojiFireAura size={13} /> },
-                    { id: 'ongoing', label: tx(language, "Ongoing", "Tayang"), icon: <EmojiRetroBroadcastTv size={13} /> },
-                  ] as const
-                ).map((sOpt) => (
+            return (
+              <div ref={filterMenuRef} className="grid grid-cols-2 gap-2 relative">
+                {/* Zone Dropdown */}
+                <div className="relative">
                   <button
-                    key={sOpt.id}
                     type="button"
                     data-sfx="regular"
-                    onClick={() => setSortMode(sOpt.id)}
-                    className={`min-h-[34px] px-2.5 rounded-lg text-[11px] font-bold whitespace-nowrap border flex items-center justify-center gap-1.5 cursor-pointer ${
-                      sortMode === sOpt.id
-                        ? 'bg-[#221638] border-[#f472b6] text-[#fbcfe8]'
-                        : 'bg-[#070d1a] border-[#182844] text-slate-400'
+                    data-testid="series_zone_dropdown"
+                    aria-haspopup="listbox"
+                    aria-expanded={openMenu === 'zone'}
+                    onClick={() => setOpenMenu((prev) => (prev === 'zone' ? null : 'zone'))}
+                    className={`w-full min-h-[42px] px-3 rounded-xl text-xs font-bold border-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                      openMenu === 'zone' || zoneFilter !== 'all'
+                        ? 'bg-[#132c47] border-[#38bdf8] text-[#7dd3fc]'
+                        : 'bg-[#0a1222] border-[#1d2c46] text-slate-200'
                     }`}
                   >
-                    {sOpt.icon}
-                    <span>{sOpt.label}</span>
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">{selectedZone.icon}</span>
+                      <span className="truncate">{selectedZone.label}</span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                        openMenu === 'zone' ? 'rotate-180' : ''
+                      }`}
+                    />
                   </button>
-                ))}
+
+                  {openMenu === 'zone' && (
+                    <div
+                      role="listbox"
+                      aria-label={tx(language, "Zone filter", "Filter zona")}
+                      className="absolute left-0 right-0 mt-1.5 z-30 rounded-xl bg-[#0a1222] border-2 border-[#2596be]/70 shadow-2xl py-1 max-h-72 overflow-y-auto"
+                    >
+                      {zoneOptions.map((opt) => {
+                        const active = zoneFilter === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            data-sfx="regular"
+                            onClick={() => {
+                              setZoneFilter(opt.id);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 text-left cursor-pointer ${
+                              active
+                                ? 'bg-[#132c47] text-[#7dd3fc]'
+                                : 'text-slate-200 hover:bg-[#111c33]'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="shrink-0">{opt.icon}</span>
+                              <span className="truncate">{opt.label}</span>
+                            </span>
+                            {active && <Check className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Sort Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    data-sfx="regular"
+                    data-testid="series_sort_dropdown"
+                    aria-haspopup="listbox"
+                    aria-expanded={openMenu === 'sort'}
+                    onClick={() => setOpenMenu((prev) => (prev === 'sort' ? null : 'sort'))}
+                    className={`w-full min-h-[42px] px-3 rounded-xl text-xs font-bold border-2 flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                      openMenu === 'sort' || sortMode !== 'updated'
+                        ? 'bg-[#221638] border-[#f472b6] text-[#fbcfe8]'
+                        : 'bg-[#0a1222] border-[#1d2c46] text-slate-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span className="shrink-0">{selectedSort.icon}</span>
+                      <span className="truncate">{selectedSort.label}</span>
+                    </span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                        openMenu === 'sort' ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {openMenu === 'sort' && (
+                    <div
+                      role="listbox"
+                      aria-label={tx(language, "Sort order", "Urutkan")}
+                      className="absolute left-0 right-0 mt-1.5 z-30 rounded-xl bg-[#0a1222] border-2 border-[#f472b6]/70 shadow-2xl py-1"
+                    >
+                      {sortOptions.map((opt) => {
+                        const active = sortMode === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            role="option"
+                            aria-selected={active}
+                            data-sfx="regular"
+                            onClick={() => {
+                              setSortMode(opt.id);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full min-h-[40px] px-3 py-2 text-xs font-bold flex items-center justify-between gap-2 text-left cursor-pointer ${
+                              active
+                                ? 'bg-[#221638] text-[#fbcfe8]'
+                                : 'text-slate-200 hover:bg-[#111c33]'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="shrink-0">{opt.icon}</span>
+                              <span className="truncate">{opt.label}</span>
+                            </span>
+                            {active && <Check className="w-3.5 h-3.5 text-[#f472b6] shrink-0" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ) : (
+            );
+          })() : (
             <div className="w-full grid grid-cols-2 sm:grid-cols-5 gap-1.5">
               {(['all', 'watching', 'plan_to_watch', 'completed', 'dropped'] as const).map((st) => {
                 const count = st === 'all' ? watchlistItems.length : watchlistSummary.byStatus[st];
@@ -711,10 +794,6 @@ export const SeriesHubPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-[#00040C]">
               {displayedSeries.map((ser) => {
                 const wlStatus = watchlistStatusBySeriesId.get(ser.id);
-                const airDayLabel =
-                  typeof ser.releaseDayOfWeek === 'number'
-                    ? dayShortNames[ser.releaseDayOfWeek]
-                    : null;
 
                 return (
                   <article
@@ -734,11 +813,6 @@ export const SeriesHubPage: React.FC = () => {
                             S{ser.seasonsCount} • {ser.episodesCount} Ep
                           </span>
                         </span>
-                        {ser.status === 'ongoing' && (
-                          <span className="px-2 py-0.5 rounded bg-[#052e23] border border-emerald-500 text-emerald-300 text-[10px] font-black shrink-0">
-                            {airDayLabel ? airDayLabel : tx(language, "AIRING", "TAYANG")}
-                          </span>
-                        )}
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">

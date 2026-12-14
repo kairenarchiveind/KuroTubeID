@@ -60,7 +60,6 @@ const MONTHS_ID = [
 
 type CalendarViewMode = 'calendar' | 'program';
 type ScheduleFilterMode = 'all' | 'anime' | 'music' | 'reminded';
-type TimeSlotFilter = 'all' | 'day' | 'night';
 
 function isNightHour(localTimeLabel: string): boolean {
   const hourStr = localTimeLabel.split(/[:.]/)[0];
@@ -149,7 +148,6 @@ export const ReleaseCalendarPage: React.FC = () => {
   );
   const [viewMode, setViewMode] = useState<CalendarViewMode>('calendar');
   const [filterMode, setFilterMode] = useState<ScheduleFilterMode>('all');
-  const [timeSlotFilter, setTimeSlotFilter] = useState<TimeSlotFilter>('all');
   const [todayDay, setTodayDay] = useState<number>(() => new Date().getDay());
   const [timezoneName, setTimezoneName] = useState<string>(() => {
     try {
@@ -239,11 +237,9 @@ export const ReleaseCalendarPage: React.FC = () => {
       if (filterMode === 'anime' && item.schedule.zone !== 'anime') return false;
       if (filterMode === 'music' && item.schedule.zone !== 'music') return false;
       if (filterMode === 'reminded' && !item.hasReminder) return false;
-      if (timeSlotFilter === 'night' && !isNightHour(item.localTimeLabel)) return false;
-      if (timeSlotFilter === 'day' && isNightHour(item.localTimeLabel)) return false;
       return true;
     });
-  }, [items, filterMode, timeSlotFilter]);
+  }, [items, filterMode]);
 
   const dayItems = useMemo(
     () => filteredItems.filter((item) => item.localDayOfWeek === selectedDay),
@@ -677,17 +673,10 @@ export const ReleaseCalendarPage: React.FC = () => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1">
+                <div className="flex-1 min-w-0 flex items-center justify-center text-center">
                   <div className="text-base sm:text-xl font-black tracking-wide text-amber-100 flex items-center justify-center">
                     <span className="truncate">
                       {monthNames[viewMonthDate.getMonth()]} {viewMonthDate.getFullYear()}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-center">
-                    <span className="text-[10px] font-bold text-slate-300">
-                      {dayItems.length > 0
-                        ? txf(language, "releases", "{dayItemsCount} Tayangan • {value2}", { dayItemsCount: dayItems.length, value2: dayNames[selectedDay] })
-                        : tx(language, "Classic Broadcast Almanac", "Jadwal Tayang Klasik")}
                     </span>
                   </div>
                 </div>
@@ -939,32 +928,6 @@ export const ReleaseCalendarPage: React.FC = () => {
                     <span className="truncate">{tx(language, "Next", "Besok")}</span>
                     <ChevronRight className="w-3.5 h-3.5 shrink-0" />
                   </button>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5 w-full">
-                  {(
-                    [
-                      { id: 'all', label: tx(language, "All Hours", "Semua Jam"), icon: <EmojiSparkleCluster size={13} /> },
-                      { id: 'day', label: tx(language, "Daytime", "Siang"), icon: <EmojiSunDay size={13} /> },
-                      { id: 'night', label: tx(language, "Night", "Malam"), icon: <EmojiMoonNight size={13} /> },
-                    ] as const
-                  ).map((ts) => (
-                    <button
-                      key={ts.id}
-                      type="button"
-                      data-sfx="regular"
-                      onClick={() => setTimeSlotFilter(ts.id)}
-                      className="min-h-[36px] px-2 rounded-lg text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
-                      style={{
-                        backgroundColor: timeSlotFilter === ts.id ? '#241838' : '#0f1626',
-                        border: timeSlotFilter === ts.id ? '1.5px solid #f472b6' : '1px solid #24334f',
-                        color: timeSlotFilter === ts.id ? '#fbcfe8' : '#94a3b8',
-                      }}
-                    >
-                      {ts.icon}
-                      <span>{ts.label}</span>
-                    </button>
-                  ))}
                 </div>
               </div>
             </div>
