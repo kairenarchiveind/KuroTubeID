@@ -2,11 +2,15 @@ import React from 'react';
 import { AuthUser } from '../../services';
 import { useGamificationStore } from '../../store/useGamificationStore';
 import { useAppStore } from '../../store/useAppStore';
-import { getLevelConfig } from '../../services/gamificationCatalog';
+import {
+  getLevelConfig,
+  getLocalizedAchievementMeta,
+  getLocalizedLevelMeta,
+} from '../../services/gamificationCatalog';
 import { getAvatarFrameVisual, getProfileThemeVisual } from '../../services/shopCosmeticStyles';
 import { BadgeIcon } from '../gamification/BadgeIcon';
 import { FrameCraftOverlaySvg } from '../gamification/CosmeticVisualPrimitives';
-import { tx, txf } from '../../i18n';
+import { getLocaleCatalogs, normalizeLanguage, tx, txf } from '../../i18n';
 
 interface KuroProfileCardProps {
   currentUser: AuthUser | null;
@@ -18,7 +22,6 @@ const KuroProfileCardInner: React.FC<KuroProfileCardProps> = ({
   onNavigateChannel,
 }) => {
   const language = useAppStore((s) => s.language);
-  const isId = language === 'id';
 
   const profile = useGamificationStore((s) => s.profile);
   const achievements = useGamificationStore((s) => s.achievements);
@@ -101,7 +104,7 @@ const KuroProfileCardInner: React.FC<KuroProfileCardProps> = ({
                       backgroundColor: `${themeVisual.accentHex}18`,
                     }}
                   >
-                    {themeVisual.biomeSlug}
+                    {(getLocaleCatalogs(normalizeLanguage(language)).themeBiomes as Record<string, { name: string; region: string }>)?.[themeVisual.biomeSlug]?.name || themeVisual.biomeSlug}
                   </span>
                 )}
               </div>
@@ -109,7 +112,7 @@ const KuroProfileCardInner: React.FC<KuroProfileCardProps> = ({
               {showcasedBadges.length > 0 && (
                 <div className="flex items-center gap-1.5 mt-2">
                   {showcasedBadges.map((b) => (
-                    <div key={b.id} title={isId ? b.titleId : b.title}>
+                    <div key={b.id} title={getLocalizedAchievementMeta(b, language).title}>
                       <BadgeIcon iconKey={b.iconKey} rarity={b.rarity} unlocked size={13} className="!rounded-lg" />
                     </div>
                   ))}
@@ -124,7 +127,7 @@ const KuroProfileCardInner: React.FC<KuroProfileCardProps> = ({
               {tx(language, "Level Tier", "Peringkat Level")}
             </span>
             <span className="text-xs font-black text-amber-300 truncate">
-              {isId ? currentCfg.nameId : currentCfg.name}
+              {getLocalizedLevelMeta(currentCfg, language).name}
             </span>
           </div>
 

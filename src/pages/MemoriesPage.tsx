@@ -28,25 +28,30 @@ import { useToastStore } from '../store/useToastStore';
 import { Language, MascotExpression, MemoriesFeedResult, MemoryDayGroup, MemoryItemKind } from '../types';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { TakoMascot } from '../components/mascot/TakoMascot';
-import { enSeed, getIntlLocale, tx, useT } from '../i18n';
+import { getIntlLocale, getLocaleUi, tx, useT, type LocaleBundle } from '../i18n';
 
-const COMMON_TIMEZONES: Array<{ id: string; enLabel: string; idLabel: string }> = [
-  { id: 'Asia/Jakarta', enLabel: enSeed.ui.memoriesTimezones['Asia/Jakarta'], idLabel: 'Jakarta (WIB)' },
-  { id: 'Asia/Makassar', enLabel: enSeed.ui.memoriesTimezones['Asia/Makassar'], idLabel: 'Makassar (WITA)' },
-  { id: 'Asia/Jayapura', enLabel: enSeed.ui.memoriesTimezones['Asia/Jayapura'], idLabel: 'Jayapura (WIT)' },
-  { id: 'Asia/Singapore', enLabel: enSeed.ui.memoriesTimezones['Asia/Singapore'], idLabel: 'Singapura (SGT)' },
-  { id: 'Asia/Tokyo', enLabel: enSeed.ui.memoriesTimezones['Asia/Tokyo'], idLabel: 'Tokyo (JST)' },
-  { id: 'America/Los_Angeles', enLabel: enSeed.ui.memoriesTimezones['America/Los_Angeles'], idLabel: 'Los Angeles (PT)' },
-  { id: 'America/New_York', enLabel: enSeed.ui.memoriesTimezones['America/New_York'], idLabel: 'New York (ET)' },
-  { id: 'Europe/London', enLabel: enSeed.ui.memoriesTimezones['Europe/London'], idLabel: 'London (UK)' },
-  { id: 'UTC', enLabel: enSeed.ui.memoriesTimezones.UTC, idLabel: 'UTC' },
+const COMMON_TIMEZONES: Array<{
+  id: keyof LocaleBundle['ui']['memoriesTimezones'];
+  idLabel: string;
+}> = [
+  { id: 'Asia/Jakarta', idLabel: 'Jakarta (WIB)' },
+  { id: 'Asia/Makassar', idLabel: 'Makassar (WITA)' },
+  { id: 'Asia/Jayapura', idLabel: 'Jayapura (WIT)' },
+  { id: 'Asia/Singapore', idLabel: 'Singapura (SGT)' },
+  { id: 'Asia/Tokyo', idLabel: 'Tokyo (JST)' },
+  { id: 'America/Los_Angeles', idLabel: 'Los Angeles (PT)' },
+  { id: 'America/New_York', idLabel: 'New York (ET)' },
+  { id: 'Europe/London', idLabel: 'London (UK)' },
+  { id: 'UTC', idLabel: 'UTC' },
 ];
 
 type MemoryFilterTab = 'all' | 'history' | 'clip' | 'achievement';
 
 function formatTimeZoneOptionLabel(tz: string, language: Language): string {
   const known = COMMON_TIMEZONES.find((item) => item.id === tz);
-  if (known) return tx(language, known.enLabel, known.idLabel);
+  if (known) {
+    return getLocaleUi(language).memoriesTimezones[known.id];
+  }
   const city = tz.includes('/') ? tz.split('/').pop()?.replace(/_/g, ' ') || tz : tz;
   return city;
 }
@@ -154,7 +159,7 @@ export const MemoriesPage: React.FC = () => {
 
   const monthDayLabel = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language === 'id' ? 'id-ID' : 'en-US', {
+      return new Intl.DateTimeFormat(getIntlLocale(language), {
         timeZone: timezone,
         day: 'numeric',
         month: 'long',
@@ -166,7 +171,7 @@ export const MemoriesPage: React.FC = () => {
 
   const weekdayLabel = useMemo(() => {
     try {
-      return new Intl.DateTimeFormat(language === 'id' ? 'id-ID' : 'en-US', {
+      return new Intl.DateTimeFormat(getIntlLocale(language), {
         timeZone: timezone,
         weekday: 'long',
       }).format(new Date(targetNowMs));

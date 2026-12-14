@@ -1,4 +1,5 @@
-import { ShopCategory } from '../types';
+import { Language, ShopCategory } from '../types';
+import { getLocaleCatalogs, normalizeLanguage } from '../i18n';
 import { enSeed } from '../i18n/locales/en';
 
 export const SHOP_CAROUSEL_INTERVAL_MS = 3000;
@@ -106,4 +107,17 @@ export function getSlideIndexFromTrackSlot(trackSlot: number): number {
 
 export function getNextLeftwardTrackSlot(currentSlot: number): number {
   return currentSlot >= SHOP_CAROUSEL_SLIDES.length ? 1 : currentSlot + 1;
+}
+
+export function getLocalizedShopCarouselSlide(
+  slide: ShopCarouselSlideDef,
+  language?: Language | string | null
+): { title: string; subtitle: string; badge: string } {
+  const norm = normalizeLanguage(language);
+  const loc = getLocaleCatalogs(norm).shopCarousel?.[slide.category];
+  return {
+    title: loc?.title || slide.titleEn,
+    subtitle: loc?.subtitle || slide.subtitleEn,
+    badge: loc?.badge || slide.badgeEn,
+  };
 }

@@ -17,6 +17,7 @@ export interface DuetBrowserSupport {
   hasMediaRecorder: boolean;
   hasCanvasCaptureStream: boolean;
   preferredMimeType: string;
+  reasonKey?: 'noMediaDevices' | 'noMediaRecorder' | 'noCaptureStream';
   reasonId?: string;
   reasonEn?: string;
 }
@@ -49,6 +50,13 @@ export function checkDuetBrowserSupport(): DuetBrowserSupport {
     hasMediaRecorder,
     hasCanvasCaptureStream,
     preferredMimeType,
+    reasonKey: supported
+      ? undefined
+      : !hasMediaDevices
+      ? 'noMediaDevices'
+      : !hasMediaRecorder
+      ? 'noMediaRecorder'
+      : 'noCaptureStream',
     reasonId: supported
       ? undefined
       : !hasMediaDevices

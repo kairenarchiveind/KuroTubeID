@@ -34,7 +34,7 @@ import {
   EmojiCrownGold,
   EmojiStarBurst,
 } from '../components/common/KuroCustomEmojis';
-import { tx, txf } from '../i18n';
+import { getLocaleIntlTag, tx, txf } from '../i18n';
 
 const resolveSafeCover = (url?: string): string => {
   if (!url || url === './KuroCon.png') return './thumbnails/banner_1.jpg';
@@ -51,7 +51,6 @@ export const SeriesDetailPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
 
   const [bundle, setBundle] = useState<SeriesDetailBundle | null>(null);
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>('');
@@ -575,10 +574,10 @@ export const SeriesDetailPage: React.FC = () => {
                             <span>
                               {tx(language, "Release:", "Rilis:")}{' '}
                               {new Date(ep.releaseDate || ep.createdAt).toLocaleDateString(
-                                isId ? 'id-ID' : 'en-US'
+                                getLocaleIntlTag(language)
                               )}
                             </span>
-                            {pct > 0 && !watched && <span>• Progres {pct}%</span>}
+                            {pct > 0 && !watched && <span>• {tx(language, 'Progress', 'Progres')} {pct}%</span>}
                           </div>
                         </div>
                       </div>

@@ -22,7 +22,7 @@ import {
   resolveEffectiveDownloadQuality,
   useSettingsState,
 } from '../services/settingsService';
-import { enSeed, localizeRelativeTime, useT } from '../i18n';
+import { getLocaleUi, localizeRelativeTime, useT, type LocaleBundle } from '../i18n';
 
 export interface OfflineVideoItem {
   id: string;
@@ -119,11 +119,14 @@ const INITIAL_OFFLINE_VIDEOS: OfflineVideoItem[] = [
   },
 ];
 
-const DOWNLOAD_FILTER_TABS = [
-  { id: 'all' as const, labelId: 'Semua', labelEn: enSeed.ui.downloadFilterTabs.all },
-  { id: 'anime' as const, labelId: 'Anime', labelEn: enSeed.ui.downloadFilterTabs.anime },
-  { id: 'original' as const, labelId: 'Original', labelEn: enSeed.ui.downloadFilterTabs.original },
-  { id: 'mv' as const, labelId: 'MV & Musik', labelEn: enSeed.ui.downloadFilterTabs.mv },
+const DOWNLOAD_FILTER_TABS: Array<{
+  id: keyof LocaleBundle['ui']['downloadFilterTabs'];
+  labelId: string;
+}> = [
+  { id: 'all', labelId: 'Semua' },
+  { id: 'anime', labelId: 'Anime' },
+  { id: 'original', labelId: 'Original' },
+  { id: 'mv', labelId: 'MV & Musik' },
 ];
 
 const STORAGE_KEY = 'kurotube_offline_downloads';
@@ -429,7 +432,9 @@ const DownloadsPageInner: React.FC = () => {
                       isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
                     }`}
                   />
-                  <span className="relative z-10">{t(tab.labelEn, tab.labelId)}</span>
+                  <span className="relative z-10">
+                    {getLocaleUi(language).downloadFilterTabs[tab.id]}
+                  </span>
                 </button>
               );
             })}

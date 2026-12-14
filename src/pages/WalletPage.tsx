@@ -5,13 +5,16 @@ import { CoinIcon } from '../components/icons/KuroIcons';
 import { Modal } from '../components/common/Overlays';
 import { useAppStore } from '../store/useAppStore';
 import { useGamificationStore } from '../store/useGamificationStore';
-import { getTranslation, tx } from '../i18n';
+import { getIntlLocale, getTranslation, tx } from '../i18n';
 import { authService } from '../services';
-import { getLevelConfig } from '../services/gamificationCatalog';
+import {
+  getLevelConfig,
+  getLocalizedMissionMeta,
+  getLocalizedShopItemMeta,
+} from '../services/gamificationCatalog';
 import { useDebounce } from '../hooks/useDebounce';
 import { useWindowedItems } from '../components/common/WindowedList';
 import { CoinExpLedgerDoc } from '../types';
-import { UserLevelBadge } from '../components/gamification/UserLevelBadge';
 import { AnimatedTabContent } from '../components/common/MotionPrimitives';
 import { useAppReducedMotion } from '../config/transitions';
 
@@ -29,7 +32,7 @@ const formatCounterNumber = (
   decimals: number,
   prefix: string,
   suffix: string,
-  locale: 'id-ID' | 'en-US'
+  locale: string
 ) =>
   `${prefix}${val.toLocaleString(locale, {
     minimumFractionDigits: decimals,
@@ -45,7 +48,7 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = React.memo(({
   suffix = '',
 }) => {
   const language = useAppStore((s) => s.language);
-  const locale = language === 'en' ? 'en-US' : 'id-ID';
+  const locale = getIntlLocale(language);
   const spanRef = useRef<HTMLSpanElement | null>(null);
   const prevValueRef = useRef<number>(value);
   const animFrameRef = useRef<number | null>(null);
@@ -102,10 +105,52 @@ export const WalletPage: React.FC = React.memo(() => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const t = useMemo(() => getTranslation(language), [language]);
-  const isId = language === 'id';
 
   const currentUser = authService.getCurrentUser();
-  const { profile, ledger, refresh } = useGamificationStore();
+  const { profile, ledger, missions, shopItems, refresh } = useGamificationStore();
+
+  const missionByTitleEn = useMemo(
+    () => new Map(missions.map((m) => [m.title, m])),
+    [missions]
+  );
+  const shopItemByNameEn = useMemo(
+    () => new Map(shopItems.map((it) => [it.name, it])),
+    [shopItems]
+  );
+
+  const getLocalizedLedgerTitle = (entry: CoinExpLedgerDoc): string => {
+    if (entry.action === 'daily_checkin') {
+      const m = entry.title.match(/Day\s+(\d+)/i);
+      const dayNum = m?.[1] || '';
+      return dayNum
+        ? `${tx(language, 'Daily Check-In', 'Check-In Harian')} • ${dayNum}`
+        : tx(language, 'Daily Check-In', 'Check-In Harian');
+    }
+    if (entry.action === 'mission_claim' && entry.title.startsWith('Mission Claimed: ')) {
+      const rawTitle = entry.title.slice('Mission Claimed: '.length);
+      const matched = missionByTitleEn.get(rawTitle);
+      const locTitle = matched ? getLocalizedMissionMeta(matched, language).title : rawTitle;
+      return `${tx(language, 'Claimed', 'Diklaim')}: ${locTitle}`;
+    }
+    if (entry.action === 'shop_purchase' && entry.title.startsWith('Purchased: ')) {
+      const rawName = entry.title.slice('Purchased: '.length);
+      const matched = shopItemByNameEn.get(rawName);
+      return matched ? getLocalizedShopItemMeta(matched, language).name : rawName;
+    }
+    if (entry.action === 'use_consumable' && entry.title.startsWith('Activated: ')) {
+      const rawName = entry.title.slice('Activated: '.length);
+      const matched = shopItemByNameEn.get(rawName);
+      return matched ? getLocalizedShopItemMeta(matched, language).name : rawName;
+    }
+    if (entry.action === 'comment') return tx(language, 'Post Comment', 'Kirim Komentar');
+    if (entry.action === 'upload') return tx(language, 'Upload Video', 'Unggah Video');
+    if (entry.action === 'follow_channel') return tx(language, 'Follow Channel', 'Ikuti Kanal');
+    if (entry.action === 'share_video') return tx(language, 'Share Video', 'Bagikan Video');
+    if (entry.action === 'watch_video' || entry.action === 'watch_minute') {
+      return tx(language, 'Watch Videos', 'Tonton Video');
+    }
+    return entry.title;
+  };
 
   useEffect(() => {
     refresh();
@@ -172,7 +217,6 @@ export const WalletPage: React.FC = React.memo(() => {
             <span className="text-xs sm:text-sm text-cyan-50 font-semibold tracking-wide">
               {t.kuroCoin.totalCoins}
             </span>
-            <UserLevelBadge level={profile?.level ?? 0} language={language} size="xs" />
           </div>
 
           <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
@@ -214,7 +258,7 @@ export const WalletPage: React.FC = React.memo(() => {
                 {t.kuroCoin.withdrawableBalance}
               </div>
               <div className="text-base sm:text-lg font-bold text-white mt-0.5">
-                <AnimatedCounter value={profile?.lifetimeCoinsEarned ?? 0} decimals={0} /> Coins
+                <AnimatedCounter value={profile?.lifetimeCoinsEarned ?? 0} decimals={0} /> {tx(language, 'Coins', 'Koin')}
               </div>
             </div>
             <div>
@@ -222,7 +266,7 @@ export const WalletPage: React.FC = React.memo(() => {
                 {t.kuroCoin.balanceUnderReview}
               </div>
               <div className="text-base sm:text-lg font-bold text-white mt-0.5">
-                <AnimatedCounter value={profile?.lifetimeCoinsSpent ?? 0} decimals={0} /> Coins
+                <AnimatedCounter value={profile?.lifetimeCoinsSpent ?? 0} decimals={0} /> {tx(language, 'Coins', 'Koin')}
               </div>
             </div>
           </div>
@@ -303,13 +347,13 @@ export const WalletPage: React.FC = React.memo(() => {
               <span className="text-[10px] text-slate-400 font-bold uppercase block">
                 {t.kuroCoin.income}
               </span>
-              <span className="font-black text-sm text-[#38bdf8]">+{periodCoinsIn} Coins</span>
+              <span className="font-black text-sm text-[#38bdf8]">+{periodCoinsIn} {tx(language, 'Coins', 'Koin')}</span>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0e121a] border border-[#242e44]">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">
                 {t.kuroCoin.expenditure}
               </span>
-              <span className="font-black text-sm text-rose-400">-{periodCoinsOut} Coins</span>
+              <span className="font-black text-sm text-rose-400">-{periodCoinsOut} {tx(language, 'Coins', 'Koin')}</span>
             </div>
             <div className="p-2.5 rounded-xl bg-[#0e121a] border border-[#242e44]">
               <span className="text-[10px] text-slate-400 font-bold uppercase block">EXP</span>
@@ -384,7 +428,7 @@ export const WalletPage: React.FC = React.memo(() => {
                   <tr className="bg-[#0e121a] text-slate-400 border-b border-[#242e44] uppercase font-bold text-[10px]">
                     <th className="py-2.5 px-3">{tx(language, "Date", "Waktu")}</th>
                     <th className="py-2.5 px-3">{tx(language, "Activity", "Aktivitas")}</th>
-                    <th className="py-2.5 px-3 text-right">Coins</th>
+                    <th className="py-2.5 px-3 text-right">{tx(language, 'Coins', 'Koin')}</th>
                     <th className="py-2.5 px-3 text-right">EXP</th>
                   </tr>
                 </thead>
@@ -400,7 +444,7 @@ export const WalletPage: React.FC = React.memo(() => {
                         {entry.createdAt.slice(0, 16).replace('T', ' ')}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-white">
-                        {isId ? entry.titleId : entry.title}
+                        {getLocalizedLedgerTitle(entry)}
                       </td>
                       <td
                         className={`py-2.5 px-3 text-right font-black whitespace-nowrap ${
@@ -431,7 +475,7 @@ export const WalletPage: React.FC = React.memo(() => {
                   >
                     <div className="min-w-0">
                       <div className="text-xs sm:text-sm font-bold text-white truncate">
-                        {isId ? entry.titleId : entry.title}
+                        {getLocalizedLedgerTitle(entry)}
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2">
                         <span className="font-mono">{entry.createdAt.slice(0, 16).replace('T', ' ')}</span>
@@ -442,8 +486,8 @@ export const WalletPage: React.FC = React.memo(() => {
                     <div className="text-right shrink-0">
                       <div className={`text-xs sm:text-sm font-black ${isCredit ? 'text-[#38bdf8]' : 'text-rose-400'}`}>
                         {entry.coinDelta !== 0
-                          ? `${isCredit ? '+' : ''}${entry.coinDelta} Coins`
-                          : '0 Coins'}
+                          ? `${isCredit ? '+' : ''}${entry.coinDelta} ${tx(language, 'Coins', 'Koin')}`
+                          : `0 ${tx(language, 'Coins', 'Koin')}`}
                       </div>
                       {entry.expDelta > 0 && (
                         <div className="text-[10px] font-bold text-emerald-400">+{entry.expDelta} EXP</div>
@@ -482,7 +526,7 @@ export const WalletPage: React.FC = React.memo(() => {
               <div className="flex justify-between gap-2">
                 <span className="text-slate-400">{tx(language, "Title", "Aktivitas")}:</span>
                 <span className="font-bold text-white text-right">
-                  {isId ? selectedEntry.titleId : selectedEntry.title}
+                  {getLocalizedLedgerTitle(selectedEntry)}
                 </span>
               </div>
               <div className="flex justify-between gap-2">

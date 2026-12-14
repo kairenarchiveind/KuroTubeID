@@ -48,7 +48,7 @@ import {
   SubscriptionCategory,
   SubscriptionNotificationLevel,
 } from '../services/subscriptionCategoryService';
-import { enSeed, useT, tx, txf } from '../i18n';
+import { enSeed, getLocaleIntlTag, getLocaleUi, useT, tx, txf } from '../i18n';
 import { useToastStore } from '../store/useToastStore';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { soundManager } from '../services/soundManager';
@@ -124,13 +124,13 @@ interface VideoSample {
 
 type ChannelTabId = 'beranda' | 'video' | 'short' | 'live' | 'playlist' | 'postingan';
 
-const CHANNEL_TABS: { id: ChannelTabId; enLabel: string; idLabel: string }[] = [
-  { id: 'beranda', enLabel: enSeed.ui.channelTabs.beranda, idLabel: 'Beranda' },
-  { id: 'video', enLabel: enSeed.ui.channelTabs.video, idLabel: 'Video' },
-  { id: 'short', enLabel: enSeed.ui.channelTabs.short, idLabel: 'Short' },
-  { id: 'live', enLabel: enSeed.ui.channelTabs.live, idLabel: 'Live' },
-  { id: 'playlist', enLabel: enSeed.ui.channelTabs.playlist, idLabel: 'Playlist' },
-  { id: 'postingan', enLabel: enSeed.ui.channelTabs.postingan, idLabel: 'Postingan' },
+const CHANNEL_TABS: { id: ChannelTabId; uiKey: 'home' | 'video' | 'short' | 'live' | 'playlist' | 'posts'; enLabel: string; idLabel: string }[] = [
+  { id: 'beranda', uiKey: 'home', enLabel: enSeed.ui.channelTabs.home, idLabel: 'Beranda' },
+  { id: 'video', uiKey: 'video', enLabel: enSeed.ui.channelTabs.video, idLabel: 'Video' },
+  { id: 'short', uiKey: 'short', enLabel: enSeed.ui.channelTabs.short, idLabel: 'Short' },
+  { id: 'live', uiKey: 'live', enLabel: enSeed.ui.channelTabs.live, idLabel: 'Live' },
+  { id: 'playlist', uiKey: 'playlist', enLabel: enSeed.ui.channelTabs.playlist, idLabel: 'Playlist' },
+  { id: 'postingan', uiKey: 'posts', enLabel: enSeed.ui.channelTabs.posts, idLabel: 'Postingan' },
 ];
 
 const DEFAULT_BANNER = './thumbnails/ch_banner_1.jpg';
@@ -331,7 +331,7 @@ const ChannelDetailPageInner: React.FC = () => {
                   id: item.id,
                   title: item.title,
                   channelName: item.channelName,
-                  views: `${viewsNum.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}`,
+                  views: `${viewsNum.toLocaleString(getLocaleIntlTag(language))}`,
                   viewsNum,
                   commentsFormatted: formatCompactMetric(commentsNum),
                   commentsNum,
@@ -791,7 +791,7 @@ const ChannelDetailPageInner: React.FC = () => {
                   const def = DEFAULT_ACHIEVEMENTS.find((a) => a.id === bid);
                   if (!def) return null;
                   return (
-                    <span key={bid} title={language === 'id' ? def.titleId : def.title}>
+                    <span key={bid} title={tx(language, def.title, def.titleId)}>
                       <BadgeIcon iconKey={def.iconKey} rarity={def.rarity} unlocked size={12} className="!rounded-md" />
                     </span>
                   );
@@ -989,7 +989,7 @@ const ChannelDetailPageInner: React.FC = () => {
                   isActive ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                <span className="truncate">{language === 'id' ? tab.idLabel : tab.enLabel}</span>
+                <span className="truncate">{getLocaleUi(language).channelTabs[tab.uiKey] || tab.enLabel}</span>
                 {isActive && (
                   <span
                     aria-hidden="true"

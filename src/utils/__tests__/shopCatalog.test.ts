@@ -203,7 +203,7 @@ describe('KuroShop Expanded Catalog Counts & Uniqueness', () => {
           itemId: item.id,
           category: item.category,
           previewToken: item.previewToken,
-          language: 'id',
+          language: 'en',
         })
       );
       assert.ok(html.length > 0, `Empty markup for ${item.id}`);

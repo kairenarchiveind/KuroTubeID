@@ -17,7 +17,7 @@ import { soundManager } from '../../services/soundManager';
 import { captureFlipRect } from '../../config/transitions';
 import { usePerformance } from '../../context/PerformanceContext';
 import { MoodIcon } from './MoodIcon';
-import { getMoodDefinition } from '../../services/moodService';
+import { getLocalizedMoodLabel, getMoodDefinition } from '../../services/moodService';
 import {
   evaluateSpoilerProtection,
   getSpoilerSettings,
@@ -34,6 +34,10 @@ import {
   resolveEffectivePlaybackQuality,
   useSettingsState,
 } from '../../services/settingsService';
+import {
+  claimExclusivePreviewVideo,
+  releaseExclusivePreviewVideo,
+} from '../../utils/videoCleanup';
 
 export interface VideoCardProps {
   video?: VideoItem;
@@ -93,6 +97,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
 }) => {
   const navigate = useNavigate();
   const language = useAppStore((state) => state.language);
+  const isIntroPlaying = useAppStore((state) => state.isIntroPlaying);
   const addToast = useToastStore((state) => state.addToast);
   const { previewQuality } = usePerformance();
   const { settings: userSettings } = useSettingsState();
@@ -266,6 +271,16 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
 
   const thumbBoxRef = useRef<HTMLDivElement | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const attachPreviewVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    const prev = previewVideoRef.current;
+    if (prev && prev !== el) {
+      releaseExclusivePreviewVideo(prev);
+    }
+    previewVideoRef.current = el;
+    if (el) {
+      claimExclusivePreviewVideo(el);
+    }
+  }, []);
   const hoverTimerRef = useRef<number | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const isTouchScrubbingRef = useRef(false);
@@ -309,30 +324,36 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
   useEffect(() => {
     return () => {
       clearHoverTimer();
-      const pv = previewVideoRef.current;
-      if (pv) {
-        try {
-          pv.pause();
-          pv.removeAttribute('src');
-          pv.load();
-        } catch {}
-      }
+      releaseExclusivePreviewVideo(previewVideoRef.current);
     };
   }, [clearHoverTimer]);
+
+  useEffect(() => {
+    if (isIntroPlaying && isLivePeek) {
+      setIsLivePeek(false);
+      setLiveSeconds(0);
+    }
+  }, [isIntroPlaying, isLivePeek]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        setIsLivePeek(false);
+        setLiveSeconds(0);
+        releaseExclusivePreviewVideo(previewVideoRef.current);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   useEffect(() => {
     if (isLivePeek) return;
     setLiveSeconds(0);
     setIsVideoReady(false);
     setPreviewVideoDuration(0);
-    const pv = previewVideoRef.current;
-    if (pv) {
-      try {
-        pv.pause();
-        pv.removeAttribute('src');
-        pv.load();
-      } catch {}
-    }
+    releaseExclusivePreviewVideo(previewVideoRef.current);
   }, [isLivePeek]);
 
   const claimPreview = useCallback(() => {
@@ -378,7 +399,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
   );
 
   useEffect(() => {
-    if (feedContext === 'other' || !feedAutoplayAllowed || isLoading || !video?.id) return;
+    if (isIntroPlaying || feedContext === 'other' || !feedAutoplayAllowed || isLoading || !video?.id) return;
     if (!video?.previewVideoUrl && !video?.videoUrl && !safeSpriteSrc) return;
     const el = thumbBoxRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -386,7 +407,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
     const obs = new IntersectionObserver(
       (entries) => {
         const visible = entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.7);
-        if (visible) {
+        if (visible && (typeof document === 'undefined' || document.visibilityState === 'visible')) {
           if (focusTimer === null) {
             focusTimer = window.setTimeout(() => {
               focusTimer = null;
@@ -411,18 +432,18 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
       if (focusTimer !== null) window.clearTimeout(focusTimer);
       obs.disconnect();
     };
-  }, [feedContext, feedAutoplayAllowed, isLoading, video?.id, video?.previewVideoUrl, video?.videoUrl, safeSpriteSrc, claimPreview]);
+  }, [isIntroPlaying, feedContext, feedAutoplayAllowed, isLoading, video?.id, video?.previewVideoUrl, video?.videoUrl, safeSpriteSrc, claimPreview]);
 
   const handleMouseEnter = useCallback(() => {
     clearHoverTimer();
-    if (previewQuality === 'off' || !feedAutoplayAllowed) return;
+    if (isIntroPlaying || previewQuality === 'off' || !feedAutoplayAllowed) return;
     if (!video?.previewVideoUrl && !video?.videoUrl && !safeSpriteSrc) return;
     hoverTimerRef.current = window.setTimeout(() => {
       claimPreview();
       setLiveSeconds(0);
       setIsLivePeek(true);
     }, 340);
-  }, [clearHoverTimer, claimPreview, previewQuality, feedAutoplayAllowed, video?.previewVideoUrl, video?.videoUrl, safeSpriteSrc]);
+  }, [clearHoverTimer, claimPreview, isIntroPlaying, previewQuality, feedAutoplayAllowed, video?.previewVideoUrl, video?.videoUrl, safeSpriteSrc]);
 
   const handleMouseLeave = useCallback(() => {
     clearHoverTimer();
@@ -642,6 +663,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
   const bgPosX = spriteCols > 1 ? (spriteCol / (spriteCols - 1)) * 100 : 0;
   const bgPosY = spriteRows > 1 ? (spriteRow / (spriteRows - 1)) * 100 : 0;
   const allowVideoPeek =
+    !isIntroPlaying &&
     previewQuality === 'full' &&
     !playbackPolicy.mutedFeedPreviewOnly &&
     !userSettings['data-saving'].dataSavingMode &&
@@ -736,7 +758,7 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
               className={`absolute top-2 left-2 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border backdrop-blur-sm pointer-events-none ${moodDef.badgeBgClass} ${moodDef.badgeBorderClass} ${moodDef.badgeTextClass}`}
             >
               <MoodIcon mood={moodDef.id} className="w-3 h-3" />
-              <span>{language === 'en' ? moodDef.labelEn : moodDef.labelId}</span>
+              <span>{getLocalizedMoodLabel(moodDef.id, language)}</span>
             </div>
           )}
 
@@ -775,13 +797,13 @@ export const VideoCard: React.FC<VideoCardProps> = React.memo(({
           {/* Live <video> Preview Layer during Live Peek (High/Max Quality tier only, synced 1:1 from 0s) */}
           {allowVideoPeek && (
             <video
-              ref={previewVideoRef}
+              ref={attachPreviewVideoRef}
               src={safePreviewSrc}
               autoPlay
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               onLoadedMetadata={(e) => {
                 const pv = e.currentTarget;
                 pv.playbackRate = 1.0;

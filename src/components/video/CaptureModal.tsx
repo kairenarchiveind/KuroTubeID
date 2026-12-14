@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Captions, Download, Film, Lock, Share2, X } from 'lucide-react';
 import { Language, VideoItem } from '../../types';
 import { formatPlaybackTime } from '../../hooks/usePlaybackPosition';
@@ -19,6 +19,7 @@ import {
 import { soundManager } from '../../services/soundManager';
 import { useSettingsState } from '../../services/settingsService';
 import { applyImageWatermarkToBlob } from '../../utils/watermarkHelper';
+import { releaseMediaElement } from '../../utils/videoCleanup';
 import { tx, txf } from '../../i18n';
 
 interface CaptureModalProps {
@@ -45,7 +46,6 @@ export const CaptureModal: React.FC<CaptureModalProps> = ({
   const watermarkPlacement = settings['other-settings'].imageWatermarkPlacement;
   const quickShareEnabled = settings['other-settings'].screenshotQuickSharing;
   const allowCapture = video.allowCapture !== false;
-  const isEn = language === 'en';
 
   const [tab, setTab] = useState<'frame' | 'loop'>('frame');
   const [frameFormat, setFrameFormat] = useState<FrameCaptureFormat>('image/png');
@@ -58,6 +58,13 @@ export const CaptureModal: React.FC<CaptureModalProps> = ({
   const [recording, setRecording] = useState(false);
   const [recordProgress, setRecordProgress] = useState(0);
   const [loopResult, setLoopResult] = useState<LoopCaptureResult | null>(null);
+  const loopVideoRef = useRef<HTMLVideoElement | null>(null);
+  const attachLoopVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (loopVideoRef.current && loopVideoRef.current !== el) {
+      releaseMediaElement(loopVideoRef.current);
+    }
+    loopVideoRef.current = el;
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -407,6 +414,7 @@ export const CaptureModal: React.FC<CaptureModalProps> = ({
                 {loopResult && (
                   <div className="space-y-2">
                     <video
+                      ref={attachLoopVideoRef}
                       src={loopResult.url}
                       controls
                       autoPlay

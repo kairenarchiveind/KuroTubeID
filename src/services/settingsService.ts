@@ -22,7 +22,7 @@ import { useAppStore } from '../store/useAppStore';
 import { logger } from '../utils/logger';
 import { checkAntiHarassmentPermission, AntiHarassmentAction, AntiHarassmentCheckResult } from './policy';
 import { saveSubtitleReadabilityPrefs } from './accessibilityTracksService';
-import { getLocaleNative, isSupportedLanguage, normalizeLanguage } from '../i18n/localeRegistry';
+import { getLocaleNative, isRtlLanguage, isSupportedLanguage, normalizeLanguage } from '../i18n/localeRegistry';
 import type { Language } from '../types';
 
 const CACHE_PREFIX = 'kurotube_settings_cache_v1_';
@@ -180,7 +180,7 @@ export function applyVisualTokensToDocument(
   const root = document.documentElement;
   const resolvedLang = normalizeLanguage(adv.language);
   root.lang = resolvedLang;
-  root.dir = resolvedLang === 'ar' ? 'rtl' : 'ltr';
+  root.dir = isRtlLanguage(resolvedLang) ? 'rtl' : 'ltr';
   try {
     const win = window as any;
     const nativeDict = JSON.stringify(getLocaleNative(resolvedLang));
@@ -532,7 +532,7 @@ function syncSharedStoresFromGroup(
         }
         if (typeof document !== 'undefined') {
           document.documentElement.lang = groupData.language;
-          document.documentElement.dir = groupData.language === 'ar' ? 'rtl' : 'ltr';
+          document.documentElement.dir = isRtlLanguage(groupData.language) ? 'rtl' : 'ltr';
         }
       }
       const nextReduced = groupData.motionMode !== 'full';

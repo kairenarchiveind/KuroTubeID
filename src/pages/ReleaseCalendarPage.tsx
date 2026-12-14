@@ -13,6 +13,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import {
+  formatReleaseCountdown,
   getWeeklySchedule,
   toggleEpisodeReminder,
   processDueEpisodeReminders,
@@ -37,7 +38,7 @@ import {
   EmojiSunDay,
   EmojiTicketStub,
 } from '../components/common/KuroCustomEmojis';
-import { enSeed, tx, txf } from '../i18n';
+import { getLocaleSeed, tx, txf } from '../i18n';
 
 const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 const DAYS_SHORT_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -138,7 +139,7 @@ export const ReleaseCalendarPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
+  const isId = false;
 
   const [nowDate, setNowDate] = useState<Date>(() => new Date());
   const [selectedDay, setSelectedDay] = useState<number>(() => new Date().getDay());
@@ -321,25 +322,26 @@ export const ReleaseCalendarPage: React.FC = () => {
     }
   };
 
-  const resetToToday = () => {
-    const fresh = new Date();
-    setNowDate(fresh);
-    setViewMonthDate(new Date(fresh.getFullYear(), fresh.getMonth(), 1));
-    setSelectedDateNum(fresh.getDate());
-    setSelectedDay(fresh.getDay());
-    setViewMode('calendar');
-  };
-
-  const dayNames = isId ? DAYS_ID : enSeed.calendar.daysEn;
-  const dayShortNames = isId ? DAYS_SHORT_ID : enSeed.calendar.daysShortEn;
-  const monthNames = isId ? MONTHS_ID : enSeed.calendar.monthsEn;
+  const cal = getLocaleSeed(language).calendar;
+  const dayNames = isId ? DAYS_ID : cal.daysEn;
+  const dayShortNames = isId ? DAYS_SHORT_ID : cal.daysShortEn;
+  const monthNames = isId ? MONTHS_ID : cal.monthsEn;
   const countryCode = resolveCountryFromTimezone(timezoneName);
   const locationCity = formatLocationCity(timezoneName);
   const clockInfo = formatLiveClock(nowDate);
+  const getLiveCountdown = (item: ScheduledReleaseItem) => {
+    const parsed = Date.parse(item.schedule.releaseAtIso);
+    const diffMs = Number.isFinite(parsed) ? parsed - nowDate.getTime() : item.countdownMs;
+    return {
+      diffMs,
+      text: formatReleaseCountdown(diffMs, language),
+    };
+  };
 
   const renderScheduleCard = (item: ScheduledReleaseItem) => {
     const { schedule } = item;
     const night = isNightHour(item.localTimeLabel);
+    const liveCountdown = getLiveCountdown(item);
 
     return (
       <article
@@ -382,14 +384,14 @@ export const ReleaseCalendarPage: React.FC = () => {
                 </span>
               )}
               <span
-                className={`px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 border ${
-                  item.countdownMs <= 0
+                className={`px-2 py-0.5 rounded-md text-[10px] font-bold inline-flex items-center gap-1 border tabular-nums ${
+                  liveCountdown.diffMs <= 0
                     ? 'bg-[#12253f] border-[#2596be] text-[#7dd3fc]'
                     : 'bg-[#1f1636] border-amber-500 text-amber-200'
                 }`}
               >
                 <Clock className="w-3 h-3" />
-                <span>{item.countdownText}</span>
+                <span>{liveCountdown.text}</span>
               </span>
             </div>
 
@@ -546,11 +548,11 @@ export const ReleaseCalendarPage: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 w-full">
-                <span className="min-h-[34px] px-3 rounded-lg bg-[#132c47] border border-[#2596be] text-[11px] font-bold text-[#7dd3fc] flex items-center justify-center">
+                <span className="min-h-[34px] px-3 rounded-lg bg-[#132c47] border border-[#2596be] text-[11px] font-bold text-[#7dd3fc] flex items-center justify-center tabular-nums">
                   {dayShortNames[nextUpcoming.localDayOfWeek]} • {nextUpcoming.localTimeLabel}
                 </span>
-                <span className="min-h-[34px] px-3 rounded-lg bg-[#063829] border border-emerald-500 text-[11px] font-black text-emerald-300 flex items-center justify-center">
-                  {nextUpcoming.countdownText}
+                <span className="min-h-[34px] px-3 rounded-lg bg-[#063829] border border-emerald-500 text-[11px] font-black text-emerald-300 flex items-center justify-center tabular-nums">
+                  {getLiveCountdown(nextUpcoming).text}
                 </span>
               </div>
             </div>
@@ -675,31 +677,18 @@ export const ReleaseCalendarPage: React.FC = () => {
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="flex-1 min-w-0 flex flex-col items-center text-center gap-1">
-                  <div className="text-base sm:text-xl font-black tracking-wide text-amber-100 flex items-center justify-center gap-2">
-                    <EmojiCalendarArt size={18} />
+                <div className="flex-1 min-w-0 flex flex-col items-center justify-center text-center gap-1">
+                  <div className="text-base sm:text-xl font-black tracking-wide text-amber-100 flex items-center justify-center">
                     <span className="truncate">
                       {monthNames[viewMonthDate.getMonth()]} {viewMonthDate.getFullYear()}
                     </span>
                   </div>
-                  <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center justify-center">
                     <span className="text-[10px] font-bold text-slate-300">
                       {dayItems.length > 0
                         ? txf(language, "releases", "{dayItemsCount} Tayangan • {value2}", { dayItemsCount: dayItems.length, value2: dayNames[selectedDay] })
                         : tx(language, "Classic Broadcast Almanac", "Jadwal Tayang Klasik")}
                     </span>
-                    <button
-                      type="button"
-                      data-sfx="regular"
-                      onClick={resetToToday}
-                      className="px-2 py-0.5 rounded-md text-[10px] font-black text-emerald-300 cursor-pointer shrink-0"
-                      style={{
-                        backgroundColor: '#072a20',
-                        border: '1px solid #10b981',
-                      }}
-                    >
-                      {tx(language, "Today", "Hari Ini")}
-                    </button>
                   </div>
                 </div>
 

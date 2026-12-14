@@ -11,19 +11,20 @@ import {
 } from '../types';
 import { shouldDeliverNotificationCategory } from './settingsService';
 import { lt, ltf } from '../i18n/langHelper';
+import { normalizeLanguage } from '../i18n/localeRegistry';
 
 export const DEFAULT_QUIET_HOURS_START = '22:00';
 export const DEFAULT_QUIET_HOURS_END = '07:00';
 
 function resolveLang(lang?: Language): Language {
-  if (lang === 'en' || lang === 'id') return lang;
+  if (lang) return normalizeLanguage(lang);
   try {
     if (typeof localStorage !== 'undefined') {
       const stored = localStorage.getItem('kurotube_lang');
-      if (stored === 'en' || stored === 'id') return stored;
+      if (stored) return normalizeLanguage(stored);
     }
-    if (typeof document !== 'undefined' && document.documentElement?.lang === 'id') {
-      return 'id';
+    if (typeof document !== 'undefined' && document.documentElement?.lang) {
+      return normalizeLanguage(document.documentElement.lang);
     }
   } catch {}
   return 'en';
@@ -206,7 +207,6 @@ export async function saveNotificationPreferences(
   patch: Partial<NotificationPreferencesDoc>,
   lang?: Language
 ): Promise<NotificationPreferencesDoc> {
-  const isEn = resolveLang(lang) === 'en';
   if (!uid) {
     throw new Error(
       lt("Sign in to your account to save notification preferences.", "Masuk ke akun untuk menyimpan preferensi notifikasi.", resolveLang(lang))
@@ -594,7 +594,6 @@ export async function generateDigestBundle(input: {
       ? `${local.year}-W${String(Math.ceil(local.day / 7)).padStart(2, '0')}-${local.month}`
       : local.dateKey;
 
-  const isEn = resolveLang(input.lang) === 'en';
   const uniqueChannels = new Set(entries.map((e) => e.channelId || e.channelName));
   const summaryText =
     entries.length === 0
@@ -655,7 +654,6 @@ export interface WebPushCapabilityStatus {
 }
 
 export function getWebPushCapabilityStatus(lang?: Language): WebPushCapabilityStatus {
-  const isEn = resolveLang(lang) === 'en';
   const hasNotification = typeof window !== 'undefined' && 'Notification' in window;
   const swAvailable = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
   const vapidKey =

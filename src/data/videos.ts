@@ -508,7 +508,6 @@ export function localizePlayableVideoMeta(
   meta: PlayableVideoMeta,
   language: Language = 'en'
 ): PlayableVideoMeta {
-  if (language === 'id') return meta;
   const seedVideos = getLocaleSeed(language).videos;
   const localizedEntry = (seedVideos.items as Record<string, {
     title: string;
@@ -541,25 +540,17 @@ export function getPlayableVideoById(
 
   const feedMatch = INITIAL_ANIME_FEED_VIDEOS.find((v) => v.id === id);
   if (feedMatch) {
-    if (language !== 'id') {
-      const localizedEntry = (seedVideos.items as Record<string, { title: string; timestamp: string }>)[
-        feedMatch.id
-      ];
-      const title = localizedEntry?.title || feedMatch.title;
-      return {
-        ...feedMatch,
-        title,
-        timestamp: localizedEntry?.timestamp || feedMatch.timestamp,
-        videoUrl: feedMatch.videoUrl || feedMatch.previewVideoUrl || './KuropeningH.mp4',
-        description: formatMessage(seedVideos.fallback.feedDescription, { title }),
-        likesFormatted: seedVideos.fallback.feedLikesFormatted,
-      };
-    }
+    const localizedEntry = (seedVideos.items as Record<string, { title: string; timestamp: string }>)[
+      feedMatch.id
+    ];
+    const title = localizedEntry?.title || feedMatch.title;
     return {
       ...feedMatch,
+      title,
+      timestamp: localizedEntry?.timestamp || feedMatch.timestamp,
       videoUrl: feedMatch.videoUrl || feedMatch.previewVideoUrl || './KuropeningH.mp4',
-      description: `${feedMatch.title} — Disajikan dalam kualitas tinggi di KuroTube. Posisi pemutaran terakhir disimpan otomatis sehingga Anda dapat melanjutkan kapan saja.`,
-      likesFormatted: '24,8 rb',
+      description: formatMessage(seedVideos.fallback.feedDescription, { title }),
+      likesFormatted: seedVideos.fallback.feedLikesFormatted,
     };
   }
 
@@ -568,38 +559,15 @@ export function getPlayableVideoById(
   }
 
   const looksLikeShort = id.startsWith('cs') || id.includes('short');
-  if (language !== 'id') {
-    return {
-      id,
-      title: id.startsWith('v_fresh')
-        ? seedVideos.fallback.latestReleaseTitle
-        : formatMessage(seedVideos.fallback.streamTitle, { id }),
-      channelName: 'KuroTube Showcase',
-      channelAvatar: './thumbnails/avatar_crest.jpg',
-      views: 128400,
-      timestamp: seedVideos.fallback.justNowTimestamp,
-      duration: '00:06',
-      durationSeconds: 6,
-      thumbnailUrl: looksLikeShort ? './thumbnails/demo_short_01.jpg' : './thumbnails/demo_vid_01.jpg',
-      videoUrl: looksLikeShort ? './KuropeningV.mp4' : './KuropeningH.mp4',
-      previewVideoUrl: looksLikeShort ? './KuropeningV.mp4' : './KuropeningH.mp4',
-      category: looksLikeShort ? 'Short' : 'Animasi',
-      isShort: looksLikeShort,
-      isVerified: true,
-      description: seedVideos.fallback.defaultDescription,
-      likesFormatted: seedVideos.fallback.defaultLikesFormatted,
-    };
-  }
-
   return {
     id,
     title: id.startsWith('v_fresh')
-      ? 'Rilis Video Terbaru KuroTube [Showcase Studio]'
-      : `KuroTube Stream — Video #${id}`,
+      ? seedVideos.fallback.latestReleaseTitle
+      : formatMessage(seedVideos.fallback.streamTitle, { id }),
     channelName: 'KuroTube Showcase',
     channelAvatar: './thumbnails/avatar_crest.jpg',
     views: 128400,
-    timestamp: 'Baru saja',
+    timestamp: seedVideos.fallback.justNowTimestamp,
     duration: '00:06',
     durationSeconds: 6,
     thumbnailUrl: looksLikeShort ? './thumbnails/demo_short_01.jpg' : './thumbnails/demo_vid_01.jpg',
@@ -608,8 +576,8 @@ export function getPlayableVideoById(
     category: looksLikeShort ? 'Short' : 'Animasi',
     isShort: looksLikeShort,
     isVerified: true,
-    description: 'Tayangan resmi KuroTube dengan pelacakan posisi pemutaran otomatis berbasis penyimpanan lokal.',
-    likesFormatted: '12,4 rb',
+    description: seedVideos.fallback.defaultDescription,
+    likesFormatted: seedVideos.fallback.defaultLikesFormatted,
   };
 }
 

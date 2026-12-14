@@ -73,7 +73,6 @@ export const Sidebar: React.FC = React.memo(() => {
   }, []);
 
   const t = useMemo(() => getTranslation(language), [language]);
-  const isEn = language === 'en';
 
   const mainNavItems = useMemo(
     () => [
@@ -87,7 +86,7 @@ export const Sidebar: React.FC = React.memo(() => {
       { id: 'shorts', label: t.nav.shorts, icon: ShortsIcon, path: '/shorts', colorClass: 'text-orange-400' },
       { id: 'subscriptions', label: t.nav.subscriptions, icon: SubscriptionsIcon, path: '/subscriptions', colorClass: 'text-teal-400' },
     ],
-    [t, isEn]
+    [t, language]
   );
 
   const libraryNavItems = useMemo(
@@ -102,7 +101,7 @@ export const Sidebar: React.FC = React.memo(() => {
       { id: 'wallet', label: t.nav.wallet, icon: WalletIcon, path: '/wallet', colorClass: 'text-yellow-400' },
       { id: 'help', label: t.nav.helpCenter, icon: HelpCenterIcon, path: '/help', colorClass: 'text-teal-300' },
     ],
-    [t, isEn]
+    [t, language]
   );
 
   const devNavItems = useMemo(() => {
@@ -128,7 +127,7 @@ export const Sidebar: React.FC = React.memo(() => {
     }
     items.push({ id: 'settings', label: t.common.settings, icon: SettingsIcon, path: '/settings', colorClass: 'text-indigo-300' });
     return items;
-  }, [currentUser?.role, t, isEn]);
+  }, [currentUser?.role, t, language]);
 
   const renderNavItem = useCallback(
     (item: {

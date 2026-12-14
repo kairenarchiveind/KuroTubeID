@@ -1,4 +1,5 @@
 import { ChapterDoc, Language, VideoItem } from '../../types';
+import { getLocaleIntlTag, isSupportedLanguage } from '../../i18n/localeRegistry';
 
 export interface SubtitleCue {
   startSec: number;
@@ -520,7 +521,13 @@ export async function translateTextReal(
 }
 
 export function getBcp47ForLang(langCode: string): string {
+  if (isSupportedLanguage(langCode)) {
+    return getLocaleIntlTag(langCode);
+  }
   const norm = langCode.toLowerCase().split('-')[0];
+  if (isSupportedLanguage(norm)) {
+    return getLocaleIntlTag(norm);
+  }
   const map: Record<string, string> = {
     id: 'id-ID',
     en: 'en-US',
@@ -587,6 +594,5 @@ export function inferTargetTranslationLang(uiLang: Language, text: string): stri
     low.includes(' sangat ') ||
     low.includes(' bagus ') ||
     low.includes(' keren ');
-  if (uiLang === 'id') return looksIndonesian ? 'en' : 'id';
   return looksIndonesian ? 'en' : 'id';
 }

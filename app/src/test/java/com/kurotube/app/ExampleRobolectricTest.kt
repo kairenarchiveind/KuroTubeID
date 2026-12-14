@@ -330,44 +330,37 @@ class ExampleRobolectricTest {
   }
 
   @Test
-  fun `default app language is English and updateAppLanguage updates and persists across relaunches for all 12 languages`() {
+  fun `default app language is English and updateAppLanguage normalizes all non-English tags to English`() {
     composeTestRule.waitForIdle()
     val activity = composeTestRule.activity
     assertEquals("en", activity.getActiveLanguageTag())
     assertEquals("en", activity.normalizeLangTag("fr-FR"))
     assertEquals("en", activity.normalizeLangTag(""))
-    assertEquals("zh", activity.normalizeLangTag("zh_CN"))
-    assertEquals("id", activity.normalizeLangTag("in_ID"))
-    assertEquals("zh-CN", activity.toBcp47Tag("zh"))
-    assertEquals("ja-JP", activity.toBcp47Tag("ja"))
+    assertEquals("en", activity.normalizeLangTag("ja"))
+    assertEquals("en", activity.normalizeLangTag("in_ID"))
+    assertEquals("en", activity.normalizeLangTag("zh-TW"))
+    assertEquals("en-US", activity.toBcp47Tag("en"))
+    assertEquals("en-US", activity.toBcp47Tag("ja"))
 
-    val supported = listOf("en", "id", "ar", "es", "hi", "ja", "ko", "nl", "pt", "ru", "th", "zh")
-    supported.forEach { lang ->
-      activity.updateAppLanguage(lang)
-      composeTestRule.waitForIdle()
-      assertEquals(lang, activity.getActiveLanguageTag())
-    }
+    activity.updateAppLanguage("en")
+    composeTestRule.waitForIdle()
+    assertEquals("en", activity.getActiveLanguageTag())
 
     val bridge = PermissionBridge(activity)
-    bridge.syncNativeStrings("""{"actionRetry":"再読み込み"}""")
     bridge.setAppLanguage("ja")
     composeTestRule.waitForIdle()
-    assertEquals("ja", activity.getActiveLanguageTag())
-    assertEquals("再読み込み", activity.nativeString("actionRetry", R.string.action_retry))
+    assertEquals("en", activity.getActiveLanguageTag())
 
-    val relaunchedJa = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-    assertEquals("ja", relaunchedJa.getActiveLanguageTag())
-    assertEquals("再読み込み", relaunchedJa.nativeString("actionRetry", R.string.action_retry))
-    relaunchedJa.updateAppLanguage("zh_CN")
+    bridge.syncNativeStrings("""{"actionRetry":"Retry Now"}""")
     composeTestRule.waitForIdle()
-    assertEquals("zh", relaunchedJa.getActiveLanguageTag())
-    assertEquals("重新加载", relaunchedJa.nativeString("actionRetry", R.string.action_retry))
-    relaunchedJa.updateAppLanguage("en")
-    relaunchedJa.finish()
+    assertEquals("en", activity.getActiveLanguageTag())
+    assertEquals("Retry Now", activity.nativeString("actionRetry", R.string.action_retry))
 
-    val relaunchedEn = Robolectric.buildActivity(MainActivity::class.java).setup().get()
-    assertEquals("en", relaunchedEn.getActiveLanguageTag())
-    relaunchedEn.finish()
+    val relaunched = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    assertEquals("en", relaunched.getActiveLanguageTag())
+    assertEquals("Retry Now", relaunched.nativeString("actionRetry", R.string.action_retry))
+    relaunched.updateAppLanguage("en")
+    relaunched.finish()
   }
 
   @Test

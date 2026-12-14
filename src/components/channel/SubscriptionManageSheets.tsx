@@ -124,7 +124,6 @@ export const FollowManagementSheet: React.FC<FollowManagementSheetProps> = ({
   onOpenSaveToCategory,
   onUnfollow,
 }) => {
-  const isId = language === 'id';
   if (typeof document === 'undefined') return null;
 
   return createPortal(
@@ -280,7 +279,6 @@ export const SaveChannelToCategoriesSheet: React.FC<SaveChannelToCategoriesSheet
   onRequestNewCategory,
   onSaved,
 }) => {
-  const isId = language === 'id';
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
@@ -468,7 +466,6 @@ export const CreateCategoryFlowModal: React.FC<CreateCategoryFlowModalProps> = (
   onClose,
   onCreated,
 }) => {
-  const isId = language === 'id';
   const [step, setStep] = useState<'pick_channels' | 'name_dialog'>('pick_channels');
   const [selectedChannelIds, setSelectedChannelIds] = useState<Set<string>>(new Set());
   const [sortMode, setSortMode] = useState<'recent' | 'az'>('recent');

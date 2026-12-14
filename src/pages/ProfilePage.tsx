@@ -506,17 +506,11 @@ const ProfilePageInner: React.FC = () => {
                 >
                   <CollectionThumb item={item} />
 
-                  <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-[11px] text-slate-400 mt-0.5 truncate">{item.subtitle}</p>
-                    </div>
-
-                    <span className="text-xs font-bold text-slate-400 group-hover:text-cyan-400 px-2 shrink-0">
-                      {t('Open', 'Buka')}
-                    </span>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-cyan-400 transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-[11px] text-slate-400 mt-0.5 truncate">{item.subtitle}</p>
                   </div>
                 </div>
               </AnimatedListItem>

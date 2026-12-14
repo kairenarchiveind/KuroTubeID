@@ -20,7 +20,6 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = React.m
   const navigate = useNavigate();
   const addToast = useToastStore((s) => s.addToast);
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
 
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
@@ -73,7 +72,7 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = React.m
         setSwitchingUid(null);
       }
     },
-    [switchingUid, addToast, isEn, onClose]
+    [switchingUid, addToast, language, onClose]
   );
 
   const handleSwitchSubProfile = useCallback(
@@ -92,7 +91,7 @@ export const AccountSwitcherModal: React.FC<AccountSwitcherModalProps> = React.m
         addToast(err?.message || (tx(language, "Failed to switch profile", "Gagal beralih profil")), 'error');
       }
     },
-    [addToast, isEn, onClose]
+    [addToast, language, onClose]
   );
 
   if (typeof document === 'undefined') return null;

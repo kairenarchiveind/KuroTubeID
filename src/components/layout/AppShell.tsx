@@ -43,7 +43,7 @@ import { useToastStore } from '../../store/useToastStore';
 import { authService } from '../../services';
 import { GlobalSettingsBridge } from '../common/GlobalSettingsBridge';
 import { logger } from '../../utils/logger';
-import { tx } from '../../i18n';
+import { isRtlLanguage, normalizeLanguage, tx } from '../../i18n';
 import type { Language } from '../../types';
 
 function getRouteDocumentTitle(pathname: string, language: Language = 'en'): string {
@@ -101,7 +101,6 @@ export const AppShell: React.FC = () => {
   const setIsOnline = useAppStore((state) => state.setIsOnline);
   const setMobileDrawerOpen = useAppStore((state) => state.setMobileDrawerOpen);
   const language = useAppStore((state) => state.language);
-  const isEn = language === 'en';
   const bedtimeActive = useAppStore((state) => state.bedtimeActive);
   const setBedtimeActive = useAppStore((state) => state.setBedtimeActive);
   const mainScrollRef = React.useRef<HTMLElement | null>(null);
@@ -164,8 +163,10 @@ export const AppShell: React.FC = () => {
 
   React.useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.title = getRouteDocumentTitle(location.pathname, language);
-      document.documentElement.lang = language === 'en' ? 'en' : 'id';
+      const normLang = normalizeLanguage(language);
+      document.title = getRouteDocumentTitle(location.pathname, normLang);
+      document.documentElement.lang = normLang;
+      document.documentElement.dir = isRtlLanguage(normLang) ? 'rtl' : 'ltr';
     }
     if (!hasMountedRouteRef.current) {
       hasMountedRouteRef.current = true;

@@ -22,7 +22,7 @@ import { useToastStore } from '../../store/useToastStore';
 import { StudioHubSection } from './StudioGalleryMode';
 import { AnimatedExpandablePanel, AnimatedFade } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, useT } from '../../i18n';
+import { enSeed, getLocaleUi, useT } from '../../i18n';
 
 interface StudioPostingModeProps {
   currentUser: AuthUser | null;
@@ -372,7 +372,11 @@ export const StudioPostingMode: React.FC<StudioPostingModeProps> = ({
                 >
                   <img
                     src={pick.src}
-                    alt={language === 'id' ? pick.labelId : pick.labelEn}
+                    alt={
+                      getLocaleUi(language).studioPostingPicks[
+                        pick.id as keyof ReturnType<typeof getLocaleUi>['studioPostingPicks']
+                      ] || pick.labelEn
+                    }
                     className="w-full h-full object-cover"
                   />
                 </button>

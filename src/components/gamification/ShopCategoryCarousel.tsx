@@ -12,6 +12,7 @@ import {
   SHOP_CAROUSEL_SLOT_SLIDE_INDEX,
   ShopCarouselSlideDef,
   getNextLeftwardTrackSlot,
+  getLocalizedShopCarouselSlide,
   getSlideIndexFromTrackSlot,
   getTrackSlotFromSlideIndex,
 } from '../../services/shopCarouselConfig';
@@ -29,7 +30,7 @@ import { ConsumableTierEmblem, FramedAvatarRing } from './CosmeticVisualPrimitiv
 import { DanmakuArtworkSvg } from './DanmakuArtworkSvg';
 import { ThemeSceneSvg } from './ThemeSceneSvg';
 import { StickerPackTrioSvg } from './StickerPackArt';
-import { tx } from '../../i18n';
+import { getLocaleCatalogs, normalizeLanguage, tx } from '../../i18n';
 
 export {
   SHOP_CAROUSEL_INTERVAL_MS,
@@ -101,6 +102,8 @@ const SlideVisualArtwork: React.FC<{
     }
     case 'sticker_pack': {
       const packStyle = getStickerPackVisual('pack_kuro_party');
+      const cats = getLocaleCatalogs(normalizeLanguage(language));
+      const tagLabel = cats.stickerEditions?.trio?.editionWords?.[0] || 'CHIBI';
       return (
         <div className="w-[72px] h-[72px] rounded-2xl bg-[#0d0818] border border-[#5e2950] flex flex-col items-center justify-center gap-0.5 shrink-0 p-1">
           <StickerPackTrioSvg
@@ -113,24 +116,28 @@ const SlideVisualArtwork: React.FC<{
             height={42}
           />
           <span className="px-2 py-0.5 rounded-full bg-[#1f0e2c] border border-[#6e305f] text-[8px] font-black text-pink-200 tracking-wide">
-            CHIBI
+            {tagLabel}
           </span>
         </div>
       );
     }
     case 'consumable': {
       const shieldVisual = getConsumableVisual('item_streak_freeze');
+      const cats = getLocaleCatalogs(normalizeLanguage(language));
+      const tagLabel = cats.shopCarousel?.consumable?.badge || 'UTILITY';
       return (
         <div className="w-[72px] h-[72px] rounded-2xl bg-[#071a26] border border-[#19536e] flex flex-col items-center justify-center gap-0.5 shrink-0 p-1">
           <ConsumableTierEmblem itemVisual={shieldVisual} compact />
           <span className="px-2 py-0.5 rounded-full bg-[#062230] border border-[#1a5f7a] text-[8px] font-black text-cyan-200 tracking-wide">
-            UTILITY
+            {tagLabel}
           </span>
         </div>
       );
     }
     case 'danmaku_style': {
       const danmuPreset = getDanmakuVisualStyle('hologram_surge') || getDanmakuVisualStyle('neon_glow')!;
+      const cats = getLocaleCatalogs(normalizeLanguage(language));
+      const sampleWord = cats.danmuFamilies?.starburst?.phrase || 'SUGOI!!';
       return (
         <div className="w-[72px] h-[72px] rounded-2xl bg-[#0a081d] border border-[#442a73] relative flex flex-col items-center justify-center gap-1.5 px-1.5 shrink-0">
           <DanmakuArtworkSvg preset={danmuPreset} clipRx={28} />
@@ -138,7 +145,7 @@ const SlideVisualArtwork: React.FC<{
             className="relative w-full text-center py-0.5 px-1 rounded-full border border-[#6d45b0] text-[8.5px] font-black text-purple-100 truncate"
             style={{ backgroundColor: 'rgba(10, 8, 29, 0.88)' }}
           >
-            SUGOI!!
+            {sampleWord}
           </span>
           <span
             className="relative w-full text-center py-0.5 px-1 rounded-md border border-[#1f5d7a] text-[8px] font-bold text-cyan-200 inline-flex items-center justify-center gap-1"
@@ -194,7 +201,6 @@ export const ShopCategoryCarousel: React.FC<ShopCategoryCarouselProps> = React.m
   creatorAvatarUrl,
   onSelectCategory,
 }) => {
-  const isId = language === 'id';
   const totalSlides = SHOP_CAROUSEL_SLIDES.length;
 
   const reducedMotion = useAppReducedMotion();
@@ -298,8 +304,9 @@ export const ShopCategoryCarousel: React.FC<ShopCategoryCarouselProps> = React.m
   const itemCount = countsByCategory[activeSlide.category] ?? 0;
   const ownedCount = ownedByCategory[activeSlide.category] ?? 0;
   const isSelectedFilter = activeCategory === activeSlide.category;
-  const slideTitle = isId ? activeSlide.titleId : activeSlide.titleEn;
-  const slideSubtitle = isId ? activeSlide.subtitleId : activeSlide.subtitleEn;
+  const locActiveSlide = getLocalizedShopCarouselSlide(activeSlide, language);
+  const slideTitle = locActiveSlide.title;
+  const slideSubtitle = locActiveSlide.subtitle;
   const slideBgHex = SLIDE_BG_MAP[activeSlide.category] || '#081122';
 
   return (
@@ -374,7 +381,7 @@ export const ShopCategoryCarousel: React.FC<ShopCategoryCarouselProps> = React.m
                   style={{ color: activeSlide.accentHex, borderColor: activeSlide.borderHex }}
                 >
                   {activeSlide.category === 'avatar_frame' && <Frame overflow="hidden" className="w-2.5 h-2.5 shrink-0" />}
-                  <span>{isId ? activeSlide.badgeId : activeSlide.badgeEn}</span>
+                  <span>{locActiveSlide.badge}</span>
                 </span>
                 <span className="text-[10px] font-bold text-slate-300 tabular-nums shrink-0">
                   {itemCount} {tx(language, "Items", "Item")}
@@ -412,10 +419,11 @@ export const ShopCategoryCarousel: React.FC<ShopCategoryCarouselProps> = React.m
         <div
           className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#060c18] border border-[#1a2942]"
           role="tablist"
-          aria-label="Carousel Indicators"
+          aria-label={tx(language, "Category Spotlight", "Sorotan Kategori")}
         >
           {SHOP_CAROUSEL_SLIDES.map((slide, idx) => {
             const active = idx === activeSlideIndex;
+            const slideMeta = getLocalizedShopCarouselSlide(slide, language);
             return (
               <button
                 key={slide.category}
@@ -423,7 +431,7 @@ export const ShopCategoryCarousel: React.FC<ShopCategoryCarouselProps> = React.m
                 role="tab"
                 data-sfx="regular"
                 aria-selected={active}
-                aria-label={isId ? slide.titleId : slide.titleEn}
+                aria-label={slideMeta.title}
                 data-testid={`shop_carousel_dot_${slide.category}`}
                 onClick={() => handleSelectDot(idx)}
                 className="min-h-[20px] px-0.5 flex items-center justify-center cursor-pointer"

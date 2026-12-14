@@ -18,13 +18,13 @@ import {
 } from '../../types';
 import {
   deleteXRayCard,
+  getLocalizedXRayCategoryLabel,
   getVideoXRayCards,
   getXRaySuggestionQueue,
   reorderXRayCards,
   reviewXRaySuggestion,
   upsertXRayCard,
   validateXRayCardInput,
-  XRAY_CATEGORY_META,
 } from '../../services/xrayService';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
@@ -346,7 +346,7 @@ export const XRayAuthoringSheet: React.FC<XRayAuthoringSheetProps> = ({
               >
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>
-                    {language === 'id' ? XRAY_CATEGORY_META[c].labelId : XRAY_CATEGORY_META[c].labelEn}
+                    {getLocalizedXRayCategoryLabel(c, language)}
                   </option>
                 ))}
               </select>
@@ -487,7 +487,7 @@ export const XRayAuthoringSheet: React.FC<XRayAuthoringSheetProps> = ({
                   >
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="px-1.5 py-0.5 rounded bg-[#183148] text-[#38bdf8] text-[10px] font-bold">
-                        {language === 'id' ? XRAY_CATEGORY_META[c.category].labelId : XRAY_CATEGORY_META[c.category].labelEn}
+                        {getLocalizedXRayCategoryLabel(c.category, language)}
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">
                         {c.startSec}s–{c.endSec}s
@@ -565,7 +565,7 @@ export const XRayAuthoringSheet: React.FC<XRayAuthoringSheetProps> = ({
               >
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
                   <span className="font-bold text-[#38bdf8]">
-                    {language === 'id' ? XRAY_CATEGORY_META[s.category].labelId : XRAY_CATEGORY_META[s.category].labelEn} • {s.startSec}s–{s.endSec}s
+                    {getLocalizedXRayCategoryLabel(s.category, language)} • {s.startSec}s–{s.endSec}s
                   </span>
                   <span>{t('By', 'Oleh')} {s.proposerName}</span>
                 </div>

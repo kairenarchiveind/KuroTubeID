@@ -44,7 +44,7 @@ import {
   WebhookSubscriptionDoc,
 } from '../../types';
 import { useToastStore } from '../../store/useToastStore';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface StudioDeveloperApiPanelProps {
   currentUser: AuthUser;
@@ -55,7 +55,7 @@ type DevSubTab = 'keys' | 'webhooks' | 'dashboard' | 'docs';
 export const StudioDeveloperApiPanel: React.FC<StudioDeveloperApiPanelProps> = ({ currentUser }) => {
   const { addToast } = useToastStore();
   const { language, t, tf } = useT();
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = getIntlLocale(language);
   const [subTab, setSubTab] = useState<DevSubTab>('keys');
   const [keys, setKeys] = useState<ApiKeyDoc[]>([]);
   const [webhooks, setWebhooks] = useState<WebhookSubscriptionDoc[]>([]);

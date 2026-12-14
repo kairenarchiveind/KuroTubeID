@@ -16,9 +16,9 @@ import {
   getTrackVersionHistory,
 } from '../../services/contributionService';
 import {
+  getLocalizedXRayCategoryLabel,
   getXRaySuggestionQueue,
   reviewXRaySuggestion,
-  XRAY_CATEGORY_META,
 } from '../../services/xrayService';
 import { ContributionSubmissionDoc, XRaySuggestionDoc } from '../../types';
 import { useToastStore } from '../../store/useToastStore';
@@ -225,7 +225,7 @@ export const StudioContributionsReview: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-[#38bdf8]">
-                      {language === 'id' ? XRAY_CATEGORY_META[s.category].labelId : XRAY_CATEGORY_META[s.category].labelEn} • {s.startSec}s–{s.endSec}s
+                      {getLocalizedXRayCategoryLabel(s.category, language)} • {s.startSec}s–{s.endSec}s
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${

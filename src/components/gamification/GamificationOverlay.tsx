@@ -7,7 +7,11 @@ import { useGamificationStore } from '../../store/useGamificationStore';
 import { useAppStore } from '../../store/useAppStore';
 import { BadgeIcon } from './BadgeIcon';
 import { TakoMascot } from '../mascot/TakoMascot';
-import { getLevelConfig } from '../../services/gamificationCatalog';
+import {
+  getLevelConfig,
+  getLocalizedAchievementMeta,
+  getLocalizedLevelMeta,
+} from '../../services/gamificationCatalog';
 import { AnimatedBackdrop, AnimatedModalDialog } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
 import { tx } from '../../i18n';
@@ -74,6 +78,8 @@ export const GamificationOverlay: React.FC = React.memo(() => {
   const levelCfg = activeCelebration?.level !== undefined
     ? getLevelConfig(activeCelebration.level)
     : null;
+  const locLevelMeta = levelCfg ? getLocalizedLevelMeta(levelCfg, language) : null;
+  const locBadgeMeta = badgeObj ? getLocalizedAchievementMeta(badgeObj, language) : null;
 
   return (
     <AnimatePresence>
@@ -132,12 +138,10 @@ export const GamificationOverlay: React.FC = React.memo(() => {
               </div>
 
               <h2 className="text-lg font-black text-white leading-tight">
-                {activeCelebration.kind === 'level_up' && levelCfg
-                  ? `Lv.${levelCfg.level} - ${language === 'id' ? levelCfg.nameId : levelCfg.name}`
-                  : badgeObj
-                    ? language === 'id'
-                      ? badgeObj.titleId
-                      : badgeObj.title
+                {activeCelebration.kind === 'level_up' && levelCfg && locLevelMeta
+                  ? `Lv.${levelCfg.level} - ${locLevelMeta.name}`
+                  : locBadgeMeta
+                    ? locBadgeMeta.title
                     : activeCelebration.title}
               </h2>
 
@@ -145,12 +149,12 @@ export const GamificationOverlay: React.FC = React.memo(() => {
                 {activeCelebration.message}
               </p>
 
-              {levelCfg && (
+              {levelCfg && locLevelMeta && (
                 <div className="p-2.5 rounded-xl bg-[#141d33] border border-[#24324d] text-left space-y-1">
                   <div className="text-[10px] font-bold uppercase text-[#38bdf8]">
                     {tx(language, "New Perks Unlocked:", "Keuntungan Level Baru:")}
                   </div>
-                  {(language === 'id' ? levelCfg.perksId : levelCfg.perks).map((p, i) => (
+                  {locLevelMeta.perks.map((p, i) => (
                     <div key={i} className="text-[11px] text-slate-200">
                       • {p}
                     </div>

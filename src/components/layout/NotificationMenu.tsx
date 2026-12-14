@@ -86,7 +86,7 @@ export const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ i
   const clearAllNotifications = useAppStore((s) => s.clearAllNotifications);
   const simulateIncomingNotification = useAppStore((s) => s.simulateIncomingNotification);
   const addToast = useToastStore((s) => s.addToast);
-  const { language, isEn, t } = useT();
+  const { language, t } = useT();
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
   const [dbNotifications, setDbNotifications] = useState<NotificationItem[]>([]);
@@ -198,7 +198,7 @@ export const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ i
       t('All notifications marked as read', 'Semua notifikasi telah ditandai sebagai dibaca'),
       'success'
     );
-  }, [markAllNotificationsAsRead, currentUser?.id, addToast, isEn]);
+  }, [markAllNotificationsAsRead, currentUser?.id, addToast, t]);
 
   const handleDeleteItem = useCallback(
     async (e: React.MouseEvent, id: string) => {
@@ -210,7 +210,7 @@ export const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ i
       }
       addToast(t('Notification removed', 'Notifikasi dihapus'), 'info');
     },
-    [dbIds, deleteNotification, addToast, isEn]
+    [dbIds, deleteNotification, addToast, t]
   );
 
   const handleClearAll = useCallback(async () => {
@@ -219,7 +219,7 @@ export const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ i
       await clearDbNotifications(currentUser.id).catch(() => {});
     }
     addToast(t('All notifications cleared', 'Semua notifikasi dikosongkan'), 'info');
-  }, [clearAllNotifications, currentUser?.id, addToast, isEn]);
+  }, [clearAllNotifications, currentUser?.id, addToast, t]);
 
   return (
     <AnimatePresence>
@@ -399,7 +399,7 @@ export const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ i
                                 {entry.groupTitle}
                               </div>
                               <div className="text-[10px] text-slate-400">
-                                {entry.distinctCount} video{isEn && entry.distinctCount !== 1 ? 's' : ''} • {entry.isPriority ? t('Priority', 'Prioritas') : t('Tap to expand', 'Ketuk untuk buka')}
+                                {entry.distinctCount} {entry.distinctCount === 1 ? t('video', 'video') : t('videos', 'video')} • {entry.isPriority ? t('Priority', 'Prioritas') : t('Tap to expand', 'Ketuk untuk buka')}
                               </div>
                             </div>
                             {isExpanded ? (

@@ -15,9 +15,10 @@ import {
   AnimatedModalDialog,
 } from '../common/MotionPrimitives';
 import { AchievementArtwork } from './AchievementArtwork';
-import { RARITY_STYLE_MAP } from './BadgeIcon';
+import { getBadgeRarityLabel } from './BadgeIcon';
+import { getLocalizedAchievementMeta } from '../../services/gamificationCatalog';
 import { soundManager } from '../../services/soundManager';
-import { tx, txf } from '../../i18n';
+import { getIntlLocale, tx, txf } from '../../i18n';
 
 interface BadgesSectionProps {
   language: Language;
@@ -42,7 +43,6 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
   onChangeFilter,
   onToggleShowcase,
 }) => {
-  const isId = language === 'id';
   const [selectedAchievement, setSelectedAchievement] = useState<AchievementDoc | null>(null);
 
   useEffect(() => {
@@ -197,7 +197,17 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
           {filteredBadges.map((ach, index) => {
             const isUnlocked = unlockedMap.has(ach.id);
             const isShowcased = showcasedIds.includes(ach.id);
-            const style = RARITY_STYLE_MAP[ach.rarity] || RARITY_STYLE_MAP.common;
+            const rarityTextCls =
+              ach.rarity === 'limited'
+                ? 'text-pink-300'
+                : ach.rarity === 'legendary'
+                  ? 'text-amber-300'
+                  : ach.rarity === 'epic'
+                    ? 'text-purple-300'
+                    : ach.rarity === 'rare'
+                      ? 'text-[#38bdf8]'
+                      : 'text-slate-300';
+            const locAch = getLocalizedAchievementMeta(ach, language);
             const progressVal = Math.min(ach.targetValue, getBadgeProgress(ach.conditionType));
             const pct = Math.min(100, Math.round((progressVal / Math.max(1, ach.targetValue)) * 100));
 
@@ -240,9 +250,9 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                 <div className="p-2.5 flex-1 flex flex-col justify-between gap-2 bg-[#0a1222] rounded-b-2xl border-t border-[#162238]">
                   <div className="flex items-center justify-between gap-1">
                     <span
-                      className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-[#060b16] border border-[#1d2c46] ${style.text}`}
+                      className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-[#060b16] border border-[#1d2c46] ${rarityTextCls}`}
                     >
-                      {isId ? style.labelId : style.labelEn}
+                      {getBadgeRarityLabel(ach.rarity, language)}
                     </span>
 
                     {isShowcased ? (
@@ -263,10 +273,10 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
 
                   <div className="min-w-0 flex flex-col gap-0.5">
                     <h3 className="text-xs font-black text-white truncate">
-                      {isId ? ach.titleId : ach.title}
+                      {locAch.title}
                     </h3>
                     <p className="text-[10px] text-slate-300 line-clamp-2 leading-snug">
-                      {isId ? ach.descriptionId : ach.description}
+                      {locAch.description}
                     </p>
                   </div>
 
@@ -315,7 +325,17 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                 const isUnlocked = Boolean(unlockedIso);
                 const isShowcased = showcasedIds.includes(selectedAchievement.id);
                 const isShowcaseBusy = busyId === 'showcase';
-                const style = RARITY_STYLE_MAP[selectedAchievement.rarity] || RARITY_STYLE_MAP.common;
+                const selRarityTextCls =
+                  selectedAchievement.rarity === 'limited'
+                    ? 'text-pink-300'
+                    : selectedAchievement.rarity === 'legendary'
+                      ? 'text-amber-300'
+                      : selectedAchievement.rarity === 'epic'
+                        ? 'text-purple-300'
+                        : selectedAchievement.rarity === 'rare'
+                          ? 'text-[#38bdf8]'
+                          : 'text-slate-300';
+                const locSelAch = getLocalizedAchievementMeta(selectedAchievement, language);
                 const progressVal = Math.min(
                   selectedAchievement.targetValue,
                   getBadgeProgress(selectedAchievement.conditionType)
@@ -326,7 +346,7 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                 );
                 const unlockedDateText =
                   unlockedIso && !Number.isNaN(Date.parse(unlockedIso))
-                    ? new Date(unlockedIso).toLocaleDateString(isId ? 'id-ID' : 'en-US', {
+                    ? new Date(unlockedIso).toLocaleDateString(getIntlLocale(language), {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -341,7 +361,7 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                     onClick={() => setSelectedAchievement(null)}
                   >
                     <AnimatedModalDialog
-                      ariaLabel={isId ? selectedAchievement.titleId : selectedAchievement.title}
+                      ariaLabel={locSelAch.title}
                       onClick={(e) => e.stopPropagation()}
                       className="w-full max-w-md max-h-[88dvh] rounded-t-3xl sm:rounded-3xl bg-[#0a1222] border border-[#243658] flex flex-col"
                     >
@@ -355,9 +375,9 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                         />
                         <div className="px-4 pt-3 flex items-center justify-between gap-2">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full bg-[#060b16] border border-[#1d2c46] text-[10px] font-black uppercase ${style.text}`}
+                            className={`px-2.5 py-0.5 rounded-full bg-[#060b16] border border-[#1d2c46] text-[10px] font-black uppercase ${selRarityTextCls}`}
                           >
-                            {isId ? style.labelId : style.labelEn}
+                            {getBadgeRarityLabel(selectedAchievement.rarity, language)}
                           </span>
                           <button
                             type="button"
@@ -374,10 +394,10 @@ export const RewardsBadgesSection: React.FC<BadgesSectionProps> = ({
                   <div className="p-4 pt-2 space-y-3 overflow-y-auto">
                     <div>
                       <h3 id="badge-modal-title" className="text-base font-black text-white">
-                        {isId ? selectedAchievement.titleId : selectedAchievement.title}
+                        {locSelAch.title}
                       </h3>
                       <p className="text-xs text-slate-300 mt-1 leading-relaxed">
-                        {isId ? selectedAchievement.descriptionId : selectedAchievement.description}
+                        {locSelAch.description}
                       </p>
                       {unlockedDateText && (
                         <p className="text-[11px] text-emerald-300 font-semibold mt-1">

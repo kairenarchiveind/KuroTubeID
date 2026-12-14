@@ -16,13 +16,7 @@ import {
   clearEphemeralCompositorHint,
   useAppReducedMotion,
 } from '../../config/transitions';
-import { enSeed, tx, txf } from '../../i18n';
-
-const PET_QUOTES_ID = [
-  'Ehehehe~ geli tapi seneng!',
-  'Kuro sayang kamu!',
-  'Makasih elusannya! Kyuuu~',
-];
+import { getLocaleSeed, tx, txf } from '../../i18n';
 
 const MOOD_CYCLE: MascotExpression[] = [
   'happy',
@@ -36,19 +30,6 @@ const MOOD_CYCLE: MascotExpression[] = [
   'thinking',
   'thumbs-up',
 ];
-
-const MOOD_NAMES_ID: Record<string, string> = {
-  happy: 'Bahagia!',
-  sad: 'Sedih...',
-  scared: 'Takut!',
-  angry: 'Marah!',
-  jealous: 'Cemburu!',
-  love: 'Penuh cinta!',
-  excited: 'Super semangat!',
-  winking: 'Main mata!',
-  thinking: 'Lagi mikir anime seru...',
-  'thumbs-up': 'Mantap jiwa!',
-};
 
 export const TakoCompanion: React.FC = React.memo(() => {
   const navigate = useNavigate();
@@ -107,7 +88,7 @@ export const TakoCompanion: React.FC = React.memo(() => {
     setCurrentExpr('love');
     setMoodOverride(true);
     setHasUnreadEvent(false);
-    const quotes = language === 'id' ? PET_QUOTES_ID : enSeed.takoCompanion.petQuotesEn;
+    const quotes = getLocaleSeed(language).takoCompanion.petQuotesEn;
     setSpeech(quotes[Math.floor(Math.random() * quotes.length)]);
   }, [language]);
 
@@ -139,7 +120,7 @@ export const TakoCompanion: React.FC = React.memo(() => {
     setCurrentExpr((prev) => {
       const nextIndex = (MOOD_CYCLE.indexOf(prev) + 1) % MOOD_CYCLE.length;
       const next = MOOD_CYCLE[nextIndex];
-      const names: Record<string, string> = language === 'id' ? MOOD_NAMES_ID : enSeed.takoCompanion.moodNamesEn;
+      const names: Record<string, string> = getLocaleSeed(language).takoCompanion.moodNamesEn;
       setSpeech(
         txf(language, "kuroMood", "Mood Kuro sekarang: {next}", { next: names[next] || next })
       );

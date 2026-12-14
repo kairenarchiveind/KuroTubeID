@@ -8,7 +8,7 @@ import {
   listDiscoverableCircles,
   subscribeCirclesList,
 } from '../services/socialService';
-import { ZONES } from '../data/zones';
+import { getLocalizedZoneList } from '../data/zones';
 import { CircleDoc, CircleType } from '../types';
 import { Modal } from '../components/common/Overlays';
 import { Button } from '../components/common/Button';
@@ -30,7 +30,8 @@ const CircleCardMedia: React.FC<{ src: string; alt: string; className?: string }
 
 export const CirclesPage: React.FC = () => {
   const navigate = useNavigate();
-  const { t, tf } = useT();
+  const { language, t, tf } = useT();
+  const localizedZones = getLocalizedZoneList(language);
   const addToast = useToastStore((s) => s.addToast);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
 
@@ -372,9 +373,9 @@ export const CirclesPage: React.FC = () => {
                 onChange={(e) => setZoneId(e.target.value)}
                 className="w-full rounded-xl bg-[#0b1120] border border-[#242e44] px-2.5 py-2 text-white outline-none"
               >
-                {ZONES.map((z) => (
+                {localizedZones.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {z.name}
+                    {z.nameEn}
                   </option>
                 ))}
               </select>

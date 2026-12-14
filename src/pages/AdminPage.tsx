@@ -45,7 +45,7 @@ import {
   saveFeaturedBanner,
   setAppConfig,
 } from '../services/videoService';
-import { ZONES } from '../data/zones';
+import { ZONES, getLocalizedZoneList } from '../data/zones';
 import {
   AppealDoc,
   BadgeRarity,
@@ -62,7 +62,7 @@ import {
   ShopItemDoc,
   VideoDoc,
 } from '../types';
-import { MOOD_DEFINITIONS } from '../services/moodService';
+import { MOOD_DEFINITIONS, getLocalizedMoodLabel } from '../services/moodService';
 import { MoodIcon } from '../components/video/MoodIcon';
 import { getSecurityAuditLogsForAdmin } from '../services/securityService';
 import { useToastStore } from '../store/useToastStore';
@@ -100,7 +100,12 @@ import {
 } from '../components/icons/KuroIcons';
 import { AnimatedTabContent } from '../components/common/MotionPrimitives';
 import { soundManager } from '../services/soundManager';
-import { useT } from '../i18n';
+import {
+  getLocalizedMissionMeta,
+  getLocalizedSeasonalEventMeta,
+  getLocalizedShopItemMeta,
+} from '../services/gamificationCatalog';
+import { getIntlLocale, useT } from '../i18n';
 
 type AdminTab = 'demo' | 'upload' | 'moderation' | 'banners' | 'gamification' | 'analytics' | 'security' | 'feedback';
 const ADMIN_TAB_ORDER: AdminTab[] = ['demo', 'upload', 'moderation', 'banners', 'gamification', 'analytics', 'security', 'feedback'];
@@ -438,7 +443,8 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  const selectedZoneObj = ZONES.find((z) => z.id === uploadZone) || ZONES[0];
+  const localizedZones = getLocalizedZoneList(language);
+  const selectedZoneObj = localizedZones.find((z) => z.id === uploadZone) || localizedZones[0];
 
   return (
     <div className="w-full min-w-0 max-w-lg mx-auto px-3 py-4 pb-24 font-['KuroFont'] space-y-4 overflow-x-hidden">
@@ -699,15 +705,15 @@ export const AdminPage: React.FC = () => {
               <select
                 value={uploadZone}
                 onChange={(e) => {
-                  const z = ZONES.find((item) => item.id === e.target.value);
+                  const z = localizedZones.find((item) => item.id === e.target.value);
                   setUploadZone(e.target.value);
                   if (z?.subCategories[0]) setUploadSub(z.subCategories[0].id);
                 }}
                 className="w-full rounded-xl bg-[#141824] border border-[#242e44] px-2.5 py-2 text-xs text-white outline-none"
               >
-                {ZONES.map((z) => (
+                {localizedZones.map((z) => (
                   <option key={z.id} value={z.id}>
-                    {z.icon} {language === 'id' ? z.name : z.nameEn}
+                    {z.icon} {z.nameEn}
                   </option>
                 ))}
               </select>
@@ -722,7 +728,7 @@ export const AdminPage: React.FC = () => {
               >
                 {selectedZoneObj.subCategories.map((sub) => (
                   <option key={sub.id} value={sub.id}>
-                    {sub.label}
+                    {sub.labelEn}
                   </option>
                 ))}
               </select>
@@ -792,7 +798,7 @@ export const AdminPage: React.FC = () => {
                   }`}
                 >
                   <MoodIcon mood={m.id} className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{language === 'id' ? m.labelId : m.labelEn}</span>
+                  <span className="truncate">{getLocalizedMoodLabel(m.id, language)}</span>
                 </button>
               ))}
             </div>
@@ -1517,11 +1523,11 @@ export const AdminPage: React.FC = () => {
                           style={{ backgroundColor: ev.accentColor }}
                         />
                         <span className="text-xs font-bold text-white truncate">
-                          {language === 'id' ? (ev.titleId || ev.title) : (ev.title || ev.titleId)}
+                          {getLocalizedSeasonalEventMeta(ev, language).title}
                         </span>
                       </div>
                       <div className="text-[10px] text-slate-400">
-                        {ev.badgeText} • {t('until', 's.d.')} {new Date(ev.endAt).toLocaleDateString(language === 'id' ? 'id-ID' : 'en-US')}
+                        {ev.badgeText} • {t('until', 's.d.')} {new Date(ev.endAt).toLocaleDateString(getIntlLocale(language))}
                       </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
@@ -1670,7 +1676,7 @@ export const AdminPage: React.FC = () => {
                 <option value="">{t('No seasonal event link (General)', 'Tanpa ikatan event musiman (Umum)')}</option>
                 {gEvents.map((ev) => (
                   <option key={ev.id} value={ev.id}>
-                    {t('Event:', 'Event:')} {language === 'id' ? (ev.titleId || ev.title) : (ev.title || ev.titleId)}
+                    {t('Event:', 'Event:')} {getLocalizedSeasonalEventMeta(ev, language).title}
                   </option>
                 ))}
               </select>
@@ -1687,7 +1693,7 @@ export const AdminPage: React.FC = () => {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-white truncate">
-                      {language === 'id' ? (m.titleId || m.title) : (m.title || m.titleId)}
+                      {getLocalizedMissionMeta(m, language).title}
                     </div>
                     <div className="text-[10px] text-slate-400">
                       {m.period} • {t('Target', 'Target')} {m.targetCount} • +{m.rewardExp} EXP / +{m.rewardCoins} {t('Coins', 'Koin')}
@@ -1857,7 +1863,7 @@ export const AdminPage: React.FC = () => {
                 >
                   <div className="min-w-0 flex-1">
                     <div className="text-xs font-bold text-white truncate">
-                      {language === 'id' ? (it.nameId || it.name) : (it.name || it.nameId)}
+                      {getLocalizedShopItemMeta(it, language).name}
                     </div>
                     <div className="text-[10px] text-slate-400">
                       {it.category} • {it.priceCoins} {t('Coins', 'Koin')} • Min Lv{it.minLevel}
@@ -2050,7 +2056,7 @@ export const AdminPage: React.FC = () => {
                         </span>
                       </div>
                       <span className="text-[10px] text-slate-400 shrink-0">
-                        {new Date(log.createdAt).toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
+                        {new Date(log.createdAt).toLocaleString(getIntlLocale(language))}
                       </span>
                     </div>
                     <p className="text-xs text-slate-200 leading-snug">{log.summary}</p>
@@ -2160,7 +2166,7 @@ export const AdminPage: React.FC = () => {
                         </span>
                       </div>
                       <span className="text-[10px] text-slate-400">
-                        {new Date(fb.createdAt).toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
+                        {new Date(fb.createdAt).toLocaleString(getIntlLocale(language))}
                       </span>
                     </div>
 

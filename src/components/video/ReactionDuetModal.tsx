@@ -29,7 +29,8 @@ import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
 import { AnimatedBackdrop, AnimatedBottomSheet } from '../common/MotionPrimitives';
-import { tx } from '../../i18n';
+import { releaseCanvasBackingStore, releaseMediaElement } from '../../utils/videoCleanup';
+import { getLocaleServices, tx } from '../../i18n';
 
 interface ReactionDuetModalProps {
   video: VideoItem;
@@ -45,7 +46,6 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
   onPublished,
 }) => {
   const addToast = useToastStore((s) => s.addToast);
-  const isEn = language === 'en';
   const duetAllowed = canDuetVideo(video);
   const browserSupport = useMemo(() => checkDuetBrowserSupport(), []);
 
@@ -78,6 +78,7 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
 
   const origVideoRef = useRef<HTMLVideoElement | null>(null);
   const camVideoRef = useRef<HTMLVideoElement | null>(null);
+  const reviewVideoRef = useRef<HTMLVideoElement | null>(null);
   const compositeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
@@ -85,6 +86,34 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
   const recordStartMsRef = useRef<number>(0);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const recordedBlobUrlRef = useRef<string | null>(null);
+
+  const attachOrigVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (origVideoRef.current && origVideoRef.current !== el) {
+      releaseMediaElement(origVideoRef.current);
+    }
+    origVideoRef.current = el;
+  }, []);
+
+  const attachCamVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (camVideoRef.current && camVideoRef.current !== el) {
+      releaseMediaElement(camVideoRef.current);
+    }
+    camVideoRef.current = el;
+  }, []);
+
+  const attachReviewVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (reviewVideoRef.current && reviewVideoRef.current !== el) {
+      releaseMediaElement(reviewVideoRef.current);
+    }
+    reviewVideoRef.current = el;
+  }, []);
+
+  const attachCompositeCanvasRef = useCallback((el: HTMLCanvasElement | null) => {
+    if (compositeCanvasRef.current && compositeCanvasRef.current !== el) {
+      releaseCanvasBackingStore(compositeCanvasRef.current);
+    }
+    compositeCanvasRef.current = el;
+  }, []);
 
   const cleanupMediaResources = useCallback(() => {
     if (rafIdRef.current !== null) {
@@ -106,6 +135,9 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
       });
       cameraStreamRef.current = null;
     }
+    releaseMediaElement(origVideoRef.current);
+    releaseMediaElement(camVideoRef.current);
+    releaseMediaElement(reviewVideoRef.current);
     setCameraStream(null);
   }, []);
 
@@ -161,7 +193,8 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const drawFrame = () => {
+    const drawOnce = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       ctx.fillStyle = '#050811';
       ctx.fillRect(0, 0, width, height);
       const rects = computeDuetLayoutRects(layout, width, height);
@@ -202,12 +235,27 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
         const elapsed = (performance.now() - recordStartMsRef.current) / 1000;
         setRecordingSec(Math.floor(elapsed));
       }
+    };
 
+    const origEl = origVideoRef.current;
+    const onOrigReady = () => drawOnce();
+    origEl?.addEventListener('loadeddata', onOrigReady);
+    drawOnce();
+
+    if (!cameraStream && step !== 'recording') {
+      return () => {
+        origEl?.removeEventListener('loadeddata', onOrigReady);
+      };
+    }
+
+    const drawFrame = () => {
+      drawOnce();
       rafIdRef.current = window.requestAnimationFrame(drawFrame);
     };
 
     rafIdRef.current = window.requestAnimationFrame(drawFrame);
     return () => {
+      origEl?.removeEventListener('loadeddata', onOrigReady);
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
@@ -402,12 +450,17 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
                   {tx(language, "Browser Does Not Support Duet Recording", "Peramban Tidak Mendukung Perekaman Duet")}
                 </span>
               </div>
-              <p>{language === 'id' ? browserSupport.reasonId : browserSupport.reasonEn}</p>
+              <p>
+                {browserSupport.reasonKey
+                  ? getLocaleServices(language).duetSupport[browserSupport.reasonKey]
+                  : browserSupport.reasonEn}
+              </p>
             </div>
           ) : step === 'review' && recordedBlobUrl ? (
             <div className="space-y-3.5" data-testid="duet_review_panel">
               <div className="rounded-2xl overflow-hidden bg-black border border-[#223454]">
                 <video
+                  ref={attachReviewVideoRef}
                   src={recordedBlobUrl}
                   controls
                   playsInline
@@ -547,19 +600,19 @@ export const ReactionDuetModal: React.FC<ReactionDuetModalProps> = ({
 
               {/* Hidden source videos driving real Canvas compositing */}
               <video
-                ref={origVideoRef}
+                ref={attachOrigVideoRef}
                 src={originalVideoSrc}
                 crossOrigin="anonymous"
                 playsInline
-                preload="auto"
+                preload="metadata"
                 className="hidden"
               />
-              <video ref={camVideoRef} playsInline muted className="hidden" />
+              <video ref={attachCamVideoRef} playsInline muted className="hidden" />
 
               {/* Composite Live Canvas Preview */}
               <div className="relative rounded-2xl overflow-hidden bg-black border border-[#223454]">
                 <canvas
-                  ref={compositeCanvasRef}
+                  ref={attachCompositeCanvasRef}
                   className="w-full max-h-[280px] object-contain mx-auto block"
                 />
                 {step === 'recording' && (

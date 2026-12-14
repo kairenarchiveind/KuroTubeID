@@ -13,7 +13,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { HelpCenterIcon, SearchIcon } from '../components/icons/KuroIcons';
+import { SearchIcon } from '../components/icons/KuroIcons';
 import { Button } from '../components/common/Button';
 import { useWindowedItems } from '../components/common/WindowedList';
 import { useDebounce } from '../hooks/useDebounce';
@@ -22,25 +22,35 @@ import { helpTopics, helpCategories, localizeHelpTopic, HelpTopic } from '../dat
 import { HelpTopicDrawer } from '../components/help/HelpTopicDrawer';
 import { soundManager } from '../services/soundManager';
 import { submitUserFeedback, FeedbackDoc } from '../services/settingsService';
-import { enSeed, translateHelpCategory, useT } from '../i18n';
+import { enSeed, getLocaleUi, translateHelpCategory, useT, type LocaleBundle } from '../i18n';
 
-const QUICK_SEARCH_TAGS = [
-  { query: 'Danmaku', en: enSeed.ui.helpCenter.quickTags.Danmaku, id: 'Danmaku' },
-  { query: 'Subtitle', en: enSeed.ui.helpCenter.quickTags.Subtitle, id: 'Subtitle' },
-  { query: '60FPS', en: enSeed.ui.helpCenter.quickTags['60FPS'], id: '60FPS' },
-  { query: 'Download', en: enSeed.ui.helpCenter.quickTags.Download, id: 'Download' },
-  { query: 'PiP', en: enSeed.ui.helpCenter.quickTags.PiP, id: 'PiP' },
-  { query: 'Akun', en: enSeed.ui.helpCenter.quickTags.Akun, id: 'Akun' },
+const QUICK_SEARCH_TAGS: Array<{
+  query: string;
+  uiKey: keyof LocaleBundle['ui']['helpCenter']['quickTags'];
+  en: string;
+  id: string;
+}> = [
+  { query: 'Danmaku', uiKey: 'Danmaku', en: enSeed.ui.helpCenter.quickTags.Danmaku, id: 'Danmaku' },
+  { query: 'Subtitle', uiKey: 'Subtitle', en: enSeed.ui.helpCenter.quickTags.Subtitle, id: 'Subtitle' },
+  { query: '60FPS', uiKey: '60FPS', en: enSeed.ui.helpCenter.quickTags['60FPS'], id: '60FPS' },
+  { query: 'Download', uiKey: 'Download', en: enSeed.ui.helpCenter.quickTags.Download, id: 'Download' },
+  { query: 'PiP', uiKey: 'PiP', en: enSeed.ui.helpCenter.quickTags.PiP, id: 'PiP' },
+  { query: 'Akun', uiKey: 'Account', en: enSeed.ui.helpCenter.quickTags.Account, id: 'Akun' },
 ];
 
-const CONTACT_CATEGORY_OPTIONS = [
-  { value: 'Akun', labelEn: enSeed.ui.helpCenter.categories.Akun, labelId: 'Akun & Profil', span: 'col-span-2' },
-  { value: 'Menonton video', labelEn: enSeed.ui.helpCenter.categories['Menonton video'], labelId: 'Pemutaran & 60FPS', span: 'col-span-2' },
-  { value: 'Mengunggah video', labelEn: enSeed.ui.helpCenter.categories['Mengunggah video'], labelId: 'Studio Kreator', span: 'col-span-2' },
-  { value: 'Komentar', labelEn: enSeed.ui.helpCenter.categories.Komentar, labelId: 'Komentar & Danmaku', span: 'col-span-3' },
-  { value: 'Keamanan & privasi', labelEn: enSeed.ui.helpCenter.categories['Keamanan & privasi'], labelId: 'Keamanan & Privasi', span: 'col-span-3' },
-  { value: 'Masalah teknis', labelEn: enSeed.ui.helpCenter.categories['Masalah teknis'], labelId: 'Bug & Teknis', span: 'col-span-3' },
-  { value: 'Lainnya', labelEn: enSeed.ui.helpCenter.categories.Lainnya, labelId: 'Lainnya', span: 'col-span-3' },
+const CONTACT_CATEGORY_OPTIONS: Array<{
+  value: keyof LocaleBundle['ui']['helpCenter']['categories'];
+  labelEn: string;
+  labelId: string;
+  span: string;
+}> = [
+  { value: 'Account', labelEn: enSeed.ui.helpCenter.categories.Account, labelId: 'Akun & Profil', span: 'col-span-2' },
+  { value: 'Watching videos', labelEn: enSeed.ui.helpCenter.categories['Watching videos'], labelId: 'Pemutaran & 60FPS', span: 'col-span-2' },
+  { value: 'Uploading videos', labelEn: enSeed.ui.helpCenter.categories['Uploading videos'], labelId: 'Studio Kreator', span: 'col-span-2' },
+  { value: 'Comments', labelEn: enSeed.ui.helpCenter.categories.Comments, labelId: 'Komentar & Danmaku', span: 'col-span-3' },
+  { value: 'Security & privacy', labelEn: enSeed.ui.helpCenter.categories['Security & privacy'], labelId: 'Keamanan & Privasi', span: 'col-span-3' },
+  { value: 'Technical issues', labelEn: enSeed.ui.helpCenter.categories['Technical issues'], labelId: 'Bug & Teknis', span: 'col-span-3' },
+  { value: ' Other', labelEn: enSeed.ui.helpCenter.categories[' Other'], labelId: 'Lainnya', span: 'col-span-3' },
 ];
 
 function highlightText(text: string, query: string): React.ReactNode {
@@ -68,7 +78,7 @@ const HelpCenterPageInner: React.FC = () => {
   const debouncedQuery = useDebounce(searchQuery, 150);
 
   // Contact Us Form State
-  const [contactCategory, setContactCategory] = useState('Masalah teknis');
+  const [contactCategory, setContactCategory] = useState<string>('Technical issues');
   const [contactMessage, setContactMessage] = useState('');
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [isSubmittingContact, setIsSubmittingContact] = useState(false);
@@ -186,18 +196,20 @@ const HelpCenterPageInner: React.FC = () => {
       }
 
       const categoryMap: Record<string, FeedbackDoc['category']> = {
-        Akun: 'other',
-        'Menonton video': 'playback',
-        'Mengunggah video': 'feature',
-        Komentar: 'other',
-        'Keamanan & privasi': 'safety',
-        'Masalah teknis': 'bug',
-        Lainnya: 'other',
+        Account: 'other',
+        'Watching videos': 'playback',
+        'Uploading videos': 'feature',
+        Comments: 'other',
+        'Security & privacy': 'safety',
+        'Technical issues': 'bug',
+        ' Other': 'other',
       };
 
       setIsSubmittingContact(true);
       const selectedOpt = CONTACT_CATEGORY_OPTIONS.find((opt) => opt.value === contactCategory);
-      const localizedSubjectCat = selectedOpt ? t(selectedOpt.labelEn, selectedOpt.labelId) : contactCategory;
+      const localizedSubjectCat = selectedOpt
+        ? getLocaleUi(language).helpCenter.categories[selectedOpt.value] || t(selectedOpt.labelEn, selectedOpt.labelId)
+        : contactCategory;
       try {
         const saved = await submitUserFeedback({
           category: categoryMap[contactCategory] || 'bug',
@@ -227,37 +239,11 @@ const HelpCenterPageInner: React.FC = () => {
         }
       }
     },
-    [contactCategory, contactMessage, screenshotPreview, addToast, t]
+    [contactCategory, contactMessage, screenshotPreview, addToast, t, language]
   );
 
   return (
     <div className="w-full min-w-0 bg-[#00040C] text-slate-100 font-['KuroFont',sans-serif] pb-10">
-      {/* Top Support Bar (isolated opaque WebView surface) */}
-      <header
-        className="w-full bg-[#0b1120] border-b border-[#242e44] px-3 sm:px-6 py-3"
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          backgroundColor: '#0b1120',
-          contain: 'layout paint',
-          isolation: 'isolate',
-          transform: 'translateZ(0)',
-        }}
-      >
-        <div className="w-full min-w-0 max-w-3xl mx-auto flex items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-xl bg-[#11263c] border border-[#2596be] text-[#38bdf8] flex items-center justify-center shrink-0">
-              <HelpCenterIcon size={18} active={true} />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-sm sm:text-base font-extrabold text-white truncate leading-tight">
-                {t('KuroTube Help Center', 'Pusat Bantuan KuroTube')}
-              </h1>
-            </div>
-          </div>
-        </div>
-      </header>
-
       <div className="w-full min-w-0 max-w-3xl mx-auto px-3 sm:px-6 pt-4 flex flex-col gap-5 bg-[#00040C]">
         {/* Hero Search Box */}
         <section
@@ -315,16 +301,19 @@ const HelpCenterPageInner: React.FC = () => {
               {t('Popular searches:', 'Pencarian populer:')}
             </div>
             <div className="grid grid-cols-3 gap-1.5 w-full max-w-sm mx-auto sm:max-w-none sm:flex sm:flex-wrap sm:items-center sm:justify-center">
-              {QUICK_SEARCH_TAGS.map((tag) => (
-                <button
-                  key={tag.query}
-                  type="button"
-                  onClick={() => setSearchQuery(t(tag.en, tag.id))}
-                  className="min-h-[34px] px-3 py-1 rounded-full bg-[#090f1d] hover:bg-[#12273f] border border-[#24324d] hover:border-[#38bdf8] text-[11px] font-semibold text-slate-300 hover:text-[#38bdf8] cursor-pointer"
-                >
-                  {t(tag.en, tag.id)}
-                </button>
-              ))}
+              {QUICK_SEARCH_TAGS.map((tag) => {
+                const tagLabel = getLocaleUi(language).helpCenter.quickTags[tag.uiKey] || tag.en;
+                return (
+                  <button
+                    key={tag.query}
+                    type="button"
+                    onClick={() => setSearchQuery(tagLabel)}
+                    className="min-h-[34px] px-3 py-1 rounded-full bg-[#090f1d] hover:bg-[#12273f] border border-[#24324d] hover:border-[#38bdf8] text-[11px] font-semibold text-slate-300 hover:text-[#38bdf8] cursor-pointer"
+                  >
+                    {tagLabel}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -655,6 +644,8 @@ const HelpCenterPageInner: React.FC = () => {
               <div className="grid grid-cols-6 gap-2">
                 {CONTACT_CATEGORY_OPTIONS.map((opt) => {
                   const active = contactCategory === opt.value;
+                  const optLabel =
+                    getLocaleUi(language).helpCenter.categories[opt.value] || t(opt.labelEn, opt.labelId);
                   return (
                     <button
                       key={opt.value}
@@ -666,7 +657,7 @@ const HelpCenterPageInner: React.FC = () => {
                           : 'bg-[#0e121a] text-slate-300 border-[#242e44] hover:border-[#38bdf8]/60'
                       }`}
                     >
-                      {t(opt.labelEn, opt.labelId)}
+                      {optLabel}
                     </button>
                   );
                 })}

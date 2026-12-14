@@ -25,7 +25,7 @@ export function getActiveLanguage(): Language {
 export function lt(enText: string, idText: string, lang?: Language): string {
   const active = normalizeLanguage(lang || getActiveLanguage());
   if (active === 'en') return resolveEnPhrase(enText);
-  if (active === 'id') return idText;
+  if ((active as string) === 'id') return idText;
   return resolveLocalizedPhrase(enText, active);
 }
 
@@ -39,7 +39,7 @@ export function ltf(
   const template =
     active === 'en'
       ? resolveEnDynamic(enTemplateOrKey)
-      : active === 'id'
+      : (active as string) === 'id'
         ? idTemplate
         : resolveLocalizedDynamic(enTemplateOrKey, active);
   return formatMessage(template, params);

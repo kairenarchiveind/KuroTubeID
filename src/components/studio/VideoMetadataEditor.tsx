@@ -14,13 +14,13 @@ import {
   VideoDoc,
   VideoQuality,
 } from '../../types';
-import { getMoodDefinition } from '../../services/moodService';
-import { ZONES, getZoneById } from '../../data/zones';
+import { getLocalizedMoodLabel } from '../../services/moodService';
+import { ZONES, getLocalizedZoneList, getZoneById } from '../../data/zones';
 import { WORLD_LANGUAGES, getWorldLanguageLabel } from '../../data/worldLanguages';
 import { useToastStore } from '../../store/useToastStore';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
-import { useT } from '../../i18n';
+import { getLocaleUi, useT } from '../../i18n';
 import {
   addVideoTrack,
   deleteVideoTrack,
@@ -817,14 +817,14 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
           type === 'audio'
             ? audioRole === 'audio_description'
               ? tf("audioDescription", "Deskripsi Audio {langDisplay}", { langDisplay })
-              : t(`${langDisplay} Dubbing`, `Dubbing ${langDisplay}`)
+              : tf("dubbing", "Dubbing {value1}", { value1: langDisplay })
             : type === 'subtitle'
             ? subRole === 'sdh'
               ? `${langDisplay} (SDH)`
               : langDisplay
             : altVideoRole === 'sign_language'
             ? tf("signLanguage", "Bahasa Isyarat {langDisplay}", { langDisplay })
-            : t(`${langDisplay} Version (${altVideoQuality})`, `Versi ${langDisplay} (${altVideoQuality})`);
+            : `${tf("version", "Versi {value1}", { value1: langDisplay })} (${altVideoQuality})`;
         const created = await addVideoTrack({
           videoId: video.id,
           type,
@@ -944,7 +944,8 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
   const displayCreatorName = creatorDisplayName || video.channelName || t('KuroTube Creator', 'Kreator KuroTube');
   const displayCreatorHandle =
     creatorHandle || video.channelHandle || `@${displayCreatorName.toLowerCase().replace(/\s+/g, '')}`;
-  const activeZoneObj = getZoneById(zone);
+  const activeZoneObj =
+    getLocalizedZoneList(appLanguage).find((z) => z.id === zone.toLowerCase()) || getZoneById(zone);
   const parsedTagCount = tagsText
     .split(',')
     .map((tag) => tag.trim())
@@ -957,7 +958,7 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
       const formatted = scheduledAt ? scheduledAt.replace('T', ' ') : t('Scheduled', 'Terjadwal');
       return isPremiere
         ? `Premiere • ${formatted}`
-        : t(`Scheduled • ${formatted}`, `Terjadwal • ${formatted}`);
+        : `${t('Scheduled', 'Terjadwal')} • ${formatted}`;
     }
     return t('Private', 'Pribadi');
   }, [visibility, scheduledAt, isPremiere, t]);
@@ -1004,10 +1005,9 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
   const attributesSummary = useMemo(() => {
     const parts: string[] = [];
     if (mood) {
-      const mDef = getMoodDefinition(mood);
-      parts.push(`Mood: ${(appLanguage === 'en' ? mDef?.labelEn : mDef?.labelId) || mood}`);
+      parts.push(`${t('Mood', 'Mood')}: ${getLocalizedMoodLabel(mood, appLanguage) || mood}`);
     }
-    if (spoilerHeavy) parts.push('Spoiler Heavy');
+    if (spoilerHeavy) parts.push(t('Spoiler-Heavy Video', 'Video Penuh Spoiler'));
     if (isStudyFriendly) parts.push(t('Study Friendly', 'Ramah Belajar'));
     parts.push(usesAiContent ? t('AI content disclosed', 'Konten AI aktif') : t('AI disclosure', 'Penggunaan AI'));
     parts.push(parsedTagCount > 0 ? tf("tags", "Tag ({parsedTagCount})", { parsedTagCount }) : t('Tags', 'Tag'));
@@ -1299,7 +1299,7 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
             {location.trim() ? (
               <>
                 <div className="text-[11px] text-slate-400 leading-tight">
-                  {t('Location • Zone', 'Lokasi • Zona')} {(appLanguage === 'en' ? activeZoneObj?.nameEn : activeZoneObj?.name) || zone}
+                  {t('Location • Zone', 'Lokasi • Zona')} {activeZoneObj?.nameEn || zone}
                 </div>
                 <div className="text-sm font-medium text-white truncate mt-0.5">
                   {location.trim()}
@@ -1309,7 +1309,7 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
               <div className="text-sm font-medium text-white truncate">
                 {t('Location', 'Lokasi')}{' '}
                 <span className="text-xs text-slate-400 font-normal">
-                  ({(appLanguage === 'en' ? activeZoneObj?.nameEn : activeZoneObj?.name) || zone})
+                  ({activeZoneObj?.nameEn || zone})
                 </span>
               </div>
             )}
@@ -1633,7 +1633,12 @@ export const VideoMetadataEditor: React.FC<VideoMetadataEditorProps> = ({
                 : publishGate.criticalCount > 0
                 ? tf("criticalIssuesBlockingPublish", "{criticalCount} masalah kritis memblokir publikasi", { criticalCount: publishGate.criticalCount })
                 : publishGate.warningCount > 0
-                ? tf("warnings", "{warningCount} peringatan {value2}", { warningCount: publishGate.warningCount, value2: t(preflightReport.acknowledgedWarnings ? '(confirmed)' : '(confirmation needed)', preflightReport.acknowledgedWarnings ? '(dikonfirmasi)' : '(perlu konfirmasi)') })
+                ? tf("warnings", "{warningCount} peringatan {value2}", {
+                    warningCount: publishGate.warningCount,
+                    value2: preflightReport.acknowledgedWarnings
+                      ? `(${getLocaleUi(appLanguage).preflightQa.capability.confirmed.toLowerCase()})`
+                      : `(${t('Pending', 'Perlu konfirmasi')})`,
+                  })
                 : t('Passed all Pre-Flight QA checks', 'Lolos seluruh pemeriksaan Pre-Flight QA')}
             </div>
           </div>

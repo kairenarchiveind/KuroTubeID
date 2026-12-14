@@ -33,6 +33,10 @@ import {
   DEFAULT_SHOP_ITEMS,
   ECONOMY_RULES,
   getLevelConfig,
+  getLocalizedAchievementMeta,
+  getLocalizedLevelMeta,
+  getLocalizedMissionMeta,
+  getLocalizedShopItemMeta,
 } from './gamificationCatalog';
 import { getConsumableVisual } from './shopCosmeticStyles';
 import { enforceRateLimit } from '../utils/rateLimiter';
@@ -485,14 +489,13 @@ async function evaluateAndUnlockAchievements(
       bonusExp += def.rewardExp || 0;
       bonusCoins += def.rewardCoins || 0;
 
+      const activeLang = getActiveLanguage();
+      const achMeta = getLocalizedAchievementMeta(def, activeLang);
       mascotEvents.push({
         id: generateId('kme'),
         kind: 'achievement',
-        title: getActiveLanguage() === 'en' ? def.title : def.titleId,
-        message: lt(
-          `New badge unlocked: ${def.title}! (+${def.rewardCoins} Coins)`,
-          `Lencana baru terbuka: ${def.titleId}! (+${def.rewardCoins} Koin)`
-        ),
+        title: achMeta.title,
+        message: `${ltf("badgeExp", "Lencana +{rewardExp} EXP", { rewardExp: def.rewardExp })} • +${def.rewardCoins} ${lt('Coins', 'Koin')}`,
         mood: 'excited',
         badgeId: def.id,
         timestamp: nowMs,
@@ -855,15 +858,12 @@ export async function rpcRecordAction(
   const leveledUpTo = profile.level > prevLevel ? profile.level : null;
   if (leveledUpTo !== null) {
     const newCfg = getLevelConfig(leveledUpTo);
-    const levelName = getActiveLanguage() === 'en' ? newCfg.name : newCfg.nameId;
+    const levelName = getLocalizedLevelMeta(newCfg, getActiveLanguage()).name;
     mascotEvents.push({
       id: generateId('kme'),
       kind: 'level_up',
       title: `Level ${leveledUpTo}: ${levelName}`,
-      message: lt(
-        `Congrats! You leveled up to Level ${leveledUpTo} (${levelName})! Daily coin cap increased to ${newCfg.dailyCoinCap}.`,
-        `Selamat! Kamu naik ke Level ${leveledUpTo} (${levelName})! Batas koin harian naik ke ${newCfg.dailyCoinCap}.`
-      ),
+      message: `${lt('Daily Coin Cap', 'Batas Koin Harian')}: ${newCfg.dailyCoinCap}`,
       mood: 'excited',
       level: leveledUpTo,
       timestamp: nowMs,
@@ -1032,10 +1032,17 @@ export async function rpcDailyCheckIn(
     {
       id: generateId('kme'),
       kind: 'checkin',
-      title: lt(`Check-In Day ${nextStreak}`, `Check-In Hari ke-${nextStreak}`),
-      message: lt(
-        `Awesome! +${totalGrantedCoins} Coins & +${reward.exp} EXP from daily check-in!`,
-        `Mantap! +${totalGrantedCoins} Koin & +${reward.exp} EXP dari check-in harian!`
+      title: `${lt('Daily Check-In', 'Check-In Harian')} • ${nextStreak}`,
+      message: ltf(
+        "dayCheckInCoinsExp",
+        "Check-In Hari ke-{streakDays}! +{rewardCoins} Koin, +{rewardExp} EXP{freezeNote}{fallbackNote}",
+        {
+          streakDays: nextStreak,
+          rewardCoins: totalGrantedCoins,
+          rewardExp: reward.exp,
+          freezeNote: '',
+          fallbackNote: '',
+        }
       ),
       mood: 'happy',
       timestamp: nowMs,
@@ -1043,15 +1050,12 @@ export async function rpcDailyCheckIn(
   ];
   if (profile.level > prevLevel) {
     const newCfg = getLevelConfig(profile.level);
-    const levelName = getActiveLanguage() === 'en' ? newCfg.name : newCfg.nameId;
+    const levelName = getLocalizedLevelMeta(newCfg, getActiveLanguage()).name;
     mascotEvents.push({
       id: generateId('kme'),
       kind: 'level_up',
       title: `Level ${profile.level}: ${levelName}`,
-      message: lt(
-        `Hooray! You reached Level ${profile.level} (${levelName})!`,
-        `Horee! Kamu naik ke Level ${profile.level} (${levelName})!`
-      ),
+      message: `${lt('Daily Coin Cap', 'Batas Koin Harian')}: ${newCfg.dailyCoinCap}`,
       mood: 'excited',
       level: profile.level,
       timestamp: nowMs,
@@ -1156,14 +1160,16 @@ export async function rpcClaimMission(
     nowMs
   );
 
+  const activeLang = getActiveLanguage();
   const mascotEvents: KuroMascotEvent[] = [
     {
       id: generateId('kme'),
       kind: 'mission_claim',
-      title: getActiveLanguage() === 'en' ? def.title : def.titleId,
-      message: lt(
-        `Mission completed! +${def.rewardCoins} Virtual Coins & +${def.rewardExp} EXP received!`,
-        `Misi selesai! +${def.rewardCoins} Koin Virtual & +${def.rewardExp} EXP diterima!`
+      title: getLocalizedMissionMeta(def, activeLang).title,
+      message: ltf(
+        "missionClaimedCoinsExp",
+        "Misi diklaim! +{rewardCoins} Koin & +{rewardExp} EXP",
+        { rewardCoins: def.rewardCoins, rewardExp: def.rewardExp }
       ),
       mood: 'thumbs-up',
       timestamp: nowMs,
@@ -1171,15 +1177,12 @@ export async function rpcClaimMission(
   ];
   if (profile.level > prevLevel) {
     const newCfg = getLevelConfig(profile.level);
-    const levelName = getActiveLanguage() === 'en' ? newCfg.name : newCfg.nameId;
+    const levelName = getLocalizedLevelMeta(newCfg, activeLang).name;
     mascotEvents.push({
       id: generateId('kme'),
       kind: 'level_up',
       title: `Level ${profile.level}: ${levelName}`,
-      message: lt(
-        `Congrats! You leveled up to Level ${profile.level} (${levelName})!`,
-        `Selamat! Kamu naik ke Level ${profile.level} (${levelName})!`
-      ),
+      message: `${lt('Daily Coin Cap', 'Batas Koin Harian')}: ${newCfg.dailyCoinCap}`,
       mood: 'excited',
       level: profile.level,
       timestamp: nowMs,
@@ -1481,16 +1484,23 @@ export async function rpcUseConsumableItem(
     nowMs
   );
 
-  const itemName = getActiveLanguage() === 'en' ? item.name : item.nameId;
+  const activeLang = getActiveLanguage();
+  const itemName = getLocalizedShopItemMeta(item, activeLang).name;
+  const bonusSuffix =
+    bonusExp > 0
+      ? ` (+${bonusExp} EXP)`
+      : grantedFreeze
+        ? lt(' (+1 Streak Shield)', ' (+1 Pelindung Streak)')
+        : '';
   const mascotEvents: KuroMascotEvent[] = [
     {
       id: generateId('kme'),
       kind: 'utility_use',
       title: itemName,
-      message: lt(
-        `${itemName} activated!${bonusExp > 0 ? ` (+${bonusExp} EXP)` : ''}${grantedFreeze ? ' (+1 Streak Shield)' : ''}`,
-        `${itemName} aktif!${bonusExp > 0 ? ` (+${bonusExp} EXP)` : ''}${grantedFreeze ? ' (+1 Pelindung Streak)' : ''}`
-      ),
+      message: ltf("activated", "\"{itemTitle}\" diaktifkan!{bonusSuffix}", {
+        itemTitle: itemName,
+        bonusSuffix,
+      }),
       mood: 'excited',
       timestamp: nowMs,
     },
@@ -1498,15 +1508,12 @@ export async function rpcUseConsumableItem(
 
   if (profile.level > prevLevel) {
     const newCfg = getLevelConfig(profile.level);
-    const levelName = getActiveLanguage() === 'en' ? newCfg.name : newCfg.nameId;
+    const levelName = getLocalizedLevelMeta(newCfg, activeLang).name;
     mascotEvents.push({
       id: generateId('kme'),
       kind: 'level_up',
       title: `Level ${profile.level}: ${levelName}`,
-      message: lt(
-        `Congrats! You leveled up to Level ${profile.level} (${levelName})!`,
-        `Selamat! Kamu naik ke Level ${profile.level} (${levelName})!`
-      ),
+      message: `${lt('Daily Coin Cap', 'Batas Koin Harian')}: ${newCfg.dailyCoinCap}`,
       mood: 'excited',
       level: profile.level,
       timestamp: nowMs,

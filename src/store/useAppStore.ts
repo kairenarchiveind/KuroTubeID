@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Language, Theme, NavTabId, UserProfile, NotificationItem, MascotExpression, PermissionKey } from '../types';
 import { lt } from '../i18n/langHelper';
-import { getLocaleNative, normalizeLanguage } from '../i18n/localeRegistry';
+import { getLocaleNative, isRtlLanguage, normalizeLanguage } from '../i18n/localeRegistry';
 import { enSeed } from '../i18n/locales/en';
 
 interface AppState {
@@ -372,7 +372,7 @@ export const useAppStore = create<AppState>((set) => ({
     safeSet('kurotube_lang', safeLang);
     try {
       document.documentElement.lang = safeLang;
-      document.documentElement.dir = safeLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dir = isRtlLanguage(safeLang) ? 'rtl' : 'ltr';
     } catch {}
     try {
       const nativeDict = JSON.stringify(getLocaleNative(safeLang));

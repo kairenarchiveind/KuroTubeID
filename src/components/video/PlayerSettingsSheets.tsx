@@ -90,7 +90,7 @@ import {
 import { AnimatedExpandablePanel, AnimatedTabContent } from '../common/MotionPrimitives';
 import { renderQrSvgString } from '../../utils/qrSvg';
 import { buildCanonicalWatchUrl } from '../../services/embedShareService';
-import { enSeed, tx, txf } from '../../i18n';
+import { enSeed, getLocaleUi, tx, txf, type LocaleBundle } from '../../i18n';
 
 export type PlayerSheetId =
   | null
@@ -260,15 +260,18 @@ const ToggleSwitch: React.FC<{ checked: boolean; onChange: () => void; ariaLabel
   </button>
 );
 
-const FEEDBACK_ISSUES = [
-  { id: 'endless_buffering', labelEn: enSeed.ui.playerFeedbackIssues.endless_buffering, labelId: 'Buffering tanpa henti' },
-  { id: 'playback_stuttering', labelEn: enSeed.ui.playerFeedbackIssues.playback_stuttering, labelId: 'Pemutaran patah-patah' },
-  { id: 'page_hijacking', labelEn: enSeed.ui.playerFeedbackIssues.page_hijacking, labelId: 'Halaman teralihkan' },
-  { id: 'progress_not_working', labelEn: enSeed.ui.playerFeedbackIssues.progress_not_working, labelId: 'Progress bar macet' },
-  { id: 'black_screen', labelEn: enSeed.ui.playerFeedbackIssues.black_screen, labelId: 'Layar hitam' },
-  { id: 'av_out_of_sync', labelEn: enSeed.ui.playerFeedbackIssues.av_out_of_sync, labelId: 'Audio/video tidak sinkron' },
-  { id: 'danmu_not_displayed', labelEn: enSeed.ui.playerFeedbackIssues.danmu_not_displayed, labelId: 'Danmu tidak tampil' },
-  { id: 'poor_quality', labelEn: enSeed.ui.playerFeedbackIssues.poor_quality, labelId: 'Kualitas video buram' },
+const FEEDBACK_ISSUES: Array<{
+  id: keyof LocaleBundle['ui']['playerFeedbackIssues'];
+  labelId: string;
+}> = [
+  { id: 'endless_buffering', labelId: 'Buffering tanpa henti' },
+  { id: 'playback_stuttering', labelId: 'Pemutaran patah-patah' },
+  { id: 'page_hijacking', labelId: 'Halaman teralihkan' },
+  { id: 'progress_not_working', labelId: 'Progress bar macet' },
+  { id: 'black_screen', labelId: 'Layar hitam' },
+  { id: 'av_out_of_sync', labelId: 'Audio/video tidak sinkron' },
+  { id: 'danmu_not_displayed', labelId: 'Danmu tidak tampil' },
+  { id: 'poor_quality', labelId: 'Kualitas video buram' },
 ];
 
 const AI_DUB_LANGUAGES = [
@@ -2470,7 +2473,7 @@ export const PlayerSettingsSheets: React.FC<PlayerSettingsSheetsProps> = (props)
                     {checked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                   </span>
                   <span className={`text-[11px] font-semibold leading-snug ${checked ? 'text-[#38bdf8]' : 'text-slate-200'}`}>
-                    {language === 'id' ? tag.labelId : tag.labelEn}
+                    {getLocaleUi(language).playerFeedbackIssues[tag.id]}
                   </span>
                 </button>
               );

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -14,6 +14,7 @@ import { VideoDoc } from '../types';
 import { getPublicVideoDocs } from '../services/videoService';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { formatTimestampSec } from '../utils/markdownAndTimestamps';
+import { releaseMediaElement } from '../utils/videoCleanup';
 import { useT } from '../i18n';
 
 interface PaneProps {
@@ -58,15 +59,22 @@ const SplitVideoPane: React.FC<PaneProps> = ({
     }
   }, [muted, speed, videoSrc, videoRef]);
 
+  const attachPaneVideoRef = useCallback(
+    (el: HTMLVideoElement | null) => {
+      const mutableRef = videoRef as React.MutableRefObject<HTMLVideoElement | null>;
+      if (mutableRef.current && mutableRef.current !== el) {
+        releaseMediaElement(mutableRef.current);
+      }
+      mutableRef.current = el;
+    },
+    [videoRef]
+  );
+
   useEffect(() => {
     const el = videoRef.current;
     return () => {
       if (el) {
-        try {
-          el.pause();
-          el.removeAttribute('src');
-          el.load();
-        } catch {}
+        releaseMediaElement(el);
       }
     };
   }, [videoSrc, videoRef]);
@@ -104,7 +112,7 @@ const SplitVideoPane: React.FC<PaneProps> = ({
       <div className="relative aspect-video bg-black">
         {videoSrc ? (
           <video
-            ref={videoRef as React.RefObject<HTMLVideoElement>}
+            ref={attachPaneVideoRef}
             src={videoSrc}
             playsInline
             muted={muted}

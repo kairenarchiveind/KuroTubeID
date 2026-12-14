@@ -184,7 +184,6 @@ const DiscoverChannelCard: React.FC<{
   onOpenChannel: () => void;
   onFollow: () => void;
 }> = ({ ch, isFollowing, language, onOpenChannel, onFollow }) => {
-  const isEn = language === 'en';
   const resolvedAvatar = useMediaUrl(ch.avatarUrl);
   const resolvedBanner = useMediaUrl(ch.bannerUrl);
   const avatar = safeMediaUrl(resolvedAvatar, ch.avatarUrl);
@@ -290,7 +289,6 @@ export const SubscriptionsPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
   const [channels, setChannels] = useState<ChannelDoc[]>([]);

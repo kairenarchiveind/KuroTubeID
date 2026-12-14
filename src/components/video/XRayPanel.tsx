@@ -22,9 +22,9 @@ import {
   XRayCardDoc,
 } from '../../types';
 import {
-  XRAY_CATEGORY_META,
   evaluateXRayCardSpoiler,
   findActiveXRayCards,
+  getLocalizedXRayCategoryLabel,
   sanitizeXRayUrl,
   searchXRayCards,
   submitXRaySuggestion,
@@ -216,7 +216,6 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
           {activeCards.length > 0 && (
             <div className="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
               {activeCards.map((card) => {
-                const meta = XRAY_CATEGORY_META[card.category];
                 const spoilerEval = evaluateXRayCardSpoiler(card, {
                   settings: spoilerSettings,
                   maxReachedSec,
@@ -269,7 +268,7 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
                     )}
                     <div className="min-w-0 flex-1">
                       <span className="text-[9px] font-black uppercase tracking-wider text-[#38bdf8] block truncate">
-                        {language === 'en' ? meta.labelEn : meta.labelId}
+                        {getLocalizedXRayCategoryLabel(card.category, language)}
                       </span>
                       <div className="text-xs font-extrabold text-white truncate">{card.title}</div>
                       {card.description && (
@@ -428,7 +427,6 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
 
               {/* Detail View when a card is tapped */}
               {selectedCard && (() => {
-                const meta = XRAY_CATEGORY_META[selectedCard.category];
                 const safeHref = sanitizeXRayUrl(selectedCard.linkUrl);
                 return (
                   <div
@@ -450,7 +448,7 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
                         )}
                         <div className="min-w-0">
                           <span className="text-[10px] font-black uppercase text-[#38bdf8]">
-                            {language === 'en' ? meta.labelEn : meta.labelId}
+                            {getLocalizedXRayCategoryLabel(selectedCard.category, language)}
                           </span>
                           <h3 className="text-sm font-black text-white truncate">{selectedCard.title}</h3>
                         </div>
@@ -534,9 +532,7 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
                     const label =
                       cat === 'all'
                         ? tx(language, "All", "Semua")
-                        : language === 'en'
-                          ? XRAY_CATEGORY_META[cat].labelEn
-                          : XRAY_CATEGORY_META[cat].labelId;
+                        : getLocalizedXRayCategoryLabel(cat, language);
                     return (
                       <button
                         key={cat}
@@ -577,7 +573,6 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
                   {filteredCards.map((card) => {
                     const isNowActive =
                       currentTimeSec >= card.startSec && currentTimeSec <= card.endSec;
-                    const meta = XRAY_CATEGORY_META[card.category];
                     const spoilerEval = evaluateXRayCardSpoiler(card, {
                       settings: spoilerSettings,
                       maxReachedSec,
@@ -627,7 +622,7 @@ export const XRayPanel: React.FC<XRayPanelProps> = ({
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="text-[10px] font-black uppercase text-[#38bdf8]">
-                                {language === 'en' ? meta.labelEn : meta.labelId}
+                                {getLocalizedXRayCategoryLabel(card.category, language)}
                               </span>
                               {isNowActive && (
                                 <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-black">

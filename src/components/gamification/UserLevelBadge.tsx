@@ -1,5 +1,5 @@
 import React from 'react';
-import { getLevelConfig } from '../../services/gamificationCatalog';
+import { getLevelConfig, getLocalizedLevelMeta } from '../../services/gamificationCatalog';
 import type { Language } from '../../types';
 
 export interface UserLevelBadgeProps {
@@ -34,7 +34,7 @@ export const UserLevelBadge: React.FC<UserLevelBadgeProps> = React.memo(({
   const safeLevel = Math.min(6, Math.max(0, Math.round(Number(level) || 0)));
   const style = LEVEL_BADGE_STYLES[safeLevel] || LEVEL_BADGE_STYLES[0];
   const cfg = getLevelConfig(safeLevel);
-  const titleText = language === 'id' ? cfg.nameId : cfg.name;
+  const titleText = getLocalizedLevelMeta(cfg, language).name;
 
   return (
     <span

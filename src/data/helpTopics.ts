@@ -1,5 +1,6 @@
 import type { Language } from '../types';
 import { enSeed } from '../i18n/locales/en';
+import { getLocaleHelpTopics, normalizeLanguage } from '../i18n/localeRegistry';
 import { accountTopics } from './helpTopics/accountTopics';
 import { playbackTopics } from './helpTopics/playbackTopics';
 import { shortsTopics } from './helpTopics/shortsTopics';
@@ -37,24 +38,58 @@ export interface HelpTopic {
   popular?: boolean;
 }
 
+const HELP_ID_REMAP: ReadonlyArray<readonly [string, string]> = [
+  ['art-akun-', 'art-account-'],
+  ['art-nonton-', 'art-watching-'],
+  ['art-komentar-', 'art-comments-'],
+  ['art-koleksi-', 'art-library-'],
+  ['art-keamanan-', 'art-security-'],
+  ['art-cari-', 'art-search-'],
+  ['art-teknis-', 'art-technical-'],
+];
+
+function resolveHelpTopicKey(id: string): string {
+  for (const [legacyPrefix, canonicalPrefix] of HELP_ID_REMAP) {
+    if (id.startsWith(legacyPrefix)) {
+      return canonicalPrefix + id.slice(legacyPrefix.length);
+    }
+  }
+  return id;
+}
+
 export function localizeHelpTopic(topic: HelpTopic, language: Language): HelpTopic {
-  if (language !== 'en') return topic;
-  const enEntry = enSeed.helpTopics[topic.id];
+  const norm = normalizeLanguage(language);
+  const localizedMap = getLocaleHelpTopics(norm) as Record<
+    string,
+    {
+      title?: string;
+      summary?: string;
+      prerequisites?: string;
+      notes?: string;
+      steps?: Array<{ title?: string; description?: string; keywords?: string[] }>;
+    }
+  >;
+  const canonId = resolveHelpTopicKey(topic.id);
+  const entry =
+    localizedMap[topic.id] ||
+    localizedMap[canonId] ||
+    enSeed.helpTopics[topic.id] ||
+    enSeed.helpTopics[canonId];
   return {
     ...topic,
-    title: enEntry?.title || topic.titleEn || topic.title,
-    summary: enEntry?.summary || topic.summaryEn || topic.summary,
-    prerequisites: enEntry?.prerequisites ?? topic.prerequisitesEn ?? topic.prerequisites,
-    notes: enEntry?.notes ?? topic.notesEn ?? topic.notes,
+    title: entry?.title || topic.titleEn || topic.title,
+    summary: entry?.summary || topic.summaryEn || topic.summary,
+    prerequisites: entry?.prerequisites ?? topic.prerequisitesEn ?? topic.prerequisites,
+    notes: entry?.notes ?? topic.notesEn ?? topic.notes,
     steps: topic.steps.map((s, idx) => {
-      const enStep = enEntry?.steps?.[idx];
+      const locStep = entry?.steps?.[idx];
       return {
         ...s,
-        title: enStep?.title || s.titleEn || s.title,
-        description: enStep?.description || s.descriptionEn || s.description,
+        title: locStep?.title || s.titleEn || s.title,
+        description: locStep?.description || s.descriptionEn || s.description,
         keywords:
-          enStep?.keywords && enStep.keywords.length > 0
-            ? enStep.keywords
+          locStep?.keywords && locStep.keywords.length > 0
+            ? locStep.keywords
             : s.keywordsEn && s.keywordsEn.length > 0
               ? s.keywordsEn
               : s.keywords,
@@ -76,7 +111,7 @@ const rawTopics: HelpTopic[] = [
   ...searchAiTopics,
   ...technicalTopics,
 ].map((topic) => {
-  const enEntry = enSeed.helpTopics[topic.id];
+  const enEntry = enSeed.helpTopics[topic.id] || enSeed.helpTopics[resolveHelpTopicKey(topic.id)];
   if (!enEntry) return topic;
   return {
     ...topic,

@@ -32,7 +32,7 @@ import {
 } from '../../utils/mediaProcessor';
 import { createStudioVideoFromUpload } from '../../services/studioService';
 import { useToastStore } from '../../store/useToastStore';
-import { ZONES, getZoneById } from '../../data/zones';
+import { ZONES, getLocalizedZoneList, getZoneById } from '../../data/zones';
 import { AnimatedExpandablePanel } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
 import { getNetworkEnvironmentInfo, useSettingsState } from '../../services/settingsService';
@@ -376,7 +376,8 @@ export const UploadQueueManager: React.FC<UploadQueueManagerProps> = ({
   const interruptedCount = queue.filter(
     (q) => q.status === 'needs_reselect' || q.status === 'paused'
   ).length;
-  const activeZoneObj = getZoneById(defaultZone);
+  const localizedZones = getLocalizedZoneList(language);
+  const activeZoneObj = localizedZones.find((z) => z.id === defaultZone) || getZoneById(defaultZone);
 
   const formatLabel =
     uploadMode === 'short'
@@ -635,7 +636,7 @@ export const UploadQueueManager: React.FC<UploadQueueManagerProps> = ({
           <div className="flex-1 min-w-0">
             <div className="text-[11px] text-slate-400 leading-tight">{t('Default Publication Zone', 'Zona Publikasi Default')}</div>
             <div className="text-sm font-medium text-white truncate mt-0.5">
-              {(activeZoneObj ? (language === 'id' ? activeZoneObj.name : activeZoneObj.nameEn) : null) || defaultZone}
+              {activeZoneObj?.nameEn || defaultZone}
             </div>
           </div>
           {expandedRow === 'zone' ? (
@@ -646,7 +647,7 @@ export const UploadQueueManager: React.FC<UploadQueueManagerProps> = ({
         </button>
 
         <AnimatedExpandablePanel isOpen={expandedRow === 'zone'} className="px-4 py-3 bg-[#060a14] grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {ZONES.map((z) => {
+            {localizedZones.map((z) => {
               const selected = defaultZone === z.id;
               return (
                 <button
@@ -667,7 +668,7 @@ export const UploadQueueManager: React.FC<UploadQueueManagerProps> = ({
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: z.accentColor || '#38bdf8' }}
                   />
-                  <span className="text-xs font-medium truncate flex-1">{language === 'id' ? z.name : z.nameEn}</span>
+                  <span className="text-xs font-medium truncate flex-1">{z.nameEn}</span>
                   {selected && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
                 </button>
               );

@@ -39,7 +39,7 @@ import {
   updateSettingsGroup,
 } from '../../services/settingsService';
 import { useToastStore } from '../../store/useToastStore';
-import { enSeed, tx, txf } from '../../i18n';
+import { enSeed, getLocaleUi, tx, txf, type LocaleBundle } from '../../i18n';
 import type { Language } from '../../types';
 import { Button } from '../common/Button';
 import { RadioGroup, Slider } from '../common/Controls';
@@ -62,9 +62,9 @@ interface CategoryPanel7to12Props {
 }
 
 const labelOf = (item: ChecklistSettingItem, lang: Language) =>
-  lang === 'id' ? item.labelId : tx(lang, item.labelEn, item.labelId);
+  tx(lang, item.labelEn, item.labelId);
 const descOf = (item: ChecklistSettingItem, lang: Language) =>
-  lang === 'id' ? item.descriptionId : tx(lang, item.descriptionEn, item.descriptionId);
+  tx(lang, item.descriptionEn, item.descriptionId);
 
 export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
   categorySlug,
@@ -232,8 +232,8 @@ export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
           <CompactListActionRow
             testId="playback-single-column"
             label={t(
-              'Auto-play single-column videos in dynamic/activity pages',
-              'Putar otomatis video satu kolom di halaman aktivitas'
+              'Auto-play videos in dynamic pages',
+              'Putar otomatis video di halaman aktivitas'
             )}
             subtitle={singleColLabel}
             onClick={() => setPlaybackModal('single_col')}
@@ -292,7 +292,6 @@ export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
                     'API Picture-in-Picture browser tidak tersedia di perangkat ini; pemutar mini dalam aplikasi tetap aktif.'
                   )
             }
-            badge={!pipSupported ? t('In-App Mini', 'Mini In-App') : undefined}
             checked={pb.pictureInPictureEnabled}
             highlighted={highlightSettingId === 'S07-04'}
             onChange={(pictureInPictureEnabled) =>
@@ -1543,7 +1542,9 @@ export const SettingsCategories7to12: React.FC<CategoryPanel7to12Props> = ({
                             : 'bg-[#090d16] text-slate-300 border-[#242e44] hover:border-[#38bdf8]/60'
                         }`}
                       >
-                        {t(chip.labelEn, chip.labelId)}
+                        {getLocaleUi(lang).settingsFeedbackCategories[
+                          chip.value as keyof LocaleBundle['ui']['settingsFeedbackCategories']
+                        ] || chip.labelEn}
                       </button>
                     );
                   })}

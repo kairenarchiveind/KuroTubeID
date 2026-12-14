@@ -145,8 +145,6 @@ export const HighlightsTabPanel: React.FC<HighlightsTabPanelProps> = ({
     );
   }
 
-  const isEn = language === 'en';
-
   return (
     <div data-testid="highlights_tab_panel" className="px-3 sm:px-4 pt-3 pb-24 space-y-3.5">
       {/* Reel Header & Playback Strip */}

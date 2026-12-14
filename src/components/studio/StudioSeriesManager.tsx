@@ -24,7 +24,7 @@ import {
   saveReleaseScheduleEntry,
   SeriesDetailBundle,
 } from '../../services/seriesService';
-import { ZONES } from '../../data/zones';
+import { getLocalizedZoneList } from '../../data/zones';
 import { SeriesDoc, VideoDoc } from '../../types';
 import { authService } from '../../services';
 import { useToastStore } from '../../store/useToastStore';
@@ -259,9 +259,9 @@ export const StudioSeriesManager: React.FC<StudioSeriesManagerProps> = ({ creato
             onChange={(e) => setNewZone(e.target.value)}
             className="min-h-[42px] px-3 rounded-xl bg-[#070b14] border border-white/15 text-xs text-white"
           >
-            {ZONES.map((z) => (
+            {getLocalizedZoneList(language).map((z) => (
               <option key={z.id} value={z.id}>
-                {t('Zone:', 'Zona:')} {language === 'id' ? z.name : z.nameEn}
+                {t('Zone:', 'Zona:')} {z.nameEn}
               </option>
             ))}
           </select>

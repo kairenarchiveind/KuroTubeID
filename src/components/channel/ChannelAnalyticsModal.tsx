@@ -43,7 +43,7 @@ import { PLAYBACK_UPDATED_EVENT } from '../../hooks/usePlaybackPosition';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { formatDurationSec } from '../../utils/mediaProcessor';
 import { Language } from '../../types';
-import { useT, txf, tx } from '../../i18n';
+import { getIntlLocale, useT, txf, tx } from '../../i18n';
 
 interface ChannelAnalyticsModalProps {
   isOpen: boolean;
@@ -77,7 +77,7 @@ function getLocalDateKey(date: Date): string {
 
 function formatCompactCountLocalized(n: number, lang: Language): string {
   const num = Math.max(0, Math.round(n));
-  const locale = lang === 'en' ? 'en-US' : lang === 'id' ? 'id-ID' : undefined;
+  const locale = getIntlLocale(lang);
   if (num >= 1_000_000) {
     const val = (num / 1_000_000).toFixed(1).replace(/\.0$/, '');
     return txf(lang, "m", "{val} jt", { val: tx(lang, val, val.replace('.', ',')) });
@@ -95,7 +95,7 @@ function formatWatchDurationLabel(totalSec: number, lang: Language): string {
     return formatSecondsCompact(sec, lang);
   }
   const hrs = sec / 3600;
-  const locale = lang === 'en' ? 'en-US' : lang === 'id' ? 'id-ID' : undefined;
+  const locale = getIntlLocale(lang);
   if (hrs >= 10) {
     return `${Math.round(hrs).toLocaleString(locale)} ${tx(lang, "hrs", "jam")}`;
   }
@@ -145,7 +145,7 @@ export const ChannelAnalyticsModal: React.FC<ChannelAnalyticsModalProps> = React
     onWatchVideo,
   }) => {
     const { language, t } = useT();
-    const locale = language === 'en' ? 'en-US' : 'id-ID';
+    const locale = getIntlLocale(language);
     const [period, setPeriod] = useState<AnalyticsPeriod>('all');
     const [periodDirection, setPeriodDirection] = useState<number>(1);
     const [selectedBarIdx, setSelectedBarIdx] = useState<number>(6);

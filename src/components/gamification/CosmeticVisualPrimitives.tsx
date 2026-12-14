@@ -7,6 +7,9 @@ import { FrameArtworkSvg } from './FrameArtworkSvg';
 import { ThemeSceneSvg } from './ThemeSceneSvg';
 import { DanmakuArtworkSvg } from './DanmakuArtworkSvg';
 import { ConsumableArtifactSvg } from './ConsumableArtifactSvg';
+import { getLocaleCatalogs, normalizeLanguage, tx } from '../../i18n';
+import { useAppStore } from '../../store/useAppStore';
+import type { Language } from '../../types';
 
 const clampVisualLabel = (value: string, maxLen: number): string =>
   value.length > maxLen ? `${value.slice(0, maxLen - 1)}…` : value;
@@ -148,15 +151,24 @@ interface ThemeBiomeBackdropProps {
   compact?: boolean;
   roundedClass?: string;
   heightClass?: string;
+  language?: Language;
 }
 
 export const ThemeBiomeBackdrop: React.FC<ThemeBiomeBackdropProps> = React.memo(({
   themeVisual,
   roundedClass = '',
   heightClass = 'min-h-[112px]',
+  language: languageProp,
 }) => {
+  const storeLanguage = useAppStore((s) => s.language);
+  const language = languageProp ?? storeLanguage;
+  const cats = getLocaleCatalogs(normalizeLanguage(language));
   const { biomeSlug, moodSlug, accentHex, secondaryHex, isBaseVariant } = themeVisual;
-  const moodTag = isBaseVariant ? 'CLASSIC' : moodSlug.slice(0, 7).toUpperCase();
+  const biomeLabel =
+    (cats.themeBiomes as Record<string, { name?: string }>)?.[biomeSlug]?.name || biomeSlug;
+  const moodName =
+    (cats.themeMoods as Record<string, { name?: string }>)?.[moodSlug]?.name || moodSlug;
+  const moodTag = isBaseVariant ? tx(language, 'Original', 'Orisinal') : moodName;
 
   return (
     <div
@@ -211,13 +223,13 @@ export const ThemeBiomeBackdrop: React.FC<ThemeBiomeBackdropProps> = React.memo(
           )}
         </div>
         <span className="text-[8.5px] font-black uppercase tracking-wider truncate flex-1 min-w-0 text-white">
-          {clampVisualLabel(biomeSlug.toUpperCase(), 12)}
+          {clampVisualLabel(biomeLabel, 14)}
         </span>
         <span
           className="px-1.5 py-0.5 rounded text-[7px] font-black uppercase shrink-0 whitespace-nowrap bg-[#0b162c]"
           style={{ color: accentHex }}
         >
-          {moodTag}
+          {clampVisualLabel(moodTag, 10)}
         </span>
       </div>
     </div>
@@ -229,8 +241,14 @@ export const DanmakuTreatmentCapsule: React.FC<{
   preset: DanmakuVisualStyle;
   compact?: boolean;
   roundedClass?: string;
-}> = React.memo(({ preset, roundedClass = '' }) => {
+  language?: Language;
+}> = React.memo(({ preset, roundedClass = '', language: languageProp }) => {
+  const storeLanguage = useAppStore((s) => s.language);
+  const language = languageProp ?? storeLanguage;
+  const cats = getLocaleCatalogs(normalizeLanguage(language));
   const tr = preset.treatmentSlug;
+  const trLabel =
+    (cats.danmuTreatments as Record<string, { name?: string }>)?.[tr]?.name || tr.replace('_', ' ');
 
   return (
     <div
@@ -252,7 +270,7 @@ export const DanmakuTreatmentCapsule: React.FC<{
             borderColor: `${preset.accentColor}77`,
           }}
         >
-          {tr.replace('_', ' ')}
+          {trLabel}
         </span>
         <div
           className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-full"

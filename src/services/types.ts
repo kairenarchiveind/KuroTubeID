@@ -2,19 +2,7 @@
  * KuroTube Service Layer Abstraction (Rule 10)
  */
 
-export type AppLanguage =
-  | 'en'
-  | 'id'
-  | 'ar'
-  | 'es'
-  | 'hi'
-  | 'ja'
-  | 'ko'
-  | 'nl'
-  | 'pt'
-  | 'ru'
-  | 'th'
-  | 'zh';
+export type AppLanguage = 'en';
 
 export type UserRole = 'viewer' | 'creator' | 'moderator' | 'admin';
 

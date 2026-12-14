@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { HydratedMission } from '../../store/useGamificationStore';
+import { getLocalizedMissionMeta } from '../../services/gamificationCatalog';
 import { Language, MissionActionType, MissionPeriod } from '../../types';
 import { tx, txf } from '../../i18n';
 
@@ -69,8 +70,6 @@ export const RewardsMissionsSection: React.FC<RewardsMissionsSectionProps> = ({
   onChangeFilter,
   onClaimMission,
 }) => {
-  const isId = language === 'id';
-
   const filteredMissions = missions
     .filter((m) => (missionFilter === 'all' ? true : m.period === missionFilter))
     .slice()
@@ -203,12 +202,19 @@ export const RewardsMissionsSection: React.FC<RewardsMissionsSectionProps> = ({
                           </span>
                         )}
                       </div>
-                      <h3 className="text-xs sm:text-sm font-black text-white mt-1 leading-snug">
-                        {isId ? m.titleId : m.title}
-                      </h3>
-                      <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
-                        {isId ? m.descriptionId : m.description}
-                      </p>
+                      {(() => {
+                        const locM = getLocalizedMissionMeta(m, language);
+                        return (
+                          <>
+                            <h3 className="text-xs sm:text-sm font-black text-white mt-1 leading-snug">
+                              {locM.title}
+                            </h3>
+                            <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-2">
+                              {locM.description}
+                            </p>
+                          </>
+                        );
+                      })()}
                     </div>
 
                     {/* Reward Pill Stack */}

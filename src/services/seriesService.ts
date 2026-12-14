@@ -85,13 +85,15 @@ export function formatReleaseCountdown(diffMs: number, language: Language = 'en'
   if (diffMs < -3600_000) {
     return lt("Released", "Sudah Tayang", language);
   }
-  const totalSec = Math.floor(diffMs / 1000);
+  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
   const days = Math.floor(totalSec / 86400);
   const hours = Math.floor((totalSec % 86400) / 3600);
   const mins = Math.floor((totalSec % 3600) / 60);
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${mins}m`;
-  return `${Math.max(1, mins)}m`;
+  const secs = totalSec % 60;
+  if (days > 0) return `${days}d ${hours}h ${mins}m ${secs}s`;
+  if (hours > 0) return `${hours}h ${mins}m ${secs}s`;
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
 }
 
 function requireCreatorOrAdmin(ownerUid?: string): NonNullable<ReturnType<typeof authService.getCurrentUser>> {
@@ -993,7 +995,7 @@ export async function getWeeklySchedule(opts?: {
   timezoneName: string;
 }> {
   const nowMs = opts?.nowMs ?? Date.now();
-  const language = opts?.language ?? 'id';
+  const language = opts?.language ?? 'en';
   const todayLocalKey = getLocalDateKeyFromMs(nowMs);
   const todayDayOfWeek = new Date(nowMs).getDay();
   const timezoneName = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local';

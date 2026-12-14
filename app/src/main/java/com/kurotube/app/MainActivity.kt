@@ -794,29 +794,13 @@ class MainActivity : ComponentActivity() {
   internal fun normalizeLangTag(raw: String?): String {
     val clean = raw?.trim()?.lowercase(Locale.US)?.replace('_', '-').orEmpty()
     if (clean.isEmpty()) return "en"
-    if (SUPPORTED_LANGS.contains(clean)) return clean
-    if (clean == "in" || clean.startsWith("id-") || clean.startsWith("in-")) return "id"
-    if (clean == "zh-cn" || clean == "zh-hans" || clean.startsWith("zh-")) return "zh"
-    if (clean == "jp" || clean.startsWith("ja-")) return "ja"
     val base = clean.substringBefore('-')
-    return if (SUPPORTED_LANGS.contains(base)) base else "en"
+    return if (SUPPORTED_LANGS.contains(clean)) clean else if (SUPPORTED_LANGS.contains(base)) base else "en"
   }
 
   internal fun toBcp47Tag(langTag: String?): String {
-    return when (normalizeLangTag(langTag)) {
-      "id" -> "id-ID"
-      "ar" -> "ar-SA"
-      "es" -> "es-ES"
-      "hi" -> "hi-IN"
-      "ja" -> "ja-JP"
-      "ko" -> "ko-KR"
-      "nl" -> "nl-NL"
-      "pt" -> "pt-BR"
-      "ru" -> "ru-RU"
-      "th" -> "th-TH"
-      "zh" -> "zh-CN"
-      else -> "en-US"
-    }
+    normalizeLangTag(langTag)
+    return "en-US"
   }
 
   private fun resolveInitialLanguageTagFromContext(ctx: Context): String {
@@ -844,12 +828,8 @@ class MainActivity : ComponentActivity() {
 
   internal fun createLocalizedContext(base: Context, langTag: String): Context {
     return try {
-      val normalized = normalizeLangTag(langTag)
-      val locale = when (normalized) {
-        "zh" -> Locale.SIMPLIFIED_CHINESE
-        "en" -> Locale.US
-        else -> Locale.forLanguageTag(toBcp47Tag(normalized))
-      }
+      normalizeLangTag(langTag)
+      val locale = Locale.US
       val config = Configuration(base.resources.configuration)
       config.setLocale(locale)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -2585,6 +2565,8 @@ class MainActivity : ComponentActivity() {
     if (wv == null) return
     try {
       wv.stopLoading()
+      wv.onPause()
+      wv.loadUrl("about:blank")
       if (detachFromParent) {
         (wv.parent as? ViewGroup)?.removeView(wv)
       }
@@ -2682,8 +2664,8 @@ class MainActivity : ComponentActivity() {
   private fun startMountWatchdog(wv: WebView) {
     watchdogJob?.cancel()
     watchdogJob = lifecycleScope.launch {
-      // Check fast (~3.3s max) on virtual host https://kurotube.app/ before falling back to local file:// asset
-      for (attempt in 0 until 14) {
+      // Allow ~7.8s on virtual host https://kurotube.app/ for initial WebView JS parse before falling back to file:// asset
+      for (attempt in 0 until 32) {
         if (webView !== wv || isWebContentReadyState.value || webErrorState.value != null) return@launch
         delay(if (attempt == 0) 60L else 250L)
         val probe = checkWebMountStatus(wv)
@@ -3060,7 +3042,7 @@ class MainActivity : ComponentActivity() {
   }
 
   companion object {
-    private val SUPPORTED_LANGS = setOf("en", "id", "ar", "es", "hi", "ja", "ko", "nl", "pt", "ru", "th", "zh")
+    private val SUPPORTED_LANGS = setOf("en")
     private const val PREFS_OPENING_BG = "kurotube_opening_prefs"
     private const val PREFS_LANG = "kurotube_lang_prefs"
     private const val PREFS_NATIVE_I18N = "kurotube_native_i18n_prefs"

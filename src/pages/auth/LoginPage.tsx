@@ -47,7 +47,6 @@ export const LoginPage: React.FC = React.memo(() => {
   const [searchParams] = useSearchParams();
   const addToast = useToastStore((s) => s.addToast);
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
 
   const mountedRef = useRef(true);
   const navTimerRef = useRef<number | null>(null);
@@ -106,7 +105,7 @@ export const LoginPage: React.FC = React.memo(() => {
     return () => {
       cancelled = true;
     };
-  }, [searchParams, addToast, isEn]);
+  }, [searchParams, addToast, language]);
 
   const handleOpenGooglePicker = useCallback(async () => {
     setErrorMessage(null);
@@ -188,7 +187,7 @@ export const LoginPage: React.FC = React.memo(() => {
         if (mountedRef.current) setMfaBusy(false);
       }
     },
-    [mfaChallenge, mfaTab, mfaCode, isEn, finishAuthenticatedLogin]
+    [mfaChallenge, mfaTab, mfaCode, language, finishAuthenticatedLogin]
   );
 
   const handleGoogleAccountSelect = useCallback(async (payload: {
@@ -225,7 +224,7 @@ export const LoginPage: React.FC = React.memo(() => {
     } finally {
       if (mountedRef.current) setGoogleLoading(false);
     }
-  }, [finishAuthenticatedLogin, isEn, openMfaModal]);
+  }, [finishAuthenticatedLogin, language, openMfaModal]);
 
   const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,7 +273,7 @@ export const LoginPage: React.FC = React.memo(() => {
     } finally {
       if (mountedRef.current) setLoading(false);
     }
-  }, [emailOrUsername, password, rememberMe, isEn, finishAuthenticatedLogin, openMfaModal]);
+  }, [emailOrUsername, password, rememberMe, language, finishAuthenticatedLogin, openMfaModal]);
 
   return (
     <div className="flex-1 min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)] w-full bg-[#040812] flex flex-col justify-center items-center p-3 sm:p-5 font-['KuroFont'] relative overflow-x-hidden select-none">

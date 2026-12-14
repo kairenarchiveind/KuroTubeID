@@ -338,8 +338,8 @@ export async function ensureStage11SeedReady(): Promise<void> {
         prompt: lt(enSeed.stage11Seed.ievDecisionPrompt, 'Pilih jalur penyelaman untuk adegan berikutnya:'),
         countdownSec: 12,
         choices: [
-          { id: 'c_koridor', label: lt(enSeed.stage11Seed.ievChoiceKoridor, 'Masuk Koridor Kaca (0:14)'), targetTimestampSec: 14 },
-          { id: 'c_reaktor', label: lt(enSeed.stage11Seed.ievChoiceReaktor, 'Selami Reaktor Neon (0:02)'), targetTimestampSec: 2 },
+          { id: 'c_koridor', label: lt(enSeed.stage11Seed.ievChoiceCorridor, 'Masuk Koridor Kaca (0:14)'), targetTimestampSec: 14 },
+          { id: 'c_reaktor', label: lt(enSeed.stage11Seed.ievChoiceReactor, 'Selami Reaktor Neon (0:02)'), targetTimestampSec: 2 },
         ],
         createdAt: nowIso,
         updatedAt: nowIso,

@@ -8,6 +8,7 @@ import {
 } from '../config/legal';
 import { useAppStore } from '../store/useAppStore';
 import { tx, txf } from '../i18n';
+import { getLocaleLegal, normalizeLanguage } from '../i18n/localeRegistry';
 import { Button } from '../components/common/Button';
 
 export const LegalPage: React.FC<{ docType: 'terms' | 'privacy' | 'guidelines' }> = ({
@@ -15,8 +16,13 @@ export const LegalPage: React.FC<{ docType: 'terms' | 'privacy' | 'guidelines' }
 }) => {
   const navigate = useNavigate();
   const lang = useAppStore((s) => s.language);
+  const normLang = normalizeLanguage(lang);
   const spec = LEGAL_DOCUMENTS[docType];
+  const locDoc = (getLocaleLegal(normLang) as Record<string, any>)?.[docType];
   const t = (en: string, idText: string) => tx(lang, en, idText);
+
+  const docTitle = locDoc?.title || spec.titleEn;
+  const docSubtitle = locDoc?.subtitle || spec.subtitleEn;
 
   return (
     <article className="w-full min-w-0 max-w-3xl mx-auto px-3 sm:px-6 py-5 pb-24 space-y-5 font-['KuroFont',sans-serif]">
@@ -79,10 +85,10 @@ export const LegalPage: React.FC<{ docType: 'terms' | 'privacy' | 'guidelines' }
           </span>
         </div>
         <h1 tabIndex={-1} className="text-2xl sm:text-3xl font-extrabold text-white focus:outline-none">
-          {lang === 'id' ? spec.titleId : spec.titleEn}
+          {docTitle}
         </h1>
         <p className="text-sm text-slate-300 leading-relaxed">
-          {lang === 'id' ? spec.subtitleId : spec.subtitleEn}
+          {docSubtitle}
         </p>
       </header>
 
@@ -96,42 +102,54 @@ export const LegalPage: React.FC<{ docType: 'terms' | 'privacy' | 'guidelines' }
           <span>{t('Quick Jump', 'Daftar Isi Cepat')}</span>
         </div>
         <div className="flex flex-wrap gap-2">
-          {spec.sections.map((sec, idx) => (
-            <a
-              key={sec.id}
-              href={`#legal-${sec.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById(`legal-${sec.id}`)?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="px-3 py-1.5 rounded-xl bg-[#141824] border border-[#242e44] hover:border-[#38bdf8]/60 text-xs font-semibold text-slate-200 hover:text-[#38bdf8] transition-colors"
-            >
-              {idx + 1}. {lang === 'id' ? sec.headingId : sec.headingEn}
-            </a>
-          ))}
+          {spec.sections.map((sec, idx) => {
+            const locSec = locDoc?.sections?.[sec.id];
+            const secHeading = locSec?.heading || sec.headingEn;
+            return (
+              <a
+                key={sec.id}
+                href={`#legal-${sec.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  document.getElementById(`legal-${sec.id}`)?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="px-3 py-1.5 rounded-xl bg-[#141824] border border-[#242e44] hover:border-[#38bdf8]/60 text-xs font-semibold text-slate-200 hover:text-[#38bdf8] transition-colors"
+              >
+                {idx + 1}. {secHeading}
+              </a>
+            );
+          })}
         </div>
       </nav>
 
       <div className="space-y-4">
-        {spec.sections.map((sec, idx) => (
-          <section
-            key={sec.id}
-            id={`legal-${sec.id}`}
-            className="rounded-2xl border border-[#242e44] bg-[#141824]/90 p-5 sm:p-6 space-y-3"
-          >
-            <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
-              <span className="w-6 h-6 rounded-lg bg-[#2596be]/20 border border-[#38bdf8]/40 text-[#38bdf8] text-xs font-black flex items-center justify-center shrink-0">
-                {idx + 1}
-              </span>
-              <span>{lang === 'id' ? sec.headingId : sec.headingEn}</span>
-            </h2>
-            {(lang === 'id' ? sec.paragraphsId : sec.paragraphsEn).map((p, pIdx) => (
-              <p key={pIdx} className="text-sm leading-relaxed text-slate-300">
-                {p}
-              </p>
-            ))}
-          </section>
-        ))}
+        {spec.sections.map((sec, idx) => {
+          const locSec = locDoc?.sections?.[sec.id];
+          const secHeading = locSec?.heading || sec.headingEn;
+          const secParagraphs: string[] =
+            Array.isArray(locSec?.paragraphs) && locSec.paragraphs.length > 0
+              ? locSec.paragraphs
+              : sec.paragraphsEn;
+          return (
+            <section
+              key={sec.id}
+              id={`legal-${sec.id}`}
+              className="rounded-2xl border border-[#242e44] bg-[#141824]/90 p-5 sm:p-6 space-y-3"
+            >
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
+                <span className="w-6 h-6 rounded-lg bg-[#2596be]/20 border border-[#38bdf8]/40 text-[#38bdf8] text-xs font-black flex items-center justify-center shrink-0">
+                  {idx + 1}
+                </span>
+                <span>{secHeading}</span>
+              </h2>
+              {secParagraphs.map((p, pIdx) => (
+                <p key={pIdx} className="text-sm leading-relaxed text-slate-300">
+                  {p}
+                </p>
+              ))}
+            </section>
+          );
+        })}
       </div>
 
       {/* Footer Back to Help & Policy Settings */}

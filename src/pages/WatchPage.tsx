@@ -2,6 +2,12 @@ import React, { useState, useRef, useMemo, useCallback, useEffect, useLayoutEffe
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { acquireSharedAudioContext, releaseSharedAudioContext } from '../utils/sharedAudioContext';
 import {
+  releaseCanvasBackingStore,
+  releaseExclusivePreviewVideo,
+  releaseMediaElement,
+  startVideoFrameCanvasLoop,
+} from '../utils/videoCleanup';
+import {
   AlertTriangle,
   ArrowLeft,
   Bookmark,
@@ -56,7 +62,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useToastStore } from '../store/useToastStore';
 import { useGamificationStore } from '../store/useGamificationStore';
 import { useMiniplayerStore } from '../store/useMiniplayerStore';
-import { getLevelConfig } from '../services/gamificationCatalog';
+import { getLevelConfig, getLocalizedShopItemMeta } from '../services/gamificationCatalog';
 import { recordGamificationAction } from '../services/gamificationService';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { Avatar } from '../components/common/Displays';
@@ -262,7 +268,7 @@ import {
   updateSettingsGroup,
   useSettingsState,
 } from '../services/settingsService';
-import { tx, txf } from '../i18n';
+import { getIntlLocale, getLocaleCatalogs, normalizeLanguage, tx, txf } from '../i18n';
 
 const PLAYER_PREFS_KEY = 'kurotube_player_prefs';
 
@@ -691,19 +697,38 @@ const WatchPageInner: React.FC = () => {
   }, [userLevelCfg, gInventory]);
 
   const displayedDanmuStyleOptions = useMemo(() => {
+    const normLang = normalizeLanguage(language);
+    const danmuCatalog = getLocaleCatalogs(normLang).danmuTreatments as Record<
+      string,
+      { name?: string }
+    >;
+    const localizedBase = DANMU_STYLE_OPTIONS.map((o) => {
+      if (o.id === 'classic') {
+        return {
+          ...o,
+          label: tx(language, 'Original', 'Klasik'),
+          labelId: 'Klasik',
+        };
+      }
+      return {
+        ...o,
+        label: danmuCatalog?.[o.id]?.name || o.label,
+      };
+    });
     const baseIds = new Set(DANMU_STYLE_OPTIONS.map((o) => o.id));
     const extraOptions = unlockedDanmuStyles
       .filter((styleId) => !baseIds.has(styleId))
       .map((styleId) => {
         const expanded = EXPANDED_DANMU_BY_TOKEN.get(styleId);
+        const localized = expanded ? getLocalizedShopItemMeta(expanded, language) : null;
         return {
           id: styleId,
-          label: expanded?.name.replace(/ Danmaku$/, '') || styleId,
-          labelId: expanded?.nameId.replace(/^Danmaku /, '') || styleId,
+          label: (localized?.name || styleId).replace(/^Danmaku /, ''),
+          labelId: expanded?.nameId?.replace(/^Danmaku /, '') || styleId,
         };
       });
-    return [...DANMU_STYLE_OPTIONS, ...extraOptions];
-  }, [unlockedDanmuStyles]);
+    return [...localizedBase, ...extraOptions];
+  }, [unlockedDanmuStyles, language]);
 
   // Danmaku, Subtitles & Offline
   const [danmakuInput, setDanmakuInput] = useState<string>('');
@@ -805,6 +830,13 @@ const WatchPageInner: React.FC = () => {
     () => getSubtitleReadabilityPrefs().signLanguagePipEnabled
   );
   const signPipVideoRef = useRef<HTMLVideoElement | null>(null);
+  const attachSignPipVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    const prev = signPipVideoRef.current;
+    if (prev && prev !== el) {
+      releaseMediaElement(prev);
+    }
+    signPipVideoRef.current = el;
+  }, []);
   const signDragRef = useRef<{
     startX: number;
     startY: number;
@@ -1235,8 +1267,22 @@ const WatchPageInner: React.FC = () => {
 
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    const prev = videoRef.current;
+    if (prev && prev !== el) {
+      releaseMediaElement(prev);
+    }
+    videoRef.current = el;
+  }, []);
   const renderCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const dubAudioRef = useRef<HTMLAudioElement | null>(null);
+  const attachDubAudioRef = useCallback((el: HTMLAudioElement | null) => {
+    const prev = dubAudioRef.current;
+    if (prev && prev !== el) {
+      releaseMediaElement(prev);
+    }
+    dubAudioRef.current = el;
+  }, []);
   const pendingTrackRestoreRef = useRef<{ time: number; wasPlaying: boolean; rate: number } | null>(null);
   const hasManualFpsRef = useRef<boolean>(false);
   const lastSpokenCueKeyRef = useRef<string>('');
@@ -3279,23 +3325,11 @@ const WatchPageInner: React.FC = () => {
 
   // Ensure MediaCodec video/audio decoders are released promptly on video switch or page unmount
   useEffect(() => {
+    releaseExclusivePreviewVideo();
     return () => {
-      const vEl = videoRef.current;
-      if (vEl) {
-        try {
-          vEl.pause();
-          vEl.removeAttribute('src');
-          vEl.load();
-        } catch {}
-      }
-      const aEl = dubAudioRef.current;
-      if (aEl) {
-        try {
-          aEl.pause();
-          aEl.removeAttribute('src');
-          aEl.load();
-        } catch {}
-      }
+      releaseMediaElement(videoRef.current);
+      releaseMediaElement(signPipVideoRef.current);
+      releaseMediaElement(dubAudioRef.current);
     };
   }, [activeVideo.id]);
 
@@ -3662,38 +3696,22 @@ const WatchPageInner: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let rafId = 0;
-    let lastDrawMs = 0;
-    const frameInterval = 1000 / Math.max(1, selectedFps);
-
-    const drawSingle = () => {
-      if (vEl.readyState < 2) return;
-      try {
-        ctx.filter =
-          colorFilter !== 'none' && 'filter' in ctx ? `url(#kuro-filter-${colorFilter})` : 'none';
-        ctx.drawImage(vEl, 0, 0, outW, outH);
-      } catch {
-        setCanvasTainted(true);
-      }
-    };
-
-    const drawFrame = (now: number) => {
-      if (now - lastDrawMs >= frameInterval || !isPlaying) {
-        lastDrawMs = now;
-        drawSingle();
-      }
-      if (isPlaying) {
-        rafId = window.requestAnimationFrame(drawFrame);
-      }
-    };
-    drawFrame(performance.now());
-    const onSeekedOrData = () => drawSingle();
-    vEl.addEventListener('seeked', onSeekedOrData);
-    vEl.addEventListener('loadeddata', onSeekedOrData);
+    const stopLoop = startVideoFrameCanvasLoop({
+      video: vEl,
+      fpsCap: selectedFps,
+      onFrame: () => {
+        try {
+          ctx.filter =
+            colorFilter !== 'none' && 'filter' in ctx ? `url(#kuro-filter-${colorFilter})` : 'none';
+          ctx.drawImage(vEl, 0, 0, outW, outH);
+        } catch {
+          setCanvasTainted(true);
+        }
+      },
+    });
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      vEl.removeEventListener('seeked', onSeekedOrData);
-      vEl.removeEventListener('loadeddata', onSeekedOrData);
+      stopLoop();
+      releaseCanvasBackingStore(canvas);
     };
   }, [
     useCanvasRenderer,
@@ -4362,7 +4380,7 @@ const WatchPageInner: React.FC = () => {
               >
                 <video
                   key={activeVideo.id}
-                  ref={videoRef}
+                  ref={attachVideoRef}
                   src={videoSrc}
                   poster={thumbSrc}
                   playsInline
@@ -4767,7 +4785,7 @@ const WatchPageInner: React.FC = () => {
                   className="absolute z-[19] aspect-video rounded-xl overflow-hidden border-2 border-[#38bdf8]/80 bg-black shadow-2xl touch-none cursor-grab focus:outline-none focus:ring-2 focus:ring-[#f472b6]"
                 >
                   <video
-                    ref={signPipVideoRef}
+                    ref={attachSignPipVideoRef}
                     src={signVideoSrc}
                     muted
                     playsInline
@@ -4816,7 +4834,7 @@ const WatchPageInner: React.FC = () => {
 
               {audioSrc && (
                 <audio
-                  ref={dubAudioRef}
+                  ref={attachDubAudioRef}
                   src={audioSrc}
                   loop={!isAdAudioTrackActive}
                   preload="auto"
@@ -5326,7 +5344,7 @@ const WatchPageInner: React.FC = () => {
                     </div>
                     <p className="text-[11px] text-slate-300">
                       {tx(language, "Scheduled premiere:", "Dijadwalkan tayang:")}{' '}
-                      {new Date(scheduledTimestampMs).toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
+                      {new Date(scheduledTimestampMs).toLocaleString(getIntlLocale(language))}
                     </p>
                   </div>
                 </div>
@@ -6371,7 +6389,7 @@ const WatchPageInner: React.FC = () => {
                               : 'bg-[#091120] border-[#18243d] text-slate-500 opacity-55 cursor-not-allowed'
                         }`}
                       >
-                        {language === 'id' ? opt.labelId : opt.label}
+                        {opt.label}
                       </button>
                     );
                   })}

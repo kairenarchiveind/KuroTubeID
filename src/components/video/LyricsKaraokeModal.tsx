@@ -55,7 +55,6 @@ export const LyricsKaraokeModal: React.FC<LyricsKaraokeModalProps> = ({
   onClose,
 }) => {
   const addToast = useToastStore((s) => s.addToast);
-  const isEn = language === 'en';
   const [selectedTrackId, setSelectedTrackId] = useState<string>(() => {
     const def = lyricsTracks.find((t) => t.isDefault) || lyricsTracks[0];
     return def?.id || '';
@@ -133,7 +132,7 @@ export const LyricsKaraokeModal: React.FC<LyricsKaraokeModalProps> = ({
     return () => {
       active = false;
     };
-  }, [videoId, activeLyricsTrack, isEn]);
+  }, [videoId, activeLyricsTrack, language]);
 
   const activeState = useMemo(() => {
     if (!parsedTrack || parsedTrack.lines.length === 0) {

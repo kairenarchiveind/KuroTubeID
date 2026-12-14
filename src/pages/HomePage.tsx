@@ -15,7 +15,7 @@ import { GESTURE_THRESHOLDS, useInitialListStaggerAllowed } from '../config/tran
 import { FeaturedBannerDoc, VideoItem } from '../types';
 import { useAppStore } from '../store/useAppStore';
 import { useToastStore } from '../store/useToastStore';
-import { HOME_CATEGORY_CHIPS } from '../data/zones';
+import { getLocalizedHomeCategoryChips, HOME_CATEGORY_CHIPS } from '../data/zones';
 import { authService, AuthUser } from '../services';
 import { eventBus } from '../services/local/eventBus';
 import {
@@ -31,7 +31,7 @@ import {
 } from '../services/seriesService';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { usePerformance } from '../context/PerformanceContext';
-import { enSeed, tx } from '../i18n';
+import { enSeed, getLocaleUi, tx } from '../i18n';
 
 const BILIBILI_TABS: { id: HomeTab; label: string; labelEn: string; icon: React.ReactNode }[] = [
   { id: 'recommended', label: 'Rekomendasi', labelEn: enSeed.ui.homeFeedTabs.recommended, icon: <Sparkles className="w-3.5 h-3.5" /> },
@@ -330,7 +330,7 @@ const HomePageInner: React.FC = () => {
       {/* Top Sticky Category Chips + Bilibili Tabs */}
       <div className="w-full bg-[#00040C] border-b border-[#242e44]/70 px-3 py-2.5 space-y-2.5">
         <div className="w-full min-w-0 max-w-lg mx-auto flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {HOME_CATEGORY_CHIPS.map((chip) => {
+          {getLocalizedHomeCategoryChips(language).map((chip) => {
             const isActive = selectedCategory === chip.id;
             return (
               <button
@@ -350,7 +350,7 @@ const HomePageInner: React.FC = () => {
                     isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
                   }`}
                 />
-                <span className="relative z-10">{language === 'id' ? chip.label : chip.labelEn}</span>
+                <span className="relative z-10">{chip.labelEn}</span>
               </button>
             );
           })}
@@ -424,7 +424,7 @@ const HomePageInner: React.FC = () => {
                   />
                   <span className="relative z-10 inline-flex items-center gap-1.5">
                     {tab.icon}
-                    <span>{language === 'id' ? tab.label : tab.labelEn}</span>
+                    <span>{getLocaleUi(language).homeFeedTabs[tab.id]}</span>
                   </span>
                 </button>
               );

@@ -7,7 +7,7 @@ import { Avatar } from '../common/Displays';
 import { RichSocialText } from '../common/ExternalLinkModal';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { useAppReducedMotion } from '../../config/transitions';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 const QUICK_REACTIONS = ['❤️', '😂', '😮', '🔥', '👍'];
 const ESTIMATED_ITEM_HEIGHT = 96;
@@ -111,7 +111,7 @@ const MessageRow: React.FC<MessageRowProps> = React.memo(
     }, [msg.id, onHeightMeasured, msg.text, msg.imageUrl, msg.sharedVideo, msg.isDeleted]);
 
     const reactionEntries = Object.entries(msg.reactions || {}).filter(([, uids]) => uids.length > 0);
-    const timeStr = new Date(msg.createdAt).toLocaleTimeString(language === 'en' ? 'en-US' : 'id-ID', {
+    const timeStr = new Date(msg.createdAt).toLocaleTimeString(getIntlLocale(language), {
       hour: '2-digit',
       minute: '2-digit',
     });

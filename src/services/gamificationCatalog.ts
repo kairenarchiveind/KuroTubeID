@@ -2,16 +2,31 @@ import { CheckInDayReward } from './gamificationCatalogTypes';
 import {
   AchievementDoc,
   GamificationLevelId,
+  Language,
   LevelConfig,
   MissionDefinitionDoc,
   SeasonalEventDoc,
   ShopItemDoc,
 } from '../types';
+import { formatMessage, getLocaleCatalogs, normalizeLanguage } from '../i18n';
 import { enSeed } from '../i18n/locales/en';
 import { MASCOT_SHOP_ITEMS } from '../components/mascot/costumeCatalog';
-import { EXPANDED_FRAME_ITEMS, EXPANDED_THEME_ITEMS } from './shopFramesThemesCatalog';
-import { EXPANDED_DANMAKU_ITEMS, EXPANDED_STICKER_ITEMS } from './shopDanmakuStickersCatalog';
-import { EXPANDED_CONSUMABLE_ITEMS } from './shopConsumablesCatalog';
+import {
+  EXPANDED_FRAME_ITEMS,
+  EXPANDED_FRAME_STYLES,
+  EXPANDED_THEME_ITEMS,
+  EXPANDED_THEME_STYLES,
+} from './shopFramesThemesCatalog';
+import {
+  EXPANDED_DANMAKU_ITEMS,
+  EXPANDED_DANMAKU_STYLES,
+  EXPANDED_STICKER_ITEMS,
+  EXPANDED_STICKER_STYLES,
+} from './shopDanmakuStickersCatalog';
+import {
+  EXPANDED_CONSUMABLE_ITEMS,
+  EXPANDED_CONSUMABLE_STYLES,
+} from './shopConsumablesCatalog';
 
 const enLevels = enSeed.catalogs.gamificationLevels;
 const enCheckin = enSeed.catalogs.checkinRewards;
@@ -456,3 +471,230 @@ export const DEFAULT_SHOP_ITEMS: ShopItemDoc[] = [
   { id: 'item_streak_freeze', name: enShopBase.item_streak_freeze.name, nameId: 'Kristal Pembeku Streak', description: enShopBase.item_streak_freeze.description, descriptionId: 'Melindungi streak check-in harian Anda jika terlewat 1 hari.', category: 'consumable', priceCoins: 45, rarity: 'rare', previewToken: 'streak_freeze', minLevel: 0, enabled: true, createdAt: NOW_ISO, updatedAt: NOW_ISO },
   ...EXPANDED_CONSUMABLE_ITEMS,
 ];
+
+const CONSUMABLE_TIER_ROMANS: Record<string, { roman: string; powerPct: number }> = {
+  drop: { roman: 'I', powerPct: 5 },
+  ripple: { roman: 'II', powerPct: 10 },
+  tide: { roman: 'III', powerPct: 15 },
+  pulse: { roman: 'IV', powerPct: 20 },
+  crest: { roman: 'V', powerPct: 25 },
+  surge: { roman: 'VI', powerPct: 35 },
+  prism: { roman: 'VII', powerPct: 45 },
+  nova: { roman: 'VIII', powerPct: 60 },
+  aurora: { roman: 'IX', powerPct: 80 },
+  sovereign: { roman: 'X', powerPct: 100 },
+};
+
+export function getLocalizedLevelMeta(
+  cfg: Pick<LevelConfig, 'level' | 'name' | 'nameId' | 'perks' | 'perksId'>,
+  language?: Language | string | null
+): { name: string; perks: string[] } {
+  const norm = normalizeLanguage(language);
+  const levels = getLocaleCatalogs(norm).gamificationLevels as Record<
+    string,
+    { name?: string; perks?: readonly string[] }
+  >;
+  const entry = levels?.[String(cfg.level)];
+  return {
+    name: entry?.name || cfg.name,
+    perks: entry?.perks ? [...entry.perks] : [...cfg.perks],
+  };
+}
+
+export function getLocalizedCheckinRewardLabel(
+  reward: Pick<CheckInDayReward, 'day' | 'label' | 'labelId'>,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const rewards = getLocaleCatalogs(norm).checkinRewards as Record<string, string>;
+  return rewards?.[String(reward.day)] || reward.label;
+}
+
+export function getLocalizedSeasonalEventMeta(
+  ev: Pick<SeasonalEventDoc, 'id' | 'title' | 'titleId' | 'description' | 'descriptionId' | 'badgeText'>,
+  language?: Language | string | null
+): { title: string; description: string; badgeText: string } {
+  const norm = normalizeLanguage(language);
+  const events = getLocaleCatalogs(norm).seasonalEvents as Record<
+    string,
+    { title?: string; description?: string; badgeText?: string }
+  >;
+  const entry = events?.[ev.id];
+  return {
+    title: entry?.title || ev.title,
+    description: entry?.description || ev.description,
+    badgeText: entry?.badgeText || ev.badgeText,
+  };
+}
+
+export function getLocalizedMissionMeta(
+  m: Pick<MissionDefinitionDoc, 'id' | 'title' | 'titleId' | 'description' | 'descriptionId'>,
+  language?: Language | string | null
+): { title: string; description: string } {
+  const norm = normalizeLanguage(language);
+  const missions = getLocaleCatalogs(norm).missions as Record<
+    string,
+    { title?: string; description?: string }
+  >;
+  const entry = missions?.[m.id];
+  return {
+    title: entry?.title || m.title,
+    description: entry?.description || m.description,
+  };
+}
+
+export function getLocalizedAchievementMeta(
+  a: Pick<AchievementDoc, 'id' | 'title' | 'titleId' | 'description' | 'descriptionId'>,
+  language?: Language | string | null
+): { title: string; description: string } {
+  const norm = normalizeLanguage(language);
+  const achievements = getLocaleCatalogs(norm).achievements as Record<
+    string,
+    { title?: string; description?: string }
+  >;
+  const entry = achievements?.[a.id];
+  return {
+    title: entry?.title || a.title,
+    description: entry?.description || a.description,
+  };
+}
+
+export function getLocalizedShopItemMeta(
+  item: Pick<ShopItemDoc, 'id' | 'name' | 'nameId' | 'description' | 'descriptionId' | 'category' | 'previewToken'>,
+  language?: Language | string | null
+): { name: string; description: string } {
+  const norm = normalizeLanguage(language);
+
+  const cats = getLocaleCatalogs(norm);
+  const baseItems = cats.shopBaseItems as Record<
+    string,
+    { name?: string; description?: string }
+  >;
+  const baseEntry = baseItems?.[item.id];
+  if (baseEntry?.name) {
+    return {
+      name: baseEntry.name,
+      description: baseEntry.description || item.description,
+    };
+  }
+
+  if (item.category === 'mascot_outfit' || item.id.startsWith('outfit_')) {
+    const token = item.previewToken || item.id.replace(/^outfit_/, '');
+    const costumes = cats.costumes as Record<string, { name?: string; description?: string }>;
+    const costumeEntry = costumes?.[token];
+    if (costumeEntry?.name) {
+      return {
+        name: costumeEntry.name,
+        description: costumeEntry.description || item.description,
+      };
+    }
+  }
+
+  const frameStyle = EXPANDED_FRAME_STYLES[item.id];
+  if (frameStyle) {
+    const seriesMap = cats.frameSeries as Record<string, { name?: string; hue?: string }>;
+    const craftMap = cats.frameCrafts as Record<string, { name?: string; desc?: string }>;
+    const s = seriesMap?.[frameStyle.seriesSlug];
+    const c = craftMap?.[frameStyle.craftSlug];
+    if (s?.name && c?.name) {
+      return {
+        name: formatMessage(cats.frameItemNameTemplate, {
+          seriesName: s.name,
+          craftName: c.name,
+        }),
+        description: formatMessage(cats.frameItemDescTemplate, {
+          craftDesc: c.desc || '',
+          hue: s.hue || '',
+        }),
+      };
+    }
+  }
+
+  const themeStyle = EXPANDED_THEME_STYLES[item.id];
+  if (themeStyle) {
+    const biomeMap = cats.themeBiomes as Record<string, { name?: string; region?: string }>;
+    const moodMap = cats.themeMoods as Record<string, { name?: string; mood?: string }>;
+    const b = biomeMap?.[themeStyle.biomeSlug];
+    const m = moodMap?.[themeStyle.moodSlug];
+    if (b?.name && m?.name) {
+      return {
+        name: formatMessage(cats.themeItemNameTemplate, {
+          biomeName: b.name,
+          moodName: m.name,
+        }),
+        description: formatMessage(cats.themeItemDescTemplate, {
+          region: b.region || '',
+          mood: m.mood || '',
+        }),
+      };
+    }
+  }
+
+  const danmuStyle = EXPANDED_DANMAKU_STYLES[item.id];
+  if (danmuStyle) {
+    const famMap = cats.danmuFamilies as Record<string, { name?: string; phrase?: string }>;
+    const trMap = cats.danmuTreatments as Record<string, { name?: string; desc?: string }>;
+    const f = famMap?.[danmuStyle.familySlug];
+    const tr = trMap?.[danmuStyle.treatmentSlug];
+    if (f?.name && tr?.name) {
+      return {
+        name: formatMessage(cats.danmuItemNameTemplate, {
+          famName: f.name,
+          treatmentName: tr.name,
+        }),
+        description: formatMessage(cats.danmuItemDescTemplate, {
+          treatmentDesc: tr.desc || '',
+          famNameLower: f.name.toLowerCase(),
+        }),
+      };
+    }
+  }
+
+  const stickerStyle = EXPANDED_STICKER_STYLES[item.id];
+  if (stickerStyle) {
+    const univMap = cats.stickerUniverses as Record<string, { name?: string }>;
+    const edMap = cats.stickerEditions as Record<string, { name?: string; desc?: string }>;
+    const u = univMap?.[stickerStyle.universeSlug];
+    const ed = edMap?.[stickerStyle.editionSlug];
+    if (u?.name && ed?.name) {
+      return {
+        name: formatMessage(cats.stickerItemNameTemplate, {
+          univName: u.name,
+          edName: ed.name,
+        }),
+        description: formatMessage(cats.stickerItemDescTemplate, {
+          edDesc: ed.desc || '',
+          univName: u.name,
+        }),
+      };
+    }
+  }
+
+  const consStyle = EXPANDED_CONSUMABLE_STYLES[item.id];
+  if (consStyle) {
+    const famMap = cats.consumableFamilies as Record<string, { name?: string; effect?: string }>;
+    const tierMap = cats.consumableTiers as Record<string, { name?: string; duration?: string }>;
+    const f = famMap?.[consStyle.familySlug];
+    const t = tierMap?.[consStyle.tierSlug];
+    const meta = CONSUMABLE_TIER_ROMANS[consStyle.tierSlug];
+    if (f?.name && t?.name && meta) {
+      return {
+        name: formatMessage(cats.consumableNameTemplate, {
+          famName: f.name,
+          tierName: t.name,
+          roman: meta.roman,
+        }),
+        description: formatMessage(cats.consumableDescriptionTemplate, {
+          effect: f.effect || '',
+          powerPct: meta.powerPct,
+          duration: t.duration || '',
+        }),
+      };
+    }
+  }
+
+  return {
+    name: item.name,
+    description: item.description,
+  };
+}

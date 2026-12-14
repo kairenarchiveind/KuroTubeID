@@ -17,24 +17,27 @@ import { HelpCenterIcon } from '../components/icons/KuroIcons';
 import { Badge } from '../components/common/Displays';
 import { useToastStore } from '../store/useToastStore';
 import { HelpTopicDrawer } from '../components/help/HelpTopicDrawer';
-import { enSeed, translateHelpCategory, useT } from '../i18n';
+import { enSeed, getLocaleUi, translateHelpCategory, useT, type LocaleBundle } from '../i18n';
 
 const HELPFUL_VOTES_KEY = 'kurotube_help_helpful_v1';
 
-const CATEGORY_SETTINGS_MAP: Record<string, { path: string; labelEn: string; labelId: string }> = {
-  'Pemutaran Video': { path: '/settings/playback', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Pemutaran Video'], labelId: 'Pengaturan Pemutaran' },
-  'Aksesibilitas & Tampilan': { path: '/settings/accessibility', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Aksesibilitas & Tampilan'], labelId: 'Pengaturan Aksesibilitas' },
-  'Koleksi & Offline': { path: '/settings/downloads', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Koleksi & Offline'], labelId: 'Pengaturan Unduhan' },
-  'Notifikasi & Ringkasan': { path: '/settings/notification', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Notifikasi & Ringkasan'], labelId: 'Pengaturan Notifikasi' },
-  'Keamanan & Privasi': { path: '/settings/adv-security', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Keamanan & Privasi'], labelId: 'Keamanan & Privasi' },
-  'Anti-Pelecehan & Keselamatan': { path: '/settings/message-settings', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Anti-Pelecehan & Keselamatan'], labelId: 'Keamanan Komentar' },
-  'Manajemen Waktu & Kesejahteraan': { path: '/wellbeing', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Manajemen Waktu & Kesejahteraan'], labelId: 'Kesejahteraan Digital' },
-  'Interaksi & Komunitas': { path: '/settings/message-settings', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Interaksi & Komunitas'], labelId: 'Pengaturan Interaksi' },
-  'Akun & Profil': { path: '/settings/adv-account', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Akun & Profil'], labelId: 'Pengaturan Akun' },
-  'Langganan & Feed': { path: '/settings/playback', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Langganan & Feed'], labelId: 'Pengaturan Feed' },
-  'Studio Kreator': { path: '/studio', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Studio Kreator'], labelId: 'Buka Studio Kreator' },
-  KuroShorts: { path: '/shorts', labelEn: enSeed.ui.helpCenter.topicSettingsMap.KuroShorts, labelId: 'Buka KuroShorts' },
-  'Bantuan Teknis': { path: '/settings/help-and-policy', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Bantuan Teknis'], labelId: 'Bantuan & Diagnostik' },
+const CATEGORY_SETTINGS_MAP: Record<
+  string,
+  { path: string; uiKey: keyof LocaleBundle['ui']['helpCenter']['topicSettingsMap']; labelEn: string; labelId: string }
+> = {
+  'Pemutaran Video': { path: '/settings/playback', uiKey: 'Video Playback', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Video Playback'], labelId: 'Pengaturan Pemutaran' },
+  'Aksesibilitas & Tampilan': { path: '/settings/accessibility', uiKey: 'Accessibility & Display', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Accessibility & Display'], labelId: 'Pengaturan Aksesibilitas' },
+  'Koleksi & Offline': { path: '/settings/downloads', uiKey: 'Library & Offline', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Library & Offline'], labelId: 'Pengaturan Unduhan' },
+  'Notifikasi & Ringkasan': { path: '/settings/notification', uiKey: 'Notifications & Digest', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Notifications & Digest'], labelId: 'Pengaturan Notifikasi' },
+  'Keamanan & Privasi': { path: '/settings/adv-security', uiKey: 'Security & Privacy', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Security & Privacy'], labelId: 'Keamanan & Privasi' },
+  'Anti-Pelecehan & Keselamatan': { path: '/settings/message-settings', uiKey: 'Anti-Harassment & Safety', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Anti-Harassment & Safety'], labelId: 'Keamanan Komentar' },
+  'Manajemen Waktu & Kesejahteraan': { path: '/wellbeing', uiKey: 'Time Management & Wellbeing', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Time Management & Wellbeing'], labelId: 'Kesejahteraan Digital' },
+  'Interaksi & Komunitas': { path: '/settings/message-settings', uiKey: 'Interaction & Community', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Interaction & Community'], labelId: 'Pengaturan Interaksi' },
+  'Akun & Profil': { path: '/settings/adv-account', uiKey: 'Account & Profile', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Account & Profile'], labelId: 'Pengaturan Akun' },
+  'Langganan & Feed': { path: '/settings/playback', uiKey: 'Subscriptions & Feed', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Subscriptions & Feed'], labelId: 'Pengaturan Feed' },
+  'Studio Kreator': { path: '/studio', uiKey: 'Creator Studio', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Creator Studio'], labelId: 'Buka Studio Kreator' },
+  KuroShorts: { path: '/shorts', uiKey: 'KuroShorts', labelEn: enSeed.ui.helpCenter.topicSettingsMap.KuroShorts, labelId: 'Buka KuroShorts' },
+  'Bantuan Teknis': { path: '/settings/help-and-policy', uiKey: 'Technical Support', labelEn: enSeed.ui.helpCenter.topicSettingsMap['Technical Support'], labelId: 'Bantuan & Diagnostik' },
 };
 
 function readHelpfulVotes(): Record<string, 'yes' | 'no'> {
@@ -270,7 +273,10 @@ const HelpTopicDetailPageInner: React.FC = () => {
                     className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#2596be] hover:bg-[#38bdf8] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Sliders className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{t(settingsShortcut.labelEn, settingsShortcut.labelId)}</span>
+                    <span>
+                      {getLocaleUi(language).helpCenter.topicSettingsMap[settingsShortcut.uiKey] ||
+                        t(settingsShortcut.labelEn, settingsShortcut.labelId)}
+                    </span>
                   </button>
                 )}
 

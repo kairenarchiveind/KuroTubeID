@@ -366,7 +366,6 @@ export function isPlaylistHiddenByVaultSync(playlistId?: string | null): boolean
 export async function getOrCreatePrivateVault(): Promise<PrivateVaultDoc> {
   const user = authService.getCurrentUser();
   if (!user) {
-    const isEn = typeof document !== 'undefined' && document.documentElement.lang === 'en';
     throw new Error(lt("Sign in to open Private Vault.", "Masuk akun untuk membuka Vault Pribadi."));
   }
   const existing = await idbGet<PrivateVaultDoc>('private_vault', user.id).catch(() => null);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Maximize2, Pause, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -9,6 +9,7 @@ import { formatPlaybackTime } from '../../hooks/usePlaybackPosition';
 import { isVideoHiddenByVaultSync, subscribeVault } from '../../services/privacyVaultService';
 import { updateSettingsGroup, useSettingsState } from '../../services/settingsService';
 import type { PipSizeOption } from '../../config/settingsSchema';
+import { releaseMediaElement } from '../../utils/videoCleanup';
 import { useT } from '../../i18n';
 
 const PIP_SIZE_ORDER: PipSizeOption[] = ['compact', 'default', 'large'];
@@ -47,6 +48,13 @@ export const MiniplayerBar: React.FC = () => {
   const thumbBoxRef = useRef<HTMLDivElement | null>(null);
   const restoredForIdRef = useRef<string | null>(null);
   const clickExpandTimerRef = useRef<number | null>(null);
+
+  const attachVideoElRef = useCallback((el: HTMLVideoElement | null) => {
+    if (videoElRef.current && videoElRef.current !== el) {
+      releaseMediaElement(videoElRef.current);
+    }
+    videoElRef.current = el;
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -142,14 +150,7 @@ export const MiniplayerBar: React.FC = () => {
 
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const el = videoElRef.current;
-    if (el) {
-      try {
-        el.pause();
-        el.removeAttribute('src');
-        el.load();
-      } catch {}
-    }
+    releaseMediaElement(videoElRef.current);
     clearMiniplayer();
   };
 
@@ -204,7 +205,7 @@ export const MiniplayerBar: React.FC = () => {
             >
               {videoSrc ? (
                 <video
-                  ref={videoElRef}
+                  ref={attachVideoElRef}
                   src={videoSrc}
                   poster={thumbSrc}
                   playsInline

@@ -32,10 +32,10 @@ import {
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { InsideVideoSearchResult, searchInsideVideos } from '../services/subtitleSearchIndex';
 import { formatTimestampSec } from '../utils/markdownAndTimestamps';
-import { MOOD_DEFINITIONS } from '../services/moodService';
+import { MOOD_DEFINITIONS, getLocalizedMoodLabel } from '../services/moodService';
 import { MoodIcon } from '../components/video/MoodIcon';
 import { Language, MoodId } from '../types';
-import { tx, txf } from '../i18n';
+import { getIntlLocale, tx, txf } from '../i18n';
 
 const ChannelResultRow: React.FC<{ channel: any; language: Language; onClick: () => void }> = ({
   channel,
@@ -44,7 +44,6 @@ const ChannelResultRow: React.FC<{ channel: any; language: Language; onClick: ()
 }) => {
   const resolvedAvatar = useMediaUrl(channel.avatarUrl);
   const avatar = safeMediaUrl(resolvedAvatar, channel.avatarUrl);
-  const isId = language === 'id';
   return (
     <div
       data-sfx="navigation"
@@ -76,7 +75,7 @@ const ChannelResultRow: React.FC<{ channel: any; language: Language; onClick: ()
             )}
           </div>
           <p className="text-xs text-slate-400">
-            {channel.handle} • {(channel.subscribersCount || 0).toLocaleString(isId ? 'id-ID' : 'en-US')}{' '}
+            {channel.handle} • {(channel.subscribersCount || 0).toLocaleString(getIntlLocale(language))}{' '}
             {tx(language, "followers", "pengikut")} • {channel.videosCount || 0} {tx(language, "videos", "video")}
           </p>
           <p className="text-xs text-slate-300 mt-1 line-clamp-1">{channel.description}</p>
@@ -94,7 +93,6 @@ export const SearchPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
-  const isId = language === 'id';
   const query = searchParams.get('q') || '';
 
   const [filters, setFilters] = useState<SearchFilters>({
@@ -353,7 +351,7 @@ export const SearchPage: React.FC = () => {
                     }`}
                   >
                     <MoodIcon mood={m.id} className="w-3.5 h-3.5" />
-                    <span>{language === 'id' ? m.labelId : m.labelEn}</span>
+                    <span>{getLocalizedMoodLabel(m.id, language)}</span>
                   </button>
                 );
               })}

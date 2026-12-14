@@ -29,7 +29,7 @@ import {
   AnimatedTabContent,
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, useT, txf } from '../../i18n';
+import { getIntlLocale, getLocaleSeed, useT, txf } from '../../i18n';
 
 export interface CommunityPostItem {
   id: string;
@@ -61,18 +61,11 @@ interface ChannelCommunityModalProps {
 
 type CommunityFilterTab = 'teratas' | 'terbaru' | 'postingan_saya' | 'audiens';
 
-const MEDIA_PRESETS_BY_LANG = {
-  id: [
-    { label: 'Keyframe Studio', url: './thumbnails/demo_vid_01.jpg' },
-    { label: 'Neo Skyline', url: './thumbnails/demo_vid_08.jpg' },
-    { label: 'Seni Konsep', url: './thumbnails/demo_vid_09.jpg' },
-  ],
-  en: [
-    { label: 'Keyframe Studio', url: './thumbnails/demo_vid_01.jpg' },
-    { label: 'Neo Skyline', url: './thumbnails/demo_vid_08.jpg' },
-    { label: 'Concept Art', url: './thumbnails/demo_vid_09.jpg' },
-  ],
-};
+const MEDIA_PRESETS = [
+  { key: 'studio', url: './thumbnails/demo_vid_01.jpg' },
+  { key: 'skyline', url: './thumbnails/demo_vid_08.jpg' },
+  { key: 'gallery', url: './thumbnails/demo_vid_09.jpg' },
+] as const;
 
 export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React.memo(
   ({
@@ -89,7 +82,7 @@ export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React
   }) => {
     const addToast = useToastStore((s) => s.addToast);
     const { language, t, tf } = useT();
-    const locale = language === 'en' ? 'en-US' : 'id-ID';
+    const locale = getIntlLocale(language);
 
     const [filterTab, setFilterTab] = useState<CommunityFilterTab>('teratas');
     const [tabDirection, setTabDirection] = useState<number>(1);
@@ -140,124 +133,21 @@ export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React
     // 5 Curated Creator Demo Posts
     const demoPosts: CommunityPostItem[] = useMemo(
       () =>
-        language === 'en'
-          ? enSeed.communityDemoPosts.map((p) => ({
-              ...p,
-              author: channelTitle,
-              avatar: avatarUrl,
-              isCreator: true,
-              pollOptions:
-                'pollOptions' in p
-                  ? p.pollOptions?.map((o) => ({ ...o }))
-                  : undefined,
-              sampleReplies: p.sampleReplies.map((r) => ({ ...r })),
-            }))
-          : [
-              {
-                id: 'demo_c1',
-                author: channelTitle,
-                avatar: avatarUrl,
-                text: 'Di balik layar Episode 02 "Starlight Journey": proses pewarnaan langit senja dan tata cahaya efek neon kini memasuki tahap komposit akhir. Terima kasih untuk kesabaran kalian!',
-                createdAt: '2 jam lalu',
-                isCreator: true,
-                likes: 428,
-                commentsCount: 36,
-                imageUrl: './thumbnails/demo_vid_01.jpg',
-                sampleReplies: [
-                  {
-                    id: 'r1',
-                    author: 'Renji Animation',
-                    text: 'Detail gradasi cahayaynya terasa hidup sekali! Tidak sabar menunggu rilisnya.',
-                    time: '1 jam lalu',
-                  },
-                  {
-                    id: 'r2',
-                    author: 'Mika_Ch',
-                    text: 'Apakah nanti ada versi behind the scenes tim kompositing juga?',
-                    time: '42 menit lalu',
-                  },
-                ],
-              },
-              {
-                id: 'demo_c2',
-                author: channelTitle,
-                avatar: avatarUrl,
-                text: 'Bantu kami menentukan konten spesial akhir bulan di KuroTube! Pilihan dengan suara terbanyak akan langsung diproduksi tim studio minggu depan.',
-                createdAt: '1 hari lalu',
-                isCreator: true,
-                likes: 612,
-                commentsCount: 84,
-                pollOptions: [
-                  { id: 'opt1', label: 'Cyber Sakura — Acoustic Remix MV', votes: 540 },
-                  { id: 'opt2', label: 'Live Q&A Bersama Tim Animator', votes: 315 },
-                  { id: 'opt3', label: 'Breakdown Rigging Karakter 3D', votes: 185 },
-                ],
-                sampleReplies: [
-                  {
-                    id: 'r3',
-                    author: 'KaitoBeats',
-                    text: 'Vote Acoustic Remix MV! Versi originalnya sudah diputar berulang kali.',
-                    time: '18 jam lalu',
-                  },
-                ],
-              },
-              {
-                id: 'demo_c3',
-                author: channelTitle,
-                avatar: avatarUrl,
-                text: 'Arsip musik latar dan tema pembuka "Neo Tokyo Dream" dalam kualitas master audio sekarang dapat dinikmati langsung melalui daftar putar kanal.',
-                createdAt: '4 hari lalu',
-                isCreator: true,
-                likes: 319,
-                commentsCount: 27,
-                imageUrl: './thumbnails/demo_vid_08.jpg',
-                sampleReplies: [
-                  {
-                    id: 'r4',
-                    author: 'SoraSynth',
-                    text: 'Mastering bass dan pad ambient-nya bersih banget di headphone.',
-                    time: '3 hari lalu',
-                  },
-                ],
-              },
-              {
-                id: 'demo_c4',
-                author: channelTitle,
-                avatar: avatarUrl,
-                text: 'Melampaui 1.000 pengikut bersama komunitas! Setiap masukan, komentar, dan dukungan kalian menjadi energi terbesar kami untuk terus menjaga kualitas produksi independen.',
-                createdAt: '1 minggu lalu',
-                isCreator: true,
-                likes: 894,
-                commentsCount: 112,
-                sampleReplies: [
-                  {
-                    id: 'r5',
-                    author: 'Hana_Art',
-                    text: 'Selamat atas pencapaiannya! Terus berkarya untuk komunitas animasi.',
-                    time: '5 hari lalu',
-                  },
-                ],
-              },
-              {
-                id: 'demo_c5',
-                author: channelTitle,
-                avatar: avatarUrl,
-                text: 'Kami sedang menyiapkan dukungan subtitel multi-bahasa terbaru untuk arsip episode klasik. Tulis bahasa atau perbaikan istilah terjemahan yang ingin kalian tambahkan di bawah.',
-                createdAt: '2 minggu lalu',
-                isCreator: true,
-                likes: 245,
-                commentsCount: 63,
-                imageUrl: './thumbnails/demo_vid_09.jpg',
-                sampleReplies: [
-                  {
-                    id: 'r6',
-                    author: 'Natsume_Sub',
-                    text: 'Subtitel Indonesia dan Jepang dual-line bakal membantu banget buat belajar!',
-                    time: '1 minggu lalu',
-                  },
-                ],
-              },
-            ],
+        getLocaleSeed(language).communityDemoPosts.map((p) => ({
+          ...p,
+          imageUrl:
+            'imageUrl' in p && p.imageUrl
+              ? p.imageUrl.replace('./sampul/', './thumbnails/')
+              : undefined,
+          author: channelTitle,
+          avatar: avatarUrl,
+          isCreator: true,
+          pollOptions:
+            'pollOptions' in p
+              ? p.pollOptions?.map((o) => ({ ...o }))
+              : undefined,
+          sampleReplies: p.sampleReplies.map((r) => ({ ...r })),
+        })),
       [channelTitle, avatarUrl, language]
     );
 
@@ -942,11 +832,15 @@ export const ChannelCommunityModal: React.FC<ChannelCommunityModalProps> = React
                     <span className="text-[10px] font-bold text-slate-400 shrink-0">
                       {t('Visual:', 'Visual:')}
                     </span>
-                    {MEDIA_PRESETS_BY_LANG[language === 'id' ? 'id' : 'en'].map((preset) => {
+                    {[
+                      { label: t('Creator Studio', 'Keyframe Studio'), url: MEDIA_PRESETS[0].url },
+                      { label: 'Neo Skyline', url: MEDIA_PRESETS[1].url },
+                      { label: t('Gallery', 'Seni Konsep'), url: MEDIA_PRESETS[2].url },
+                    ].map((preset) => {
                       const chosen = composerImageUrl === preset.url;
                       return (
                         <button
-                          key={preset.label}
+                          key={preset.url}
                           type="button"
                           data-sfx={chosen ? 'toggleOff' : 'toggleOn'}
                           onClick={() =>

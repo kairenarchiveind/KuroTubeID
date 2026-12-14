@@ -68,7 +68,6 @@ interface HistoryGroup {
 }
 
 function getDateBucketLabel(isoDate: string, language: Language): string {
-  const isEn = language === 'en';
   const target = new Date(isoDate);
   if (Number.isNaN(target.getTime())) return tx(language, "Today", "Hari Ini");
 
@@ -98,7 +97,6 @@ const ViewerHistoryCard: React.FC<ViewerHistoryCardProps> = React.memo(({
   onRemove,
   onWatchLater,
 }) => {
-  const isEn = language === 'en';
   const { video, watchedLabel, progressRatio, completed, resumeLabel } = entry;
   const resolvedThumb = useMediaUrl(video.thumbnailUrl);
   const thumbSrc = safeMediaUrl(resolvedThumb, video.thumbnailUrl) || './thumbnails/demo_vid_01.jpg';
@@ -215,7 +213,6 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
   const addToast = useToastStore((s) => s.addToast);
 
   const [videos, setVideos] = useState<VideoItem[]>([]);
@@ -402,7 +399,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
     return order
       .map((label) => ({ label, entries: buckets.get(label) || [] }))
       .filter((g) => g.entries.length > 0);
-  }, [filteredHistoryEntries, isEn, language]);
+  }, [filteredHistoryEntries, language]);
 
   const historyStats = useMemo(() => {
     const total = historyEntries.length;
@@ -421,7 +418,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
         : tx(language, "Watch history recording resumed.", "Pencatatan riwayat tontonan dilanjutkan."),
       'info'
     );
-  }, [historyPaused, addToast, isEn]);
+  }, [historyPaused, addToast, language]);
 
   const handleRemoveSingleHistory = useCallback(async (videoId: string) => {
     await removeHistoryItem(videoId);
@@ -429,7 +426,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
       tx(language, "Video removed from watch history.", "Video dihapus dari riwayat tontonan."),
       'info'
     );
-  }, [addToast, isEn]);
+  }, [addToast, language]);
 
   const handleSaveWatchLater = useCallback(async (videoId: string) => {
     try {
@@ -446,7 +443,7 @@ export const LibraryCollectionPage: React.FC<LibraryCollectionPageProps> = ({ mo
         'info'
       );
     }
-  }, [addToast, isEn]);
+  }, [addToast, language]);
 
   const sortedCustomPlaylists = useMemo(() => {
     const copy = [...playlists];

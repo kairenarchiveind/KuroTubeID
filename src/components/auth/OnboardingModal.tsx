@@ -27,7 +27,7 @@ import {
   AnimatedTabContent,
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, normalizeLanguage, SUPPORTED_LANGUAGES, tx, txf } from '../../i18n';
+import { enSeed, getLocaleUi, normalizeLanguage, SUPPORTED_LANGUAGES, tx, txf, type LocaleBundle } from '../../i18n';
 import type { Language } from '../../types';
 
 interface OnboardingModalProps {
@@ -44,7 +44,12 @@ const AVATAR_PRESETS = [
   './thumbnails/avatar_ch_5.jpg'
 ];
 
-const INTEREST_CATEGORIES = [
+const INTEREST_CATEGORIES: Array<{
+  id: keyof LocaleBundle['ui']['onboardingInterests'];
+  labelEn: string;
+  labelId: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
   { id: 'Anime', labelEn: enSeed.ui.onboardingInterests.Anime, labelId: 'Anime Musiman', Icon: Clapperboard },
   { id: 'Gaming', labelEn: enSeed.ui.onboardingInterests.Gaming, labelId: 'Gaming & Esport', Icon: Gamepad2 },
   { id: 'Music', labelEn: enSeed.ui.onboardingInterests.Music, labelId: 'Musik & J-Pop', Icon: Music },
@@ -72,7 +77,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
   const [localLanguage, setLocalLanguage] = useState<Language>(normalizeLanguage(language));
   const [submitting, setSubmitting] = useState(false);
 
-  const isEn = localLanguage === 'en';
   const t = (enText: string, idText: string) => tx(localLanguage, enText, idText);
 
   const mountedRef = useRef(true);
@@ -111,13 +115,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
       if (!mountedRef.current) return;
       setSelectedAvatar(res.downloadUrl);
       addToast(
-        localLanguage === 'en' ? 'Avatar uploaded & compressed!' : 'Avatar berhasil diunggah & dikompres!',
+        tx(localLanguage, 'Avatar updated!', 'Avatar berhasil diperbarui!'),
         'success'
       );
     } catch (err: any) {
       if (mountedRef.current) {
         addToast(
-          (localLanguage === 'en' ? 'Failed to upload photo: ' : 'Gagal mengunggah foto: ') + (err?.message || 'Error'),
+          `${tx(localLanguage, 'Upload failed', 'Unggah gagal')}: ${err?.message || 'Error'}`,
           'error'
         );
       }
@@ -133,7 +137,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
     setSelectedInterests((prev) => {
       if (prev.includes(category)) {
         if (prev.length <= 1) {
-          addToast(localLanguage === 'en' ? 'Select at least 1 interest!' : 'Pilih minimal 1 minat!', 'warning');
+          addToast(tx(localLanguage, 'Select at least 1 category', 'Pilih minimal 1 kategori'), 'warning');
           return prev;
         }
         soundManager.playToggleOff();
@@ -167,16 +171,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
       if (!mountedRef.current) return;
       soundManager.playConfirm();
       addToast(
-        localLanguage === 'en'
-          ? 'Your profile and preferences are all set!'
-          : 'Profil dan preferensi Anda berhasil dikonfigurasi!',
+        tx(localLanguage, 'Changes saved successfully!', 'Perubahan berhasil disimpan!'),
         'success'
       );
       onComplete();
     } catch (err: any) {
       if (mountedRef.current) {
         addToast(
-          (localLanguage === 'en' ? 'Failed to save profile: ' : 'Gagal menyimpan profil: ') + (err?.message || 'Error'),
+          `${tx(localLanguage, 'Failed to save profile', 'Gagal menyimpan profil')}: ${err?.message || 'Error'}`,
           'error'
         );
       }
@@ -325,7 +327,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
                           }`}
                         >
                           <CatIcon className={`w-5 h-5 shrink-0 ${isSelected ? 'text-[#38bdf8]' : 'text-slate-400'}`} />
-                          <span className="text-xs font-bold truncate">{isEn ? cat.labelEn : cat.labelId}</span>
+                          <span className="text-xs font-bold truncate">
+                            {getLocaleUi(localLanguage).onboardingInterests[cat.id] || cat.labelEn}
+                          </span>
                         </button>
                       );
                     })}
@@ -420,7 +424,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = React.memo(({ isO
                                   : 'bg-[#10141f] border-[#242e44] text-slate-400'
                               }`}
                             >
-                              <CountryFlagIcon countryOrLang={opt.code} className="w-5 h-3.5 shrink-0" />
+                              <CountryFlagIcon countryOrLang={opt.countryCode} className="w-5 h-3.5 shrink-0" />
                               <span className="truncate">{opt.nativeName}</span>
                             </button>
                           );

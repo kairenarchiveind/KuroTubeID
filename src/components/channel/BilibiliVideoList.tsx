@@ -18,7 +18,7 @@ import {
   getNetworkEnvironmentInfo,
   resolveEffectiveDownloadQuality,
 } from '../../services/settingsService';
-import { enSeed, localizeRelativeTime, tx, txf } from '../../i18n';
+import { enSeed, getLocaleUi, localizeRelativeTime, tx, txf, type LocaleBundle } from '../../i18n';
 
 export interface BilibiliVideoItem {
   id: string;
@@ -183,16 +183,17 @@ type FilterTabKey = 'terbaru' | 'terpopuler' | 'terlama' | 'publik' | 'tidak_pub
 
 interface FilterTab {
   key: FilterTabKey;
+  uiKey: keyof LocaleBundle['ui']['channelVideoFilters'];
   labelId: string;
   labelEn: string;
 }
 
 const FILTER_TABS: FilterTab[] = [
-  { key: 'terbaru', labelId: 'Terbaru', labelEn: enSeed.ui.channelVideoFilters.terbaru },
-  { key: 'terpopuler', labelId: 'Terpopuler', labelEn: enSeed.ui.channelVideoFilters.terpopuler },
-  { key: 'terlama', labelId: 'Terlama', labelEn: enSeed.ui.channelVideoFilters.terlama },
-  { key: 'publik', labelId: 'Publik', labelEn: enSeed.ui.channelVideoFilters.publik },
-  { key: 'tidak_publik', labelId: 'Tidak Publik', labelEn: enSeed.ui.channelVideoFilters.tidak_publik },
+  { key: 'terbaru', uiKey: 'latest', labelId: 'Terbaru', labelEn: enSeed.ui.channelVideoFilters.latest },
+  { key: 'terpopuler', uiKey: 'popular', labelId: 'Terpopuler', labelEn: enSeed.ui.channelVideoFilters.popular },
+  { key: 'terlama', uiKey: 'oldest', labelId: 'Terlama', labelEn: enSeed.ui.channelVideoFilters.oldest },
+  { key: 'publik', uiKey: 'public', labelId: 'Publik', labelEn: enSeed.ui.channelVideoFilters.public },
+  { key: 'tidak_publik', uiKey: 'private', labelId: 'Tidak Publik', labelEn: enSeed.ui.channelVideoFilters.private },
 ];
 
 export interface BilibiliVideoListProps {
@@ -203,7 +204,6 @@ export interface BilibiliVideoListProps {
 export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({ videos, channelTitle }) => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
   const addToast = useToastStore((s) => s.addToast);
   const [activeTab, setActiveTab] = useState<FilterTabKey>('terbaru');
   const [selectedVideoOptions, setSelectedVideoOptions] = useState<BilibiliVideoItem | null>(null);
@@ -275,7 +275,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
     } else {
       addToast(tx(language, "No videos to play", "Tidak ada video untuk diputar"), 'info');
     }
-  }, [displayedVideos, addToast, navigate, isEn]);
+  }, [displayedVideos, addToast, navigate, language]);
 
   const sortDescription = useMemo(() => {
     switch (activeTab) {
@@ -290,7 +290,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
       case 'tidak_publik':
         return tx(language, "Private videos", "Video privat");
     }
-  }, [activeTab, isEn]);
+  }, [activeTab, language]);
 
   return (
     <div className="relative w-full text-slate-100 font-['KuroFont'] select-none">
@@ -310,7 +310,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                   : 'bg-[#121824] border-[#1f283d] text-slate-400 hover:text-slate-200 hover:bg-[#182133]'
               }`}
             >
-              <span>{isEn ? tab.labelEn : tab.labelId}</span>
+              <span>{getLocaleUi(language).channelVideoFilters[tab.uiKey]}</span>
             </button>
           );
         })}
@@ -322,28 +322,30 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
           type="button"
           data-sfx="navigation"
           onClick={handlePlayAll}
-          className="flex items-center gap-2 group cursor-pointer transition-colors duration-150"
+          className="inline-flex items-center gap-2 group cursor-pointer transition-colors duration-150"
         >
-          <div className="w-5 h-5 rounded-full border-2 border-[#2596be] flex items-center justify-center text-[#2596be] group-hover:bg-[#2596be]/20 transition-colors duration-150">
+          <div className="w-5 h-5 rounded-full border-2 border-[#2596be] flex items-center justify-center text-[#2596be] group-hover:bg-[#2596be]/20 transition-colors duration-150 shrink-0">
             <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="6 4 20 12 6 20 6 4" />
             </svg>
           </div>
-          <span className="text-xs font-bold text-white group-hover:text-[#38bdf8] transition-colors">
-            {tx(language, "Play All", "Putar Semua")}
-          </span>
-          <span className="text-[11px] text-slate-500 font-medium">
-            ({displayedVideos.length})
+          <span className="inline-flex items-baseline gap-1 text-xs leading-none">
+            <span className="font-bold text-white group-hover:text-[#38bdf8] transition-colors">
+              {tx(language, "Play All", "Putar Semua")}
+            </span>
+            <span className="text-slate-400 font-semibold tabular-nums">
+              ({displayedVideos.length})
+            </span>
           </span>
         </button>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500">
+        <div className="inline-flex items-center gap-1.5 text-xs leading-none text-slate-400">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500 shrink-0">
             <line x1="4" y1="6" x2="20" y2="6" />
             <line x1="4" y1="12" x2="16" y2="12" />
             <line x1="4" y1="18" x2="11" y2="18" />
           </svg>
-          <span className="text-[11px] font-medium text-slate-400 capitalize">
+          <span className="text-xs font-medium text-slate-400 capitalize leading-none">
             {sortDescription}
           </span>
         </div>
@@ -367,7 +369,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                 {
                   category: (() => {
                     const tabItem = FILTER_TABS.find((tab) => tab.key === activeTab);
-                    return tabItem ? tx(language, tabItem.labelEn, tabItem.labelId) : '';
+                    return tabItem ? getLocaleUi(language).channelVideoFilters[tabItem.uiKey] : '';
                   })(),
                 }
               )}
@@ -383,7 +385,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                 addToast(txf(language, "playing", "Memutar: {title}", { title: video.title }), 'info');
                 navigate(`/watch/${video.id}`);
               }}
-              className="flex gap-3 py-3 first:pt-1 group cursor-pointer items-stretch"
+              className="flex gap-3 py-3 first:pt-1 group cursor-pointer items-center"
             >
               {/* Left: 16:9 Thumbnail with top-right Popular badge & bottom-right duration */}
               <div className="relative w-36 sm:w-44 aspect-video shrink-0">
@@ -417,20 +419,18 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                 <PlaybackProgressBar videoId={video.id} />
               </div>
 
-              {/* Right: Full-width Title, Relative Date, View & Danmaku Counts + bottom-right 3-dots */}
-              <div className="flex-1 min-w-0 flex flex-col justify-between py-0.5">
-                <div className="min-w-0">
-                  <h4 className="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2 group-hover:text-[#38bdf8] transition-colors">
-                    {video.title}
-                  </h4>
+              {/* Right: Symmetrically spaced Title, Relative Date, View & Danmaku Counts + 3-dots */}
+              <div className="flex-1 min-w-0 flex flex-col justify-center gap-1.5">
+                <h4 className="text-xs sm:text-sm font-semibold text-white leading-snug line-clamp-2 group-hover:text-[#38bdf8] transition-colors">
+                  {video.title}
+                </h4>
 
-                  <div className="text-[11px] text-slate-400 mt-1 font-medium">
-                    {localizeRelativeTime(video.dateLabel, language)}
-                  </div>
+                <div className="text-[11px] text-slate-400 font-medium leading-tight">
+                  {localizeRelativeTime(video.dateLabel, language)}
                 </div>
 
-                <div className="flex items-center justify-between gap-2 mt-1.5">
-                  <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-4 text-[11px] text-slate-400 font-medium leading-none">
                     <div className="flex items-center gap-1" title={tx(language, "Views", "Tayangan")}>
                       <svg
                         width="13"
@@ -441,7 +441,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="text-slate-400 group-hover:text-[#38bdf8] transition-colors"
+                        className="text-slate-400 group-hover:text-[#38bdf8] transition-colors shrink-0"
                       >
                         <rect x="2" y="5" width="20" height="14" rx="3" />
                         <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" />
@@ -459,7 +459,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                         strokeWidth="2"
                         strokeLinecap="round"
                         strokeLinejoin="round"
-                        className="text-slate-400 group-hover:text-[#38bdf8] transition-colors"
+                        className="text-slate-400 group-hover:text-[#38bdf8] transition-colors shrink-0"
                       >
                         <rect x="3" y="4" width="18" height="13" rx="2" />
                         <path d="M7 17v4l4-4h7" />
@@ -477,7 +477,7 @@ export const BilibiliVideoList: React.FC<BilibiliVideoListProps> = React.memo(({
                       e.stopPropagation();
                       setSelectedVideoOptions(video);
                     }}
-                    className="kuro-press p-1.5 -mr-1.5 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors duration-150 shrink-0 cursor-pointer"
+                    className="kuro-press p-1 -mr-1 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 transition-colors duration-150 shrink-0 cursor-pointer"
                     title={tx(language, "Video options", "Opsi video")}
                     aria-label={tx(language, "Video options", "Opsi video")}
                   >

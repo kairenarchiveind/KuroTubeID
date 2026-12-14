@@ -20,7 +20,6 @@ import { tx, txf } from '../../i18n';
 
 export const AppLockOverlay: React.FC = () => {
   const language = useAppStore((s) => s.language);
-  const isEn = language === 'en';
   const reduced = useAppReducedMotion();
 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(() => authService.getCurrentUser());
@@ -128,7 +127,7 @@ export const AppLockOverlay: React.FC = () => {
         setVerifying(false);
       }
     },
-    [verifying, isEn]
+    [verifying, language]
   );
 
   const handlePasskeyUnlock = useCallback(async () => {
@@ -150,7 +149,7 @@ export const AppLockOverlay: React.FC = () => {
     } finally {
       setVerifying(false);
     }
-  }, [currentUser, verifying, isEn]);
+  }, [currentUser, verifying, language]);
 
   const handleDigit = (digit: string) => {
     if (verifying || pinInput.length >= 8) return;

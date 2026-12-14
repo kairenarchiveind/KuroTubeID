@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   BarChart3,
   Camera,
   Copy,
@@ -24,8 +23,6 @@ import {
 import {
   clearAppCacheSpace,
   getDeviceStorageSummary,
-  getNetworkEnvironmentInfo,
-  resolveEffectivePlaybackQuality,
   updateSettingsGroup,
 } from '../../services/settingsService';
 import { authService, AuthUser, storageService } from '../../services';
@@ -113,8 +110,19 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
   const [qrModalOpen, setQrModalOpen] = useState(false);
   const [certModalOpen, setCertModalOpen] = useState(false);
 
-  const uidText = currentUser?.id || 'guest_local';
-  const qrPayload = `https://kurotube.app/#/@${currentUser?.username || uidText}`;
+  const rawUid = currentUser?.id || 'guest_local';
+  const uidText = useMemo(() => {
+    const trimmed = rawUid.trim();
+    if (/^\d{6,}$/.test(trimmed)) return trimmed;
+    let hash = 2166136261;
+    for (let i = 0; i < trimmed.length; i++) {
+      hash ^= trimmed.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const num = (Math.abs(hash >>> 0) % 900000000) + 100000000;
+    return String(num);
+  }, [rawUid]);
+  const qrPayload = `https://kurotube.app/#/@${currentUser?.username || rawUid}`;
   const qrSvg = useMemo(() => renderQrSvgString(qrPayload, 4), [qrPayload]);
 
   // Category 2 states
@@ -966,23 +974,6 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
     );
     const todayLiveMinutes = Math.round(todayCombinedSec / 60);
 
-    const weeklyAgg = aggregateWellbeingLogsForDays(rawWellbeingLogs, 7, new Date(), lang);
-    const weeklyCombinedSec = weeklyAgg.dailyBars.reduce((acc, b) => {
-      const dbSec = logByDateSec.get(b.dateKey) || 0;
-      const sSec = telemetrySnap.dailyScreenSeconds[b.dateKey] || 0;
-      const wSec = telemetrySnap.dailyWatchSeconds[b.dateKey] || 0;
-      return acc + Math.max(dbSec, wSec, sSec);
-    }, 0);
-    const weeklyLiveMinutes = Math.round(weeklyCombinedSec / 60);
-
-    const totalRangeSec = rangeAgg.dailyBars.reduce((acc, b) => {
-      const dbSec = logByDateSec.get(b.dateKey) || 0;
-      const sSec = telemetrySnap.dailyScreenSeconds[b.dateKey] || 0;
-      const wSec = telemetrySnap.dailyWatchSeconds[b.dateKey] || 0;
-      return acc + Math.max(dbSec, wSec, sSec);
-    }, 0);
-    const totalRangeMinutes = Math.round(totalRangeSec / 60);
-    const avgMinutes = Math.round(totalRangeMinutes / Math.max(1, daysCount));
     const maxSec = Math.max(900, ...barsToRender.map((b) => b.seconds));
     const maxMin = Math.max(15, Math.ceil(maxSec / 60));
     const yTop = maxMin;
@@ -1004,7 +995,7 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <BarChart3 className="w-5 h-5 text-[#38bdf8] shrink-0" aria-hidden="true" />
                 <span className="text-sm sm:text-base font-bold text-slate-100">
-                  {txf(lang, "avgMinDaily", "Rata-rata {avgMinutes} mnt setiap hari", { avgMinutes })}
+                  {t('Graph Activity', 'Aktivitas Grafik')}
                 </span>
               </div>
               <div
@@ -1036,14 +1027,10 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
               </div>
             </div>
 
-            {/* Real-Time Sensor Telemetry Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#090d16] border border-[#1a2234] text-[11px] text-slate-300">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                {telemetrySnap.isUserActive ? t('Live Sensor Active', 'Sensor Layar Aktif') : t('Standby', 'Siaga')} • {telemetrySnap.fps} FPS
-              </span>
-              <span className="text-slate-400 tabular-nums">
-                {t('Session', 'Sesi')}: {formatSecondsCompact(telemetrySnap.sessionSeconds, lang)} • {t('Watch', 'Tonton')}: {formatSecondsCompact(telemetrySnap.todayWatchSeconds, lang)}
+            {/* Session Duration Telemetry Strip */}
+            <div className="flex items-center justify-center px-3 py-2 rounded-xl bg-[#090d16] border border-[#1a2234] text-[11px] text-slate-300">
+              <span className="text-slate-300 font-medium tabular-nums">
+                {t('Session', 'Sesi')}: {formatSecondsCompact(telemetrySnap.sessionSeconds, lang)}
               </span>
             </div>
 
@@ -1083,39 +1070,34 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
                     );
                   })}
                 </div>
-                <div className="flex flex-col justify-between h-32 text-[10px] text-slate-400 tabular-nums shrink-0 pl-1">
+                <div className="w-11 flex flex-col justify-between items-end h-32 text-[10px] text-slate-400 tabular-nums shrink-0">
                   <span>{yTop} {t('min', 'mnt')}</span>
                   <span>{yMid} {t('min', 'mnt')}</span>
                   <span>{yLow} {t('min', 'mnt')}</span>
                 </div>
               </div>
-              <div
-                className="grid gap-1.5 pt-1.5 pr-12"
-                style={{ gridTemplateColumns: `repeat(${Math.max(1, barsToRender.length)}, minmax(0, 1fr))` }}
-              >
-                {barsToRender.map((bar) => (
-                  <span key={`lbl-${bar.dateKey}`} className="text-[10px] text-slate-400 text-center truncate">
-                    {bar.label}
-                  </span>
-                ))}
+              <div className="flex items-center gap-2 pt-1.5">
+                <div
+                  className="flex-1 grid gap-1.5"
+                  style={{ gridTemplateColumns: `repeat(${Math.max(1, barsToRender.length)}, minmax(0, 1fr))` }}
+                >
+                  {barsToRender.map((bar) => (
+                    <span key={`lbl-${bar.dateKey}`} className="text-[10px] text-slate-400 text-center truncate">
+                      {bar.label}
+                    </span>
+                  ))}
+                </div>
+                <div className="w-11 shrink-0" aria-hidden="true" />
               </div>
             </div>
 
-            <div className="divide-y divide-[#1a2234] border-t border-[#1a2234]">
+            <div className="border-t border-[#1a2234]">
               <div className="flex items-center justify-between py-2.5 text-sm">
                 <span className="text-slate-200 font-medium">{t('Today', 'Hari ini')}</span>
                 <span className="text-slate-300 tabular-nums">
                   {todayCombinedSec > 0 && todayCombinedSec < 60
                     ? formatSecondsCompact(todayCombinedSec, lang)
                     : `${todayLiveMinutes} ${t('min', 'mnt')}`}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-2.5 text-sm">
-                <span className="text-slate-200 font-medium">{t('Last 7 days', '7 hari terakhir')}</span>
-                <span className="text-slate-300 tabular-nums">
-                  {weeklyCombinedSec > 0 && weeklyCombinedSec < 60
-                    ? formatSecondsCompact(weeklyCombinedSec, lang)
-                    : `${weeklyLiveMinutes} ${t('min', 'mnt')}`}
                 </span>
               </div>
             </div>
@@ -1427,13 +1409,6 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
               "Please modify notification settings for KuroTube in your device's Settings - Notifications",
               'Ubah izin notifikasi KuroTube di Pengaturan Perangkat - Notifikasi'
             )}
-            badge={
-              notifPerm === 'granted'
-                ? t('Enabled', 'Aktif')
-                : notifPerm === 'denied'
-                  ? t('Blocked', 'Diblokir')
-                  : t('Device Settings', 'Perangkat')
-            }
             highlighted={highlightSettingId === 'S03-01'}
             onClick={handleOpenDeviceNotificationSettings}
           />
@@ -1787,7 +1762,6 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
           <CompactListToggleRow
             testId="setting-S03-23"
             label={t('Account security notification', 'Notifikasi keamanan akun')}
-            badge={t('Bypasses DND', 'Lewati DND')}
             checked={notif.accountSecurityNotification}
             highlighted={highlightSettingId === 'S03-23'}
             onChange={(next) => {
@@ -2476,8 +2450,6 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
   // CATEGORY 6: QUALITY (5_02aed730.png — all 3 RadioGroups visible inline)
   // =====================================================================
   const q = settings.quality;
-  const net = getNetworkEnvironmentInfo();
-  const resolved = resolveEffectivePlaybackQuality(settings, net);
 
   return (
     <div className="space-y-4">
@@ -2573,13 +2545,6 @@ export const SettingsCategories1to6: React.FC<CategoryPanelProps> = ({
           />
         </div>
       </SettingsCard>
-
-      {resolved.appliedCaps.length > 0 && (
-        <div className="flex items-start gap-2 rounded-xl border border-[#2596be]/40 bg-[#2596be]/10 p-3 text-xs text-slate-200">
-          <AlertTriangle className="w-4 h-4 text-[#38bdf8] shrink-0 mt-0.5" aria-hidden="true" />
-          <span>{resolved.appliedCaps.join(' · ')}</span>
-        </div>
-      )}
     </div>
   );
 };

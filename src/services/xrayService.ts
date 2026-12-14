@@ -2,6 +2,7 @@ import { authService, dataService } from './index';
 import { generateId } from './local/crypto';
 import { idbDeleteWhere } from './local/indexedDb';
 import {
+  Language,
   SpoilerGuardSettings,
   VideoDoc,
   XRayCardCategory,
@@ -14,7 +15,7 @@ import {
   evaluateSpoilerProtection,
   getSpoilerSettings,
 } from './spoilerGuardService';
-import { tx, txf } from '../i18n';
+import { getLocaleServices, normalizeLanguage, tx, txf } from '../i18n';
 import { enSeed } from '../i18n/locales/en';
 import { useAppStore } from '../store/useAppStore';
 
@@ -28,6 +29,15 @@ export const XRAY_CATEGORY_META: Record<
   location: { labelId: 'Lokasi / Latar', labelEn: enSeed.services.xrayCategories.location },
   trivia: { labelId: 'Trivia', labelEn: enSeed.services.xrayCategories.trivia },
 };
+
+export function getLocalizedXRayCategoryLabel(
+  category: XRayCardCategory,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const meta = XRAY_CATEGORY_META[category];
+  return getLocaleServices(norm).xrayCategories?.[category] || meta?.labelEn || category;
+}
 
 export interface XRayValidationResult {
   valid: boolean;

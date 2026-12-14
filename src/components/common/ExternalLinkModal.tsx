@@ -4,7 +4,7 @@ import { AlertTriangle, ExternalLink, ShieldAlert } from 'lucide-react';
 import { Modal } from './Overlays';
 import { Button } from './Button';
 import { isTrustedInternalUrl, tokenizeSocialText } from '../../utils/socialText';
-import { enDynamic, useT } from '../../i18n';
+import { getLocaleDynamic, useT } from '../../i18n';
 
 interface ExternalLinkModalProps {
   url: string | null;
@@ -12,7 +12,7 @@ interface ExternalLinkModalProps {
 }
 
 export const ExternalLinkModal: React.FC<ExternalLinkModalProps> = ({ url, onClose }) => {
-  const { isEn, t } = useT();
+  const { language, t } = useT();
   if (!url) return null;
 
   let domain = url;
@@ -22,9 +22,7 @@ export const ExternalLinkModal: React.FC<ExternalLinkModalProps> = ({ url, onClo
     // ignore parse fallback
   }
 
-  const warningTemplate = isEn
-    ? enDynamic.externalLinkWarning
-    : 'Anda akan meninggalkan {brand} menuju situs pihak ketiga. Pastikan Anda mempercayai domain ini sebelum memasukkan data pribadi atau kata sandi.';
+  const warningTemplate = getLocaleDynamic(language).externalLinkWarning;
   const [beforeBrand, afterBrand] = warningTemplate.split('{brand}');
 
   return (

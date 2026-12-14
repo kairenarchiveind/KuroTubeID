@@ -8,7 +8,7 @@ import {
   initSettingsService,
 } from './services/settingsService';
 import { logger } from './utils/logger';
-import { getLocaleNative, normalizeLanguage } from './i18n/localeRegistry';
+import { getLocaleNative, isRtlLanguage, normalizeLanguage } from './i18n/localeRegistry';
 
 installGlobalNoEmojiGuard();
 
@@ -44,7 +44,7 @@ try {
   const initialLang = normalizeLanguage(localStorage.getItem('kurotube_lang'));
   const nativeDict = getLocaleNative(initialLang);
   document.documentElement.lang = initialLang;
-  document.documentElement.dir = initialLang === 'ar' ? 'rtl' : 'ltr';
+  document.documentElement.dir = isRtlLanguage(initialLang) ? 'rtl' : 'ltr';
   const nativeJson = JSON.stringify(nativeDict);
   window.AndroidPermission?.syncNativeStrings?.(nativeJson);
   if (initialLang === 'en') {

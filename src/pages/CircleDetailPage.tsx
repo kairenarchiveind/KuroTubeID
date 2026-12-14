@@ -51,7 +51,7 @@ import { ReportModal } from '../components/video/ReportModal';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { useToastStore } from '../store/useToastStore';
 import { soundManager } from '../services/soundManager';
-import { useT } from '../i18n';
+import { getIntlLocale, useT } from '../i18n';
 
 const CircleMediaImg: React.FC<{ src: string; alt: string; className?: string }> = ({
   src,
@@ -648,7 +648,7 @@ export const CircleDetailPage: React.FC = () => {
                         <p className="text-[11px] text-[#38bdf8] truncate">{ev.videoTitle}</p>
                         <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5">
                           <Calendar className="w-3 h-3" />
-                          <span>{new Date(ev.scheduledAt).toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}</span>
+                          <span>{new Date(ev.scheduledAt).toLocaleString(getIntlLocale(language))}</span>
                         </p>
                       </div>
                     </div>

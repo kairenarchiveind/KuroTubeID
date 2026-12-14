@@ -5,7 +5,7 @@ import { Button } from '../common/Button';
 import { submitReport } from '../../services/videoService';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, useT } from '../../i18n';
+import { getLocaleUi, useT, type LocaleBundle } from '../../i18n';
 
 interface ReportModalProps {
   isOpen: boolean;
@@ -15,12 +15,15 @@ interface ReportModalProps {
   targetTitle?: string;
 }
 
-const REPORT_REASONS = [
-  { id: 'spam', en: enSeed.ui.reportReasons.spam, idLabel: 'Spam atau konten menyesatkan' },
-  { id: 'copyright', en: enSeed.ui.reportReasons.copyright, idLabel: 'Pelanggaran hak cipta / re-upload' },
-  { id: 'harassment', en: enSeed.ui.reportReasons.harassment, idLabel: 'Ujaran kebencian atau pelecehan' },
-  { id: 'inappropriate', en: enSeed.ui.reportReasons.inappropriate, idLabel: 'Konten dewasa / kekerasan eksplisit' },
-  { id: 'other', en: enSeed.ui.reportReasons.other, idLabel: 'Lainnya' },
+const REPORT_REASONS: Array<{
+  id: keyof LocaleBundle['ui']['reportReasons'];
+  idLabel: string;
+}> = [
+  { id: 'spam', idLabel: 'Spam atau konten menyesatkan' },
+  { id: 'copyright', idLabel: 'Pelanggaran hak cipta / re-upload' },
+  { id: 'harassment', idLabel: 'Ujaran kebencian atau pelecehan' },
+  { id: 'inappropriate', idLabel: 'Konten dewasa / kekerasan eksplisit' },
+  { id: 'other', idLabel: 'Lainnya' },
 ];
 
 export const ReportModal: React.FC<ReportModalProps> = ({
@@ -30,7 +33,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
   targetId,
   targetTitle,
 }) => {
-  const { isEn, t } = useT();
+  const { language, t } = useT();
   const addToast = useToastStore((s) => s.addToast);
   const [reason, setReason] = useState(REPORT_REASONS[0].id);
   const [details, setDetails] = useState('');
@@ -100,7 +103,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
                   onChange={() => setReason(r.id)}
                   className="accent-[#38bdf8]"
                 />
-                <span>{isEn ? r.en : r.idLabel}</span>
+                <span>
+                  {getLocaleUi(language).reportReasons[r.id]}
+                </span>
               </label>
             ))}
           </div>

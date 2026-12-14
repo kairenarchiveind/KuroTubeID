@@ -24,7 +24,7 @@ import { useToastStore } from '../../store/useToastStore';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 import { AnimatedFade, AnimatedPopover, AnimatedTabContent } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, useT } from '../../i18n';
+import { enSeed, getLocaleUi, useT } from '../../i18n';
 
 export type StudioHubSection = 'upload' | 'content' | 'analytics' | 'premiere' | 'appeals';
 
@@ -380,9 +380,12 @@ export const StudioGalleryMode: React.FC<StudioGalleryModeProps> = ({
     setUploadProgressText(t('Preparing Add details screen...', 'Menyiapkan ruang Tambah detail...'));
     try {
       const videoId = `vid_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const localizedClips = getLocaleUi(language).studioGalleryClips;
+      const clipTitle =
+        localizedClips[clip.id as keyof typeof localizedClips] || clip.titleEn;
       const created = await createStudioVideoFromUpload({
         videoId,
-        title: language === 'id' ? clip.title : clip.titleEn,
+        title: clipTitle,
         videoUrl: clip.videoUrl,
         storagePath: clip.videoUrl,
         thumbnailUrl: clip.thumbnailUrl,
@@ -598,7 +601,11 @@ export const StudioGalleryMode: React.FC<StudioGalleryModeProps> = ({
           >
             <img
               src={clip.thumbnailUrl}
-              alt={language === 'id' ? clip.title : clip.titleEn}
+              alt={
+                getLocaleUi(language).studioGalleryClips[
+                  clip.id as keyof ReturnType<typeof getLocaleUi>['studioGalleryClips']
+                ] || clip.titleEn
+              }
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/85 to-transparent pointer-events-none" />

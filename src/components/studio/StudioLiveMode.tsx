@@ -48,6 +48,7 @@ import {
 import { soundManager } from '../../services/soundManager';
 import type { SoundKey } from '../../config/sfxConfig';
 import { updateSettingsGroup, useSettingsState } from '../../services/settingsService';
+import { releaseExclusivePreviewVideo, releaseMediaElement } from '../../utils/videoCleanup';
 import { useT } from '../../i18n';
 
 interface StudioLiveModeProps {
@@ -67,11 +68,18 @@ export const StudioLiveMode: React.FC<StudioLiveModeProps> = ({
   onRequireLogin,
   onModalOpenChange,
 }) => {
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRafRef = useRef<number | null>(null);
   const isMountedRef = useRef(true);
+
+  const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (videoRef.current && videoRef.current !== el) {
+      releaseMediaElement(videoRef.current);
+    }
+    videoRef.current = el;
+  }, []);
 
   const { t, tf } = useT();
   const { settings: userSettings } = useSettingsState();
@@ -113,6 +121,7 @@ export const StudioLiveMode: React.FC<StudioLiveModeProps> = ({
 
   useEffect(() => {
     isMountedRef.current = true;
+    releaseExclusivePreviewVideo();
     return () => {
       isMountedRef.current = false;
     };
@@ -355,7 +364,7 @@ export const StudioLiveMode: React.FC<StudioLiveModeProps> = ({
       >
         {/* Always-mounted live hardware camera <video> */}
         <video
-          ref={videoRef}
+          ref={attachVideoRef}
           autoPlay
           muted
           playsInline

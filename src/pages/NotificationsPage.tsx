@@ -44,15 +44,15 @@ import {
   snoozeOrPauseDigest,
 } from '../services/notificationDigestService';
 import { ChevronDown, ChevronUp, Moon, Sparkles, Star } from 'lucide-react';
-import { enSeed, localizeNotificationItem, localizeRelativeTime, useT } from '../i18n';
+import { getLocaleUi, localizeNotificationItem, localizeRelativeTime, useT, type LocaleBundle } from '../i18n';
 
 type FilterType = 'all' | 'comments' | 'mentions' | 'subscriptions';
 
-const NOTIF_FILTERS: { id: FilterType; labelId: string; labelEn: string }[] = [
-  { id: 'all', labelId: 'Semua', labelEn: enSeed.ui.notificationFilters.all },
-  { id: 'comments', labelId: 'Komentar', labelEn: enSeed.ui.notificationFilters.comments },
-  { id: 'mentions', labelId: 'Sebutan', labelEn: enSeed.ui.notificationFilters.mentions },
-  { id: 'subscriptions', labelId: 'Mengikuti', labelEn: enSeed.ui.notificationFilters.subscriptions },
+const NOTIF_FILTERS: { id: FilterType; labelId: string; uiKey: keyof LocaleBundle['ui']['notificationFilters'] }[] = [
+  { id: 'all', labelId: 'Semua', uiKey: 'all' },
+  { id: 'comments', labelId: 'Komentar', uiKey: 'comments' },
+  { id: 'mentions', labelId: 'Sebutan', uiKey: 'mentions' },
+  { id: 'subscriptions', labelId: 'Mengikuti', uiKey: 'subscriptions' },
 ];
 
 const FALLBACK_AVATAR = './thumbnails/avatar_crest.jpg';
@@ -485,7 +485,9 @@ const NotificationsPageInner: React.FC = () => {
                   : 'bg-[#182030] text-slate-300 hover:bg-[#20293d] hover:text-white border border-[#242e44]/70'
               }`}
             >
-              <span className="truncate">{t(chip.labelEn, chip.labelId)}</span>
+              <span className="truncate">
+                {getLocaleUi(language).notificationFilters[chip.uiKey]}
+              </span>
               {chip.id === 'all' && unreadCount > 0 && (
                 <span className="ml-1 text-[10px] opacity-75 shrink-0">({unreadCount})</span>
               )}

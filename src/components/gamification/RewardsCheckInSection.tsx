@@ -14,8 +14,19 @@ import {
   Snowflake,
   Trophy,
 } from 'lucide-react';
-import { CHECKIN_REWARDS, LEVEL_CONFIGS, getLevelConfig } from '../../services/gamificationCatalog';
-import { getCheckInDayVisual, getLevelTierVisual } from '../../services/gamificationVisuals';
+import {
+  CHECKIN_REWARDS,
+  LEVEL_CONFIGS,
+  getLevelConfig,
+  getLocalizedCheckinRewardLabel,
+  getLocalizedLevelMeta,
+} from '../../services/gamificationCatalog';
+import {
+  getCheckInDayCaption,
+  getCheckInDayVisual,
+  getLevelTierCaption,
+  getLevelTierVisual,
+} from '../../services/gamificationVisuals';
 import { GamificationProfileDoc, Language } from '../../types';
 import { UserLevelBadge } from './UserLevelBadge';
 import { tx, txf } from '../../i18n';
@@ -41,7 +52,6 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
   busyId,
   onDailyCheckIn,
 }) => {
-  const isId = language === 'id';
   const [selectedDay, setSelectedDay] = useState<number>(activeDayNumber);
   const [selectedLevel, setSelectedLevel] = useState<number>(profile?.level ?? 0);
   const [previewDanmuHex, setPreviewDanmuHex] = useState<string>('#38bdf8');
@@ -63,10 +73,14 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
   const inspectedReward =
     CHECKIN_REWARDS.find((r) => r.day === selectedDay) || CHECKIN_REWARDS[0];
   const inspectedDayVisual = getCheckInDayVisual(inspectedReward.day);
+  const inspectedRewardLabel = getLocalizedCheckinRewardLabel(inspectedReward, language);
+  const inspectedDayCaption = getCheckInDayCaption(inspectedReward.day, language);
 
   const inspectedLevel =
     LEVEL_CONFIGS.find((l) => l.level === selectedLevel) || LEVEL_CONFIGS[0];
   const inspectedLevelVisual = getLevelTierVisual(inspectedLevel.level);
+  const inspectedLevelMeta = getLocalizedLevelMeta(inspectedLevel, language);
+  const inspectedLevelCaption = getLevelTierCaption(inspectedLevel.level, language);
   const currentUserLevel = profile?.level ?? 0;
   const freezeCount = profile?.streakFreezeCount ?? 0;
 
@@ -143,7 +157,7 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
         <div className="rounded-2xl border border-[#243758] bg-[#081020] flex flex-col">
           <img
             src={inspectedDayVisual.imageUrl}
-            alt={isId ? inspectedReward.labelId : inspectedReward.label}
+            alt={inspectedRewardLabel}
             width={640}
             height={224}
             loading="eager"
@@ -177,10 +191,10 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
             <div className="flex items-center justify-between gap-2.5">
               <div className="min-w-0 flex-1 flex flex-col gap-1">
                 <div className="text-xs sm:text-sm font-black text-white">
-                  {isId ? inspectedReward.labelId : inspectedReward.label}
+                  {inspectedRewardLabel}
                 </div>
                 <p className="text-[11px] text-slate-300 leading-snug">
-                  {isId ? inspectedDayVisual.captionId : inspectedDayVisual.captionEn}
+                  {inspectedDayCaption}
                 </p>
                 {inspectedBonusLabel && (
                   <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0d1c33] border border-[#0891b2] text-[10px] font-black text-cyan-200">
@@ -242,7 +256,7 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
               >
                 <img
                   src={dayVisual.imageUrl}
-                  alt={isId ? r.labelId : r.label}
+                  alt={getLocalizedCheckinRewardLabel(r, language)}
                   width={isGrandDay ? 320 : 160}
                   height={96}
                   loading="eager"
@@ -391,7 +405,7 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
         <div className="rounded-2xl bg-[#081020] border border-[#1a273f] flex flex-col">
           <img
             src={inspectedLevelVisual.imageUrl}
-            alt={isId ? inspectedLevel.nameId : inspectedLevel.name}
+            alt={inspectedLevelMeta.name}
             width={640}
             height={192}
             loading="eager"
@@ -427,7 +441,7 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
             </div>
 
             <p className="text-xs text-slate-300 leading-snug">
-              {isId ? inspectedLevelVisual.captionId : inspectedLevelVisual.captionEn}
+              {inspectedLevelCaption}
             </p>
 
             {/* Interactive Danmaku Color Tester Strip */}
@@ -495,7 +509,7 @@ export const RewardsCheckInSection: React.FC<RewardsCheckInSectionProps> = ({
 
             {/* Clean Perk Chips */}
             <div className="flex flex-col gap-1.5">
-              {(isId ? inspectedLevel.perksId : inspectedLevel.perks).map((perk, idx) => (
+              {inspectedLevelMeta.perks.map((perk, idx) => (
                 <div
                   key={idx}
                   className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[#0c1629] border border-[#1c2a42] text-[11px] text-slate-200"

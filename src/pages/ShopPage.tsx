@@ -37,7 +37,7 @@ import { useAppStore } from '../store/useAppStore';
 import { useGamificationStore } from '../store/useGamificationStore';
 import { useToastStore } from '../store/useToastStore';
 import { BadgeRarity, MascotExpression, ShopCategory, ShopItemDoc } from '../types';
-import { RARITY_STYLE_MAP } from '../components/gamification/BadgeIcon';
+import { RARITY_STYLE_MAP, getBadgeRarityLabel } from '../components/gamification/BadgeIcon';
 import { ShopItemArtwork } from '../components/gamification/ShopItemArtwork';
 import {
   ConsumableTierEmblem,
@@ -50,7 +50,9 @@ import { SingleStickerSvg } from '../components/gamification/StickerPackArt';
 import { ShopCategoryCarousel } from '../components/gamification/ShopCategoryCarousel';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { getMascotCostumeDef } from '../components/mascot/costumeCatalog';
-import { enSeed, tx, txf } from '../i18n';
+import { getLocalizedShopItemMeta } from '../services/gamificationCatalog';
+import { getShopItemCaption } from '../services/gamificationVisuals';
+import { enSeed, getLocaleCatalogs, getLocaleUi, normalizeLanguage, tx, txf } from '../i18n';
 
 type ShopSortMode = 'featured' | 'price_asc' | 'price_desc' | 'rarity';
 type DanmuSpeedMode = 'slow' | 'normal' | 'turbo';
@@ -124,7 +126,8 @@ export const ShopPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
+  const shopUi = getLocaleUi(language).shopPage;
+  const shopCatalogs = useMemo(() => getLocaleCatalogs(normalizeLanguage(language)), [language]);
 
   const {
     loading,
@@ -430,7 +433,7 @@ export const ShopPage: React.FC = () => {
         profile: res.profile,
         mascotEvents: res.mascotEvents,
       });
-      const itemTitle = isId ? res.item.nameId : res.item.name;
+      const itemTitle = getLocalizedShopItemMeta(res.item, language).name;
       const bonusSuffix =
         res.bonusExp > 0
           ? ` (+${res.bonusExp} EXP)`
@@ -491,20 +494,12 @@ export const ShopPage: React.FC = () => {
             <div className="w-9 h-9 rounded-xl bg-[#11203a] border border-[#24395c] flex items-center justify-center shrink-0">
               <ShoppingBag className="w-4 h-4 text-pink-300" />
             </div>
-            <div className="min-w-0">
-              <h1 className="text-base font-black text-white leading-tight truncate" data-testid="toko_kuro_heading">
-                {tx(language, "Kuro Shop", "Toko Kuro")}
-              </h1>
-              <p className="text-[10px] font-bold text-slate-400 truncate">
-                {txf(language, "collectionItems", "Koleksi: {size} / {all} item", { size: ownedIdSet.size, all: categoryCounts.all })}
-              </p>
-            </div>
+            <h1 className="text-base font-black text-white leading-tight truncate" data-testid="toko_kuro_heading">
+              {tx(language, "Kuro Shop", "Toko Kuro")}
+            </h1>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="px-2 py-1.5 rounded-xl bg-[#060b16] border border-[#1d2c46] text-[10px] font-black text-[#38bdf8] tabular-nums">
-              Lv.{profile?.level ?? 0}
-            </span>
             <div className="px-3 py-1.5 rounded-xl bg-[#060b16] border border-[#855812] flex items-center gap-1.5 shrink-0">
               <img
                 src="./KuroCoin.png"
@@ -605,7 +600,7 @@ export const ShopPage: React.FC = () => {
                     : 'bg-[#0a1222] border-[#1d2c46] text-slate-300 hover:text-white'
                 }`}
               >
-                <span>{isId ? cat.labelId : cat.labelEn}</span>
+                <span>{shopUi.categories[cat.id] || cat.labelEn}</span>
                 <span
                   className={`text-[10px] font-black tabular-nums ${
                     active ? 'text-[#082032]' : 'text-slate-500'
@@ -640,7 +635,7 @@ export const ShopPage: React.FC = () => {
                     : 'bg-[#0a1222] text-slate-400 border-[#1d2c46] hover:text-slate-200'
                 }`}
               >
-                {isId ? opt.labelId : opt.labelEn}
+                {shopUi.sortOptions[opt.id] || opt.labelEn}
               </button>
             ))}
           </div>
@@ -752,8 +747,9 @@ export const ShopPage: React.FC = () => {
                     Date.parse(activeConsumableBoost.expiresAt) > Date.now()
                 );
 
-                const titleText = clampShopText(isId ? item.nameId : item.name, isWideDanmakuMode ? 60 : 52);
-                const descText = clampShopText(isId ? item.descriptionId : item.description, isWideDanmakuMode ? 96 : 68);
+                const localizedMeta = getLocalizedShopItemMeta(item, language);
+                const titleText = clampShopText(localizedMeta.name, isWideDanmakuMode ? 60 : 52);
+                const descText = clampShopText(localizedMeta.description, isWideDanmakuMode ? 96 : 68);
                 const isPassiveFreeze = item.id === 'item_streak_freeze';
 
                 return (
@@ -784,7 +780,7 @@ export const ShopPage: React.FC = () => {
                     >
                       <div className="w-full min-h-[30px] py-1 px-2.5 bg-[#070e1c] rounded-t-2xl border-b border-[#16233b] flex items-center justify-between gap-1.5 text-[9px] font-black uppercase min-w-0">
                         <span className={`${style.text} truncate min-w-0`}>
-                          {isId ? style.labelId : style.labelEn}
+                          {getBadgeRarityLabel(item.rarity, language)}
                         </span>
                         <span
                           className={`shrink-0 whitespace-nowrap ${
@@ -803,7 +799,7 @@ export const ShopPage: React.FC = () => {
                               ? tx(language, "Owned", "Dimiliki")
                               : item.minLevel > 0
                                 ? `Lv.${item.minLevel}+`
-                                : 'All'}
+                                : tx(language, "All", "Semua")}
                         </span>
                       </div>
 
@@ -981,7 +977,7 @@ export const ShopPage: React.FC = () => {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label={isId ? activePreviewItem.nameId : activePreviewItem.name}
+            aria-label={getLocalizedShopItemMeta(activePreviewItem, language).name}
             data-testid="toko_kuro_inline_preview"
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#0a1222] border border-[#2d4872] p-4 space-y-3.5"
@@ -995,9 +991,7 @@ export const ShopPage: React.FC = () => {
                       (RARITY_STYLE_MAP[activePreviewItem.rarity] || RARITY_STYLE_MAP.common).text
                     }`}
                   >
-                    {isId
-                      ? (RARITY_STYLE_MAP[activePreviewItem.rarity] || RARITY_STYLE_MAP.common).labelId
-                      : (RARITY_STYLE_MAP[activePreviewItem.rarity] || RARITY_STYLE_MAP.common).labelEn}
+                    {getBadgeRarityLabel(activePreviewItem.rarity, language)}
                   </span>
                   <span className="text-[10px] text-slate-500">•</span>
                   <span className="text-[10px] font-bold text-slate-300">
@@ -1005,7 +999,7 @@ export const ShopPage: React.FC = () => {
                   </span>
                 </div>
                 <h2 className="text-sm font-black text-white mt-0.5 truncate">
-                  {isId ? activePreviewItem.nameId : activePreviewItem.name}
+                  {getLocalizedShopItemMeta(activePreviewItem, language).name}
                 </h2>
               </div>
 
@@ -1079,7 +1073,7 @@ export const ShopPage: React.FC = () => {
                               : 'bg-[#0a1222] border-[#1d2c46] text-slate-300 hover:text-white'
                           }`}
                         >
-                          {isId ? exp.labelId : exp.labelEn}
+                          {(shopUi.mascotExpressions as Record<string, string>)[exp.id] || exp.labelEn}
                         </button>
                       );
                     })}
@@ -1107,13 +1101,13 @@ export const ShopPage: React.FC = () => {
                       <div className="min-w-0 max-w-[220px]">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs font-black text-white truncate">
-                            {clampShopText(currentUser?.displayName || 'Creator KuroTube', 24)}
+                            {clampShopText(currentUser?.displayName || tx(language, 'KuroTube Creator', 'Kreator KuroTube'), 24)}
                           </span>
                           <span
                             className="px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase shrink-0 bg-[#050a14] border"
                             style={{ color: fStyle.accentHex, borderColor: `${fStyle.accentHex}55` }}
                           >
-                            {fStyle.craftSlug.replace('_', ' ')}
+                            {(shopCatalogs.frameCrafts as Record<string, { name?: string }>)?.[fStyle.craftSlug]?.name || fStyle.craftSlug.replace('_', ' ')}
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-300 mt-1">
@@ -1139,7 +1133,7 @@ export const ShopPage: React.FC = () => {
                             className="w-2.5 h-2.5 rounded-full border border-[#475569]"
                             style={{ backgroundColor: tone.bgHex }}
                           />
-                          <span>{isId ? tone.labelId : tone.labelEn}</span>
+                          <span>{shopUi.frameBackdrops[tone.id] || tone.labelEn}</span>
                         </button>
                       ))}
                     </div>
@@ -1166,10 +1160,10 @@ export const ShopPage: React.FC = () => {
                         />
                         <div className="min-w-0">
                           <div className="text-xs font-black text-white truncate">
-                            {clampShopText(currentUser?.displayName || 'Creator KuroTube', 22)}
+                            {clampShopText(currentUser?.displayName || tx(language, 'KuroTube Creator', 'Kreator KuroTube'), 22)}
                           </div>
                           <div className="text-[10px] text-slate-300 truncate">
-                            {isId ? previewVisual.captionId : previewVisual.captionEn}
+                            {getShopItemCaption(activePreviewItem.id, activePreviewItem.category, language)}
                           </div>
                         </div>
                       </div>
@@ -1283,7 +1277,11 @@ export const ShopPage: React.FC = () => {
                                 : 'bg-[#0a1222] border border-[#1d2c46] text-slate-400'
                             }`}
                           >
-                            {spd}
+                            {spd === 'slow'
+                              ? tx(language, 'Slow', 'Lambat')
+                              : spd === 'normal'
+                                ? tx(language, 'Normal', 'Normal')
+                                : tx(language, 'Fast', 'Cepat')}
                           </button>
                         ))}
                       </div>
@@ -1347,7 +1345,7 @@ export const ShopPage: React.FC = () => {
                       <MessageSquare className="w-4 h-4 text-[#38bdf8] shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="text-[10px] font-black text-white truncate">
-                          {currentUser?.displayName || 'Creator KuroTube'}
+                          {currentUser?.displayName || tx(language, 'KuroTube Creator', 'Kreator KuroTube')}
                         </div>
                         <div className="text-[10px] text-slate-300 truncate">
                           {txf(language, "sentStickerX", "Mengirim stiker \"{selectedLabel}\" ({value2}x)", { selectedLabel, value2: stickerTapCount + 1 })}
@@ -1393,7 +1391,7 @@ export const ShopPage: React.FC = () => {
                       <div className="text-left min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 min-w-0">
                           <span className="text-xs font-black text-white truncate min-w-0">
-                            {isId ? activePreviewItem.nameId : activePreviewItem.name}
+                            {getLocalizedShopItemMeta(activePreviewItem, language).name}
                           </span>
                           <span
                             className="text-[9px] font-black px-1.5 py-0.5 rounded bg-[#050b16] border shrink-0"
@@ -1431,7 +1429,7 @@ export const ShopPage: React.FC = () => {
 
               {/* Full Item Description */}
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                {isId ? activePreviewItem.descriptionId : activePreviewItem.description}
+                {getLocalizedShopItemMeta(activePreviewItem, language).description}
               </p>
             </div>
 

@@ -8,7 +8,7 @@ import {
   ThumbsUp,
   Upload,
 } from 'lucide-react';
-import { ECONOMY_RULES } from '../../services/gamificationCatalog';
+import { ECONOMY_RULES, getLocalizedSeasonalEventMeta } from '../../services/gamificationCatalog';
 import { useMediaUrl, safeMediaUrl } from '../../hooks/useMediaUrl';
 import { GamificationProfileDoc, Language, LevelConfig, SeasonalEventDoc } from '../../types';
 import { UserLevelBadge } from './UserLevelBadge';
@@ -39,7 +39,6 @@ export const RewardsHeroCard: React.FC<RewardsHeroCardProps> = ({
   onOpenLedger,
   onOpenEventMissions,
 }) => {
-  const isId = language === 'id';
   const resolvedAvatar = safeMediaUrl(useMediaUrl(avatarUrl), avatarUrl);
 
   const capItems = [
@@ -189,7 +188,9 @@ export const RewardsHeroCard: React.FC<RewardsHeroCardProps> = ({
       </section>
 
       {/* Active Seasonal Event Card */}
-      {activeEvents.map((ev) => (
+      {activeEvents.map((ev) => {
+        const locEv = getLocalizedSeasonalEventMeta(ev, language);
+        return (
         <section
           key={ev.id}
           className="rounded-2xl border border-[#9d174d] bg-[#111528] flex flex-col"
@@ -197,7 +198,7 @@ export const RewardsHeroCard: React.FC<RewardsHeroCardProps> = ({
         >
           <img
             src="./thumbnails/ch_banner_2.jpg"
-            alt={isId ? ev.titleId : ev.title}
+            alt={locEv.title}
             width={640}
             height={192}
             loading="eager"
@@ -209,15 +210,15 @@ export const RewardsHeroCard: React.FC<RewardsHeroCardProps> = ({
           <div className="p-3.5 flex flex-col gap-2.5 bg-[#111528] rounded-b-2xl">
             <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#2a1633] text-pink-300 border border-[#be185d]">
               <Sparkles className="w-3 h-3 shrink-0" />
-              <span>{ev.badgeText || (tx(language, "LIMITED EVENT", "EVENT TERBATAS"))}</span>
+              <span>{locEv.badgeText || (tx(language, "LIMITED EVENT", "EVENT TERBATAS"))}</span>
             </div>
 
             <div>
               <h2 className="text-sm font-black text-white leading-snug">
-                {isId ? ev.titleId : ev.title}
+                {locEv.title}
               </h2>
               <p className="text-[11px] text-slate-300 leading-relaxed mt-0.5">
-                {isId ? ev.descriptionId : ev.description}
+                {locEv.description}
               </p>
             </div>
 
@@ -232,7 +233,8 @@ export const RewardsHeroCard: React.FC<RewardsHeroCardProps> = ({
             </button>
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 };

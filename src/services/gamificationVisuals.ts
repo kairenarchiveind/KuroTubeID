@@ -1,8 +1,14 @@
-import { ShopCategory, ShopItemDoc } from '../types';
-import { CostumeThemeGroup, getMascotCostumeDef } from '../components/mascot/costumeCatalog';
+import { Language, ShopCategory, ShopItemDoc } from '../types';
+import {
+  CostumeThemeGroup,
+  getLocalizedCostumeMeta,
+  getMascotCostumeDef,
+} from '../components/mascot/costumeCatalog';
 import { EXPANDED_FRAME_ITEMS, EXPANDED_THEME_ITEMS } from './shopFramesThemesCatalog';
 import { EXPANDED_DANMAKU_ITEMS, EXPANDED_STICKER_ITEMS } from './shopDanmakuStickersCatalog';
 import { EXPANDED_CONSUMABLE_ITEMS } from './shopConsumablesCatalog';
+import { getLocalizedShopItemMeta } from './gamificationCatalog';
+import { getLocaleCatalogs, normalizeLanguage } from '../i18n';
 import { enSeed } from '../i18n/locales/en';
 
 const EXPANDED_ITEM_BY_ID = new Map<string, ShopItemDoc>([
@@ -62,6 +68,16 @@ export function getCheckInDayVisual(day: number): VisualAssetMeta {
   return CHECKIN_DAY_VISUALS[day] || CHECKIN_DAY_VISUALS[1];
 }
 
+export function getCheckInDayCaption(
+  day: number,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const meta = getCheckInDayVisual(day);
+  const map = getLocaleCatalogs(norm).checkinDayVisuals as Record<string, string>;
+  return map?.[String(day)] || meta.captionEn;
+}
+
 const LEVEL_TIER_VISUALS: Record<number, VisualAssetMeta> = {
   0: {
     imageUrl: './thumbnails/demo_vid_12.jpg',
@@ -102,6 +118,16 @@ const LEVEL_TIER_VISUALS: Record<number, VisualAssetMeta> = {
 
 export function getLevelTierVisual(level: number): VisualAssetMeta {
   return LEVEL_TIER_VISUALS[level] || LEVEL_TIER_VISUALS[0];
+}
+
+export function getLevelTierCaption(
+  level: number,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const meta = getLevelTierVisual(level);
+  const map = getLocaleCatalogs(norm).levelTierVisuals as Record<string, string>;
+  return map?.[String(level)] || meta.captionEn;
 }
 
 const SHOP_ITEM_VISUAL_MAP: Record<string, VisualAssetMeta> = {
@@ -281,4 +307,30 @@ export function getShopItemVisual(itemId: string, category?: ShopCategory): Visu
         captionEn: enSeed.catalogs.shopCategoryFallbacks.default,
       };
   }
+}
+
+export function getShopItemCaption(
+  itemId: string,
+  category?: ShopCategory,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const cats = getLocaleCatalogs(norm);
+  const visualMap = cats.shopVisualMap as Record<string, string>;
+  if (visualMap?.[itemId]) {
+    return visualMap[itemId];
+  }
+  const costume = getMascotCostumeDef(itemId);
+  if (costume) {
+    return getLocalizedCostumeMeta(costume, norm).description;
+  }
+  const expandedItem = EXPANDED_ITEM_BY_ID.get(itemId);
+  if (expandedItem) {
+    return getLocalizedShopItemMeta(expandedItem, norm).description;
+  }
+  const fallbacks = cats.shopCategoryFallbacks as Record<string, string>;
+  if (category && fallbacks?.[category]) {
+    return fallbacks[category];
+  }
+  return fallbacks?.default || getShopItemVisual(itemId, category).captionEn;
 }

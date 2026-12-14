@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { EWalletLogo, QrisOfficialBadge } from './EWalletLogos';
 import { CoinIcon } from '../icons/KuroIcons';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface DynamicQrisGeneratorProps {
   amountCoins: number;
@@ -20,7 +20,7 @@ export const DynamicQrisGenerator: React.FC<DynamicQrisGeneratorProps> = React.m
   onCancel,
 }) => {
   const { language, t } = useT();
-  const locale = language === 'en' ? 'en-US' : 'id-ID';
+  const locale = getIntlLocale(language);
   // 15 Minutes Countdown Timer
   const [timeLeft, setTimeLeft] = useState<number>(15 * 60);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);

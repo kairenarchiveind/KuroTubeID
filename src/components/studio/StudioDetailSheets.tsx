@@ -9,9 +9,9 @@ import {
   VideoDoc,
   VideoQuality,
 } from '../../types';
-import { MOOD_DEFINITIONS } from '../../services/moodService';
+import { MOOD_DEFINITIONS, getLocalizedMoodLabel } from '../../services/moodService';
 import { MoodIcon } from '../video/MoodIcon';
-import { ZONES } from '../../data/zones';
+import { getLocalizedZoneList } from '../../data/zones';
 import { WORLD_LANGUAGES, getWorldLanguageLabel } from '../../data/worldLanguages';
 import { ChapterTimelineEditor } from './ChapterTimelineEditor';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
@@ -723,7 +723,7 @@ export const LocationZoneSheet: React.FC<LocationZoneSheetProps> = ({
     <div className="space-y-2 pt-2 border-t border-[#182133]">
       <div className="text-xs font-bold text-slate-300">{t('KuroTube Zone / Category', 'Zona / Kategori KuroTube')}</div>
       <div className="grid grid-cols-2 gap-2">
-        {ZONES.map((z) => {
+        {getLocalizedZoneList(language).map((z) => {
           const active = zone === z.id;
           return (
             <button
@@ -741,7 +741,7 @@ export const LocationZoneSheet: React.FC<LocationZoneSheetProps> = ({
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: z.accentColor || '#38bdf8' }}
               />
-              <span className="text-xs font-semibold truncate flex-1">{language === 'en' ? z.nameEn : z.name}</span>
+              <span className="text-xs font-semibold truncate flex-1">{z.nameEn}</span>
               {active && <CheckIcon size={14} className="text-white shrink-0" />}
             </button>
           );
@@ -1156,7 +1156,7 @@ export const AttributesSheet: React.FC<AttributesSheetProps> = ({
                 }`}
               >
                 <MoodIcon mood={m.id} className="w-4 h-4 shrink-0" />
-                <span className="truncate">{appLanguage === 'en' ? m.labelEn : m.labelId}</span>
+                <span className="truncate">{getLocalizedMoodLabel(m.id, appLanguage)}</span>
               </button>
             );
           })}

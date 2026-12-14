@@ -15,8 +15,8 @@ export const ZoneDirectoryCard: React.FC<{
   language: Language;
   onOpenZone: (zoneId: string) => void;
 }> = ({ zone, stat, language, onOpenZone }) => {
-  const title = language === 'id' ? zone.name : zone.nameEn;
-  const tagline = (language === 'id' ? zone.tagline : zone.taglineEn) || '';
+  const title = zone.nameEn;
+  const tagline = zone.taglineEn || '';
   const videoCount = stat?.videoCount ?? 0;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {

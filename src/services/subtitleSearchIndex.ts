@@ -4,6 +4,8 @@ import { dataService, storageService } from './index';
 import { idbDeleteWhere, idbGet, idbGetAll, idbPut } from './local/indexedDb';
 import { getPublicVideoDocs, toVideoItem } from './videoService';
 import { isVideoHiddenByVaultSync } from './privacyVaultService';
+import { getActiveLanguage } from '../i18n/langHelper';
+import { isSupportedLanguage } from '../i18n/localeRegistry';
 
 export interface SubtitleIndexHit {
   videoId: string;
@@ -259,7 +261,7 @@ export async function ensureSubtitleIndexSeeded(): Promise<void> {
 
       for (const v of videosRes.docs) {
         if (indexedVideoIds.has(v.id)) continue;
-        const item = toVideoItem(v, v.language === 'en' ? 'en' : 'id');
+        const item = toVideoItem(v, isSupportedLanguage(v.language) ? v.language : getActiveLanguage());
         const chs = chaptersByVid.get(v.id) || [];
         const fallbackCues = buildFallbackCuesFromVideo(item, chs, v.duration || 60);
         if (fallbackCues.length > 0) {

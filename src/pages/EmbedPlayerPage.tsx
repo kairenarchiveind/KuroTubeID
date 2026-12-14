@@ -25,6 +25,7 @@ import {
 import { idbGet } from '../services/local/indexedDb';
 import { ChannelDoc, TrackDoc, VideoDoc } from '../types';
 import { useMediaUrl } from '../hooks/useMediaUrl';
+import { releaseMediaElement } from '../utils/videoCleanup';
 import { useT } from '../i18n';
 
 export const EmbedPlayerPage: React.FC = () => {
@@ -34,6 +35,27 @@ export const EmbedPlayerPage: React.FC = () => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const adAudioRef = useRef<HTMLAudioElement | null>(null);
   const signVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (videoRef.current && videoRef.current !== el) {
+      releaseMediaElement(videoRef.current);
+    }
+    videoRef.current = el;
+  }, []);
+
+  const attachAdAudioRef = useCallback((el: HTMLAudioElement | null) => {
+    if (adAudioRef.current && adAudioRef.current !== el) {
+      releaseMediaElement(adAudioRef.current);
+    }
+    adAudioRef.current = el;
+  }, []);
+
+  const attachSignVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (signVideoRef.current && signVideoRef.current !== el) {
+      releaseMediaElement(signVideoRef.current);
+    }
+    signVideoRef.current = el;
+  }, []);
 
   const [video, setVideo] = useState<VideoDoc | null>(null);
   const [tracks, setTracks] = useState<TrackDoc[]>([]);
@@ -240,7 +262,7 @@ export const EmbedPlayerPage: React.FC = () => {
       </div>
 
       <video
-        ref={videoRef}
+        ref={attachVideoRef}
         src={resolvedVideoSrc}
         poster={video.thumbnailUrl}
         playsInline
@@ -281,7 +303,7 @@ export const EmbedPlayerPage: React.FC = () => {
       />
 
       {activeAudioTrack && (
-        <audio ref={adAudioRef} src={activeAudioTrack.srcUrl} preload="auto" />
+        <audio ref={attachAdAudioRef} src={activeAudioTrack.srcUrl} preload="metadata" />
       )}
 
       {/* Sign Language Synchronized PiP */}
@@ -291,7 +313,7 @@ export const EmbedPlayerPage: React.FC = () => {
           aria-label={t('Sign Language Interpreter', 'Interpreter Bahasa Isyarat')}
         >
           <video
-            ref={signVideoRef}
+            ref={attachSignVideoRef}
             src={signLangTrack.srcUrl}
             muted
             playsInline

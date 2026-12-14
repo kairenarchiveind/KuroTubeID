@@ -36,7 +36,6 @@ export const ClipCreatorModal: React.FC<ClipCreatorModalProps> = ({
   onCreated,
 }) => {
   const addToast = useToastStore((s) => s.addToast);
-  const isEn = language === 'en';
   const safeDuration = Math.max(CLIP_MIN_DURATION_SEC, Math.floor(durationSec || video.durationSeconds || 60));
 
   const initialStart = Math.max(0, Math.min(safeDuration - CLIP_MIN_DURATION_SEC, Math.floor(currentTimeSec)));

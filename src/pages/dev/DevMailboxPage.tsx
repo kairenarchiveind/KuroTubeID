@@ -16,12 +16,12 @@ import { SimulatedEmail } from '../../services/types';
 import { useToastStore } from '../../store/useToastStore';
 import { soundManager } from '../../services/soundManager';
 import { logger } from '../../utils/logger';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 const DevMailboxPageInner: React.FC = () => {
   const navigate = useNavigate();
   const { language, t, tf } = useT();
-  const locale = language === 'en' ? 'en-US' : 'id-ID';
+  const locale = getIntlLocale(language);
   const addToast = useToastStore((s) => s.addToast);
   const mountedRef = useRef(true);
 

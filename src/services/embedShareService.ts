@@ -35,7 +35,6 @@ export function evaluateEmbedAccess(
   language: Language = 'en'
 ): EmbedAccessEvaluation {
   const { video, channel, isInPrivateVault } = input;
-  const isEn = language === 'en';
   if (!video || !video.id) {
     return {
       allowed: false,

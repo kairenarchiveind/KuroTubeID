@@ -64,7 +64,7 @@ import {
   useSettingsState,
 } from '../services/settingsService';
 import { AntiHarassmentCheckResult } from '../services/policy';
-import { useT } from '../i18n';
+import { getLocaleServices, useT } from '../i18n';
 
 const QUICK_EMOJIS = ['😊', '😂', '🔥', '❤️', '👏', '😮', '🎉', '✨'];
 
@@ -792,9 +792,9 @@ export const MessagesPage: React.FC = () => {
                 data-testid="dm_policy_restricted_banner"
                 className="px-3 py-2 bg-amber-950/50 border-b border-amber-500/40 text-xs text-amber-200"
               >
-                {userSettings.advanced.language === 'en'
-                  ? dmPolicyCheck.messageEn
-                  : dmPolicyCheck.messageId}
+                {dmPolicyCheck.messageKey
+                  ? getLocaleServices(language).policyAntiHarassment[dmPolicyCheck.messageKey]
+                  : dmPolicyCheck.messageEn}
               </div>
             )}
 

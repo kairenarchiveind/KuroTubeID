@@ -1,5 +1,6 @@
-import { ZoneDefinition } from '../types';
+import { Language, ZoneDefinition } from '../types';
 import { enSeed } from '../i18n/locales/en';
+import { getLocaleZones, normalizeLanguage } from '../i18n/localeRegistry';
 
 type ZoneBase = Omit<ZoneDefinition, 'nameEn' | 'descriptionEn' | 'taglineEn' | 'subCategories'> & {
   subCategories: Array<{ id: string; label: string }>;
@@ -314,4 +315,48 @@ export const HOME_CATEGORY_CHIPS = RAW_HOME_CATEGORY_CHIPS.map((c) => {
 export function getZoneById(zoneId?: string): ZoneDefinition | undefined {
   if (!zoneId) return undefined;
   return ZONES.find((z) => z.id === zoneId.toLowerCase());
+}
+
+export function getLocalizedZoneList(language?: Language | string | null): ZoneDefinition[] {
+  const norm = normalizeLanguage(language);
+  const locZones = getLocaleZones(norm);
+  const zonesRecord = (locZones?.zones || {}) as Record<
+    string,
+    {
+      name?: string;
+      description?: string;
+      tagline?: string;
+      subCategories?: Record<string, string>;
+    }
+  >;
+  return ZONES.map((z) => {
+    const enKey = EN_ZONE_KEY_MAP[z.id] || z.id;
+    const locZ = zonesRecord[enKey] || zonesRecord[z.id];
+    const locSubs = locZ?.subCategories || {};
+    return {
+      ...z,
+      nameEn: locZ?.name || z.nameEn,
+      descriptionEn: locZ?.description || z.descriptionEn,
+      taglineEn: locZ?.tagline || z.taglineEn,
+      subCategories: z.subCategories.map((sc) => {
+        const enSubKey = EN_SUBCATEGORY_KEY_MAP[sc.id] || sc.id;
+        return {
+          ...sc,
+          labelEn: locSubs[enSubKey] || locSubs[sc.id] || sc.labelEn,
+        };
+      }),
+    };
+  });
+}
+
+export function getLocalizedHomeCategoryChips(language?: Language | string | null) {
+  const norm = normalizeLanguage(language);
+  const locChips = (getLocaleZones(norm)?.homeCategoryChips || {}) as Record<string, string>;
+  return HOME_CATEGORY_CHIPS.map((c) => {
+    const enChipKey = EN_HOME_CHIP_KEY_MAP[c.id] || c.id;
+    return {
+      ...c,
+      labelEn: locChips[enChipKey] || c.labelEn,
+    };
+  });
 }

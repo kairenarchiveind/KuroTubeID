@@ -49,7 +49,8 @@ import {
 } from '../common/MotionPrimitives';
 import { soundManager } from '../../services/soundManager';
 import type { SoundKey } from '../../config/sfxConfig';
-import { enSeed, useT } from '../../i18n';
+import { releaseExclusivePreviewVideo, releaseMediaElement } from '../../utils/videoCleanup';
+import { enSeed, getLocaleUi, useT } from '../../i18n';
 
 interface StudioShortsModeProps {
   currentUser: AuthUser | null;
@@ -148,7 +149,7 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
     t('Sakura Frame', 'Bingkai Sakura'),
     t('Studio Vignette', 'Vignette Studio'),
   ];
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
@@ -162,6 +163,17 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
   const synthCtxRef = useRef<AudioContext | null>(null);
   const backdropImgRef = useRef<HTMLImageElement | null>(null);
   const isMountedRef = useRef(true);
+
+  const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    if (videoRef.current && videoRef.current !== el) {
+      releaseMediaElement(videoRef.current);
+    }
+    videoRef.current = el;
+  }, []);
+
+  useEffect(() => {
+    releaseExclusivePreviewVideo();
+  }, []);
 
   // Camera & Recording State
   const [facingMode, setFacingMode] = useState<'user' | 'environment'>('environment');
@@ -643,11 +655,12 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
         return;
       }
 
+      const shortsUi = getLocaleUi(language).studioShortsMode;
       const thumbFallback = activeBackdrop.src || activeFilter.thumb || './thumbnails/demo_short_01.jpg';
       const selectedAudioTitle = selectedAudio
-        ? language === 'en' && selectedAudio.titleEn
-          ? selectedAudio.titleEn
-          : selectedAudio.title
+        ? selectedAudio.id === 'audio_sakura_beat'
+          ? shortsUi.audioSakuraBeat
+          : selectedAudio.titleEn || selectedAudio.title
         : '';
       const defaultTitle = remixMeta
         ? `Remix: ${remixMeta.title}`.slice(0, 95)
@@ -839,7 +852,11 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
         {activeBackdrop.src && (
           <img
             src={activeBackdrop.src}
-            alt={language === 'en' ? activeBackdrop.labelEn : activeBackdrop.labelId}
+            alt={
+              getLocaleUi(language).studioShortsMode.backdrops[
+                activeBackdrop.id as keyof ReturnType<typeof getLocaleUi>['studioShortsMode']['backdrops']
+              ] || activeBackdrop.labelEn
+            }
             style={combinedCssFilter !== 'none' ? { filter: combinedCssFilter } : undefined}
             className="absolute inset-0 w-full h-full object-cover"
           />
@@ -847,7 +864,7 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
 
         {/* Always-mounted live hardware camera <video> so stream binding never hits a null ref */}
         <video
-          ref={videoRef}
+          ref={attachVideoRef}
           autoPlay
           muted
           playsInline
@@ -1002,9 +1019,9 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
           <Music className="w-4 h-4 shrink-0" />
           <span className="truncate">
             {selectedAudio
-              ? language === 'en' && selectedAudio.titleEn
-                ? selectedAudio.titleEn
-                : selectedAudio.title
+              ? selectedAudio.id === 'audio_sakura_beat'
+                ? getLocaleUi(language).studioShortsMode.audioSakuraBeat
+                : selectedAudio.titleEn || selectedAudio.title
               : t('Add sound', 'Tambahkan audio')}
           </span>
         </button>
@@ -1384,7 +1401,10 @@ export const StudioShortsMode: React.FC<StudioShortsModeProps> = ({
                       {BUNDLED_AUDIO_PRESETS.map((trk) => {
                         const selected = selectedAudio?.id === trk.id;
                         const playing = playingPreviewId === trk.id;
-                        const trkTitle = language === 'en' && trk.titleEn ? trk.titleEn : trk.title;
+                        const trkTitle =
+                          trk.id === 'audio_sakura_beat'
+                            ? getLocaleUi(language).studioShortsMode.audioSakuraBeat
+                            : trk.titleEn || trk.title;
                         return (
                           <div
                             key={trk.id}

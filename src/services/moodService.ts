@@ -1,7 +1,7 @@
 import { authService, dataService } from './index';
 import { idbGet, idbGetAll, idbPut } from './local/indexedDb';
-import { MoodId, MoodVoteDoc, VideoDoc, VideoItem } from '../types';
-import { tx } from '../i18n';
+import { Language, MoodId, MoodVoteDoc, VideoDoc, VideoItem } from '../types';
+import { getLocaleServices, normalizeLanguage, tx } from '../i18n';
 import { enSeed } from '../i18n/locales/en';
 import { useAppStore } from '../store/useAppStore';
 
@@ -136,22 +136,64 @@ export function getMoodDefinition(mood?: MoodId | null): MoodDefinition | undefi
   return MOOD_DEFINITIONS.find((m) => m.id === mood);
 }
 
+export function getLocalizedMoodLabel(
+  moodId: MoodId,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const def = getMoodDefinition(moodId);
+  const loc = getLocaleServices(norm).moods?.[moodId];
+  return loc?.label || def?.labelEn || moodId;
+}
+
+export function getLocalizedMoodTagline(
+  moodId: MoodId,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const def = getMoodDefinition(moodId);
+  const loc = getLocaleServices(norm).moods?.[moodId];
+  return loc?.tagline || def?.taglineEn || '';
+}
+
+export function getLocalizedMoodDefinition(
+  mood?: MoodId | null,
+  language?: Language | string | null
+): (MoodDefinition & { label: string; tagline: string }) | undefined {
+  const def = getMoodDefinition(mood);
+  if (!def) return undefined;
+  const label = getLocalizedMoodLabel(def.id, language);
+  const tagline = getLocalizedMoodTagline(def.id, language);
+  return {
+    ...def,
+    label,
+    tagline,
+    labelEn: label,
+    taglineEn: tagline,
+  };
+}
+
 /**
  * Pure client-side local-hour suggestion without requesting device location permissions.
  */
-export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
+export function getTimeOfDayMoodSuggestion(
+  date: Date = new Date(),
+  language?: Language | string | null
+): {
   primaryMood: MoodId;
   secondaryMood: MoodId;
   periodLabelId: string;
   periodLabelEn: string;
 } {
+  const norm = normalizeLanguage(language);
+  const periods = getLocaleServices(norm).moodPeriods;
   const hour = date.getHours();
   if (hour >= 5 && hour < 11) {
     return {
       primaryMood: 'focus',
       secondaryMood: 'cozy',
       periodLabelId: 'Pagi Produktif',
-      periodLabelEn: enSeed.services.moodPeriods.morning,
+      periodLabelEn: periods.morning,
     };
   }
   if (hour >= 11 && hour < 17) {
@@ -159,7 +201,7 @@ export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
       primaryMood: 'educational',
       secondaryMood: 'hype',
       periodLabelId: 'Siang Eksplorasi',
-      periodLabelEn: enSeed.services.moodPeriods.midday,
+      periodLabelEn: periods.midday,
     };
   }
   if (hour >= 17 && hour < 22) {
@@ -167,14 +209,14 @@ export function getTimeOfDayMoodSuggestion(date: Date = new Date()): {
       primaryMood: 'chill',
       secondaryMood: 'funny',
       periodLabelId: 'Sore Santai',
-      periodLabelEn: enSeed.services.moodPeriods.evening,
+      periodLabelEn: periods.evening,
     };
   }
   return {
     primaryMood: 'cozy',
     secondaryMood: 'dark',
     periodLabelId: 'Malam Larut',
-    periodLabelEn: enSeed.services.moodPeriods.night,
+    periodLabelEn: periods.night,
   };
 }
 

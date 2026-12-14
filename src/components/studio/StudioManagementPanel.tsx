@@ -6,7 +6,7 @@ import {
   PlaylistDoc,
   VideoDoc,
 } from '../../types';
-import { ZONES } from '../../data/zones';
+import { ZONES, getLocalizedZoneList } from '../../data/zones';
 import {
   bulkUpdateStudioVideos,
   deleteCommunityPost,
@@ -40,7 +40,7 @@ import { AnimatedTabContent } from '../common/MotionPrimitives';
 import { StudioSeriesManager } from './StudioSeriesManager';
 import { StudioContributionsReview } from './StudioContributionsReview';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 const STUDIO_MGMT_TABS = ['videos', 'series', 'contributions', 'moderation', 'playlists', 'community'] as const;
 
@@ -59,7 +59,7 @@ export const StudioManagementPanel: React.FC<StudioManagementPanelProps> = ({
 }) => {
   const addToast = useToastStore((s) => s.addToast);
   const { language, t, tf } = useT();
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = getIntlLocale(language);
   const [subTab, setSubTab] = useState<'videos' | 'series' | 'contributions' | 'moderation' | 'playlists' | 'community'>('videos');
   const [subTabDir, setSubTabDir] = useState<number>(1);
 
@@ -333,8 +333,8 @@ export const StudioManagementPanel: React.FC<StudioManagementPanelProps> = ({
                 aria-label={t('Bulk change zone', 'Ubah zona massal')}
                 className="min-h-[40px] rounded-lg bg-[#0b101b] border border-[#242e44] px-2.5 text-white"
               >
-                {ZONES.map((z) => (
-                  <option key={z.id} value={z.id}>{language === 'id' ? z.name : z.nameEn}</option>
+                {getLocalizedZoneList(language).map((z) => (
+                  <option key={z.id} value={z.id}>{z.nameEn}</option>
                 ))}
               </select>
               <button

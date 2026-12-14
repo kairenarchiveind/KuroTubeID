@@ -22,6 +22,7 @@ import {
   getLocaleVideos,
   getLocaleZones,
   isSupportedLanguage,
+  isRtlLanguage,
   normalizeLanguage,
   type LanguageOptionMeta,
   type LocaleBundle,
@@ -63,6 +64,7 @@ export {
   SUPPORTED_LANGUAGE_CODES,
   LOCALE_BUNDLES,
   isSupportedLanguage,
+  isRtlLanguage,
   normalizeLanguage,
   getLanguageMeta,
   getLocaleBundle,
@@ -87,20 +89,9 @@ export {
 
 export type FormatParams = Record<string, string | number | boolean | null | undefined>;
 
-export const translations: Record<Language, LocaleBundle['main']> = {
-  en: LOCALE_BUNDLES.en.main,
-  id: LOCALE_BUNDLES.id.main,
-  ar: LOCALE_BUNDLES.ar.main,
-  es: LOCALE_BUNDLES.es.main,
-  hi: LOCALE_BUNDLES.hi.main,
-  ja: LOCALE_BUNDLES.ja.main,
-  ko: LOCALE_BUNDLES.ko.main,
-  nl: LOCALE_BUNDLES.nl.main,
-  pt: LOCALE_BUNDLES.pt.main,
-  ru: LOCALE_BUNDLES.ru.main,
-  th: LOCALE_BUNDLES.th.main,
-  zh: LOCALE_BUNDLES.zh.main,
-};
+export const translations: Record<Language, LocaleBundle['main']> = Object.fromEntries(
+  SUPPORTED_LANGUAGE_CODES.map((code) => [code, LOCALE_BUNDLES[code].main])
+) as Record<Language, LocaleBundle['main']>;
 
 export function getTranslation(lang: Language) {
   return translations[normalizeLanguage(lang)] || translations.en;
@@ -109,7 +100,7 @@ export function getTranslation(lang: Language) {
 export function tx(language: Language, enText: string, idText: string): string {
   const norm = normalizeLanguage(language);
   if (norm === 'en') return resolveEnPhrase(enText);
-  if (norm === 'id') return idText;
+  if ((norm as string) === 'id') return idText;
   return resolveLocalizedPhrase(enText, norm);
 }
 
@@ -123,7 +114,7 @@ export function txf(
   const template =
     norm === 'en'
       ? resolveEnDynamic(enTemplateOrKey)
-      : norm === 'id'
+      : (norm as string) === 'id'
         ? idTemplate
         : resolveLocalizedDynamic(enTemplateOrKey, norm);
   return formatMessage(template, params);
@@ -136,7 +127,7 @@ export function useT() {
   const t = (enText: string, idText: string): string => tx(norm, enText, idText);
   const tf = (enTemplateOrKey: string, idTemplate: string, params?: FormatParams): string =>
     txf(norm, enTemplateOrKey, idTemplate, params);
-  return { language: norm, isEn, isId: norm === 'id', t, tf, dict: getTranslation(norm) };
+  return { language: norm, isEn, isId: (norm as string) === 'id', t, tf, dict: getTranslation(norm) };
 }
 
 export function getIntlLocale(language: Language): string {
@@ -150,7 +141,7 @@ export function formatCompactCount(n: number, language: Language): string {
     if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
     return n.toLocaleString('en-US');
   }
-  if (norm === 'id') {
+  if ((norm as string) === 'id') {
     if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} jt`;
     if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '').replace('.', ',')} rb`;
     return n.toLocaleString('id-ID');
@@ -173,7 +164,7 @@ export function localizeRelativeTime(raw: string, language: Language): string {
   const norm = normalizeLanguage(language);
   const rt = getLocaleSeed(norm).relativeTime;
 
-  if (norm === 'id') {
+  if ((norm as string) === 'id') {
     if (/^just\s+now$/i.test(trimmed)) return rt.justNow;
     if (/^yesterday$/i.test(trimmed)) return rt.yesterday;
     if (/^last\s+week$/i.test(trimmed)) return rt.lastWeek;
@@ -301,14 +292,36 @@ export function localizeShortcutActionLabel(action: string, language: Language):
   return actions[action] || action.replace(/_/g, ' ');
 }
 
+const LEGACY_ID_HELP_CATEGORY_TO_KEY: Record<string, string> = {
+  Semua: 'All',
+  'Aksesibilitas & Tampilan': 'Accessibility & Display',
+  'Akun & Profil': 'Account & Profile',
+  'Anti-Pelecehan & Keselamatan': 'Anti-Harassment & Safety',
+  'Bantuan Teknis': 'Technical Support',
+  'Interaksi & Komunitas': 'Interaction & Community',
+  'Keamanan & Privasi': 'Security & Privacy',
+  Klip: 'Clips',
+  'Klip, Catatan & X-Ray': 'Clips, Notes & X-Ray',
+  'Koleksi & Offline': 'Library & Offline',
+  KuroShorts: 'KuroShorts',
+  'Langganan & Feed': 'Subscriptions & Feed',
+  'Manajemen Waktu & Kesejahteraan': 'Time Management & Wellbeing',
+  'Memulai & Navigasi': 'Getting Started & Navigation',
+  'Mode Belajar': 'Study Mode',
+  'Mode Belajar, Seri & Circle': 'Study Mode, Series & Circles',
+  'My KuroCoin & Monetisasi': 'My KuroCoin & Monetization',
+  'Notifikasi & Ringkasan': 'Notifications & Digest',
+  'Pemutaran Video': 'Video Playback',
+  'Pencarian & Personalisasi': 'Search & Personalization',
+  'Studio Kreator': 'Creator Studio',
+};
+
 export function translateHelpCategory(category: string, language: Language): string {
   const norm = normalizeLanguage(language);
   const helpCats = getLocaleSeed(norm).helpCategories as Record<string, string>;
   if (helpCats[category]) return helpCats[category];
-  // Check reverse lookup from idSeed.helpCategories or enSeed.helpCategories
-  for (const [k, v] of Object.entries(LOCALE_BUNDLES.id.seed.helpCategories as Record<string, string>)) {
-    if (v === category && helpCats[k]) return helpCats[k];
-  }
+  const mappedKey = LEGACY_ID_HELP_CATEGORY_TO_KEY[category];
+  if (mappedKey && helpCats[mappedKey]) return helpCats[mappedKey];
   for (const [k, v] of Object.entries(enSeed.helpCategories as Record<string, string>)) {
     if (v === category && helpCats[k]) return helpCats[k];
   }

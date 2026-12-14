@@ -28,7 +28,7 @@ import { buildSharedVideoSnapshot, saveDynamicPost } from '../../services/social
 import { useToastStore } from '../../store/useToastStore';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { soundManager } from '../../services/soundManager';
-import { enSeed, useT } from '../../i18n';
+import { enSeed, getLocaleUi, useT, type LocaleBundle } from '../../i18n';
 
 export type ComposerInitialMode = 'default' | 'poll' | 'video' | 'schedule';
 
@@ -47,12 +47,21 @@ interface PostComposerModalProps {
   onSaved: (post: CommunityPostDoc) => void;
 }
 
-const POST_VIBES: { id: string; enLabel: string; idLabel: string; tag: string; color: string; bg: string; border: string }[] = [
-  { id: 'update', enLabel: enSeed.ui.postComposer.vibes.update, idLabel: 'Update', tag: '#rilisbaru', color: '#7dd3fc', bg: '#0c233a', border: '#2596be' },
-  { id: 'sakuga', enLabel: enSeed.ui.postComposer.vibes.sakuga, idLabel: 'Sakuga', tag: '#sakuga', color: '#f9a8d4', bg: '#2b1328', border: '#ec4899' },
-  { id: 'musik', enLabel: enSeed.ui.postComposer.vibes.musik, idLabel: 'Musik', tag: '#musik', color: '#c4b5fd', bg: '#1e1636', border: '#8b5cf6' },
-  { id: 'diskusi', enLabel: enSeed.ui.postComposer.vibes.diskusi, idLabel: 'Diskusi', tag: '#anime', color: '#6ee7b7', bg: '#0d2922', border: '#10b981' },
-  { id: 'bts', enLabel: enSeed.ui.postComposer.vibes.bts, idLabel: 'Di Balik Layar', tag: '#behindthescenes', color: '#fcd34d', bg: '#2a1d0a', border: '#f59e0b' },
+const POST_VIBES: {
+  id: string;
+  uiKey: keyof LocaleBundle['ui']['postComposer']['vibes'];
+  enLabel: string;
+  idLabel: string;
+  tag: string;
+  color: string;
+  bg: string;
+  border: string;
+}[] = [
+  { id: 'update', uiKey: 'update', enLabel: enSeed.ui.postComposer.vibes.update, idLabel: 'Update', tag: '#rilisbaru', color: '#7dd3fc', bg: '#0c233a', border: '#2596be' },
+  { id: 'sakuga', uiKey: 'sakuga', enLabel: enSeed.ui.postComposer.vibes.sakuga, idLabel: 'Sakuga', tag: '#sakuga', color: '#f9a8d4', bg: '#2b1328', border: '#ec4899' },
+  { id: 'musik', uiKey: 'music', enLabel: enSeed.ui.postComposer.vibes.music, idLabel: 'Musik', tag: '#musik', color: '#c4b5fd', bg: '#1e1636', border: '#8b5cf6' },
+  { id: 'diskusi', uiKey: 'discussion', enLabel: enSeed.ui.postComposer.vibes.discussion, idLabel: 'Diskusi', tag: '#anime', color: '#6ee7b7', bg: '#0d2922', border: '#10b981' },
+  { id: 'bts', uiKey: 'bts', enLabel: enSeed.ui.postComposer.vibes.bts, idLabel: 'Di Balik Layar', tag: '#behindthescenes', color: '#fcd34d', bg: '#2a1d0a', border: '#f59e0b' },
 ];
 
 const QUICK_TOPICS = ['#anime', '#sakuga', '#musik', '#behindthescenes', '#rilisbaru'];
@@ -66,17 +75,27 @@ const QUICK_STILLS = [
   './thumbnails/demo_short_01.jpg',
 ];
 
-const QUICK_TEMPLATES: { id: string; enLabel: string; idLabel: string; enText: string; idText: string; vibeId: string }[] = [
+const QUICK_TEMPLATES: {
+  id: string;
+  uiKey: keyof LocaleBundle['ui']['postComposer']['templates'];
+  enLabel: string;
+  idLabel: string;
+  enText: string;
+  idText: string;
+  vibeId: string;
+}[] = [
   {
     id: 'rilis',
-    enLabel: enSeed.ui.postComposer.templates.rilis.label,
+    uiKey: 'release',
+    enLabel: enSeed.ui.postComposer.templates.release.label,
     idLabel: 'Pengumuman Rilis',
     vibeId: 'update',
-    enText: enSeed.ui.postComposer.templates.rilis.text,
+    enText: enSeed.ui.postComposer.templates.release.text,
     idText: 'Episode terbaru sudah tayang sekarang! Adegan mana yang paling bikin merinding? #rilisbaru #anime',
   },
   {
     id: 'tanya',
+    uiKey: 'tanya',
     enLabel: enSeed.ui.postComposer.templates.tanya.label,
     idLabel: 'Tanya Penggemar',
     vibeId: 'diskusi',
@@ -85,6 +104,7 @@ const QUICK_TEMPLATES: { id: string; enLabel: string; idLabel: string; enText: s
   },
   {
     id: 'sakuga',
+    uiKey: 'sakuga',
     enLabel: enSeed.ui.postComposer.templates.sakuga.label,
     idLabel: 'Sorotan Sakuga',
     vibeId: 'sakuga',
@@ -93,6 +113,7 @@ const QUICK_TEMPLATES: { id: string; enLabel: string; idLabel: string; enText: s
   },
   {
     id: 'bts',
+    uiKey: 'bts',
     enLabel: enSeed.ui.postComposer.templates.bts.label,
     idLabel: 'Di Balik Layar',
     vibeId: 'bts',
@@ -142,7 +163,7 @@ export const PostComposerModal: React.FC<PostComposerModalProps> = ({
   editingPost,
   onSaved,
 }) => {
-  const { language, isEn, t, tf } = useT();
+  const { language, t, tf } = useT();
   const addToast = useToastStore((s) => s.addToast);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const currentUser = authService.getCurrentUser();
@@ -591,7 +612,7 @@ export const PostComposerModal: React.FC<PostComposerModalProps> = ({
                     color: active ? vibe.color : '#94a3b8',
                   }}
                 >
-                  {isEn ? vibe.enLabel : vibe.idLabel}
+                  {getLocaleUi(language).postComposer.vibes[vibe.uiKey]}
                 </button>
               );
             })}
@@ -666,7 +687,9 @@ export const PostComposerModal: React.FC<PostComposerModalProps> = ({
                 </div>
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
                   {QUICK_TEMPLATES.map((tpl) => {
-                    const tplText = isEn ? tpl.enText : tpl.idText;
+                    const localizedTpl = getLocaleUi(language).postComposer.templates[tpl.uiKey];
+                    const tplText = localizedTpl.text;
+                    const tplLabel = localizedTpl.label;
                     return (
                       <button
                         key={tpl.id}
@@ -685,7 +708,7 @@ export const PostComposerModal: React.FC<PostComposerModalProps> = ({
                           border: '1px solid #1f3154',
                         }}
                       >
-                        {isEn ? tpl.enLabel : tpl.idLabel}
+                        {tplLabel}
                       </button>
                     );
                   })}

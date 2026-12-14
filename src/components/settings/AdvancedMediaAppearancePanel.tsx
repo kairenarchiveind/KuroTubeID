@@ -22,6 +22,7 @@ import { updateSettingsGroup } from '../../services/settingsService';
 import { AuthUser } from '../../services';
 import { useAppStore } from '../../store/useAppStore';
 import { SUPPORTED_LANGUAGES } from '../../i18n/localeRegistry';
+import { CountryFlagIcon } from '../video/CountryFlagIcon';
 import { usePerformance } from '../../context/PerformanceContext';
 import { useSound } from '../../hooks/useSound';
 import { exportFullUserDataJson } from '../../services/wellbeingService';
@@ -301,15 +302,22 @@ export const AdvancedMediaAppearancePanel: React.FC<AdvMediaProps> = ({
       code: meta.code,
       label: meta.nativeName,
       sublabel: meta.englishName,
+      countryCode: meta.countryCode,
     }));
 
     return (
       <div className="space-y-5">
         <div className="space-y-1.5">
-          <div className="px-1 text-xs font-medium text-slate-400">
-            {t('App Language', 'Bahasa Aplikasi')}
+          <div className="px-1 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-400">
+              {t('App Language', 'Bahasa Aplikasi')}
+            </span>
           </div>
-          <div className="rounded-2xl border border-[#1e2638] bg-[#0e131e]/95 divide-y divide-[#1a2234] overflow-hidden">
+          <div
+            role="radiogroup"
+            aria-label={t('App Language', 'Bahasa Aplikasi')}
+            className="rounded-2xl border border-[#1e2638] bg-[#0e131e]/95 divide-y divide-[#1a2234] overflow-hidden"
+          >
             {languageOptions.map((opt) => {
               const selected = adv.language === opt.code;
               return (
@@ -320,21 +328,29 @@ export const AdvancedMediaAppearancePanel: React.FC<AdvMediaProps> = ({
                   aria-checked={selected}
                   data-testid={`language-option-${opt.code}`}
                   onClick={() => void updateSettingsGroup('advanced', { language: opt.code })}
-                  className="kuro-touch-target w-full min-h-[52px] flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#151c2c] active:bg-[#1a2336] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38bdf8]"
+                  className={`kuro-touch-target w-full min-h-[54px] flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#38bdf8] ${
+                    selected ? 'bg-[#152033]' : 'hover:bg-[#151c2c] active:bg-[#1a2336]'
+                  }`}
                 >
-                  <div className="min-w-0 flex items-center gap-2.5">
-                    <span
-                      className={`text-[15px] font-medium truncate ${
-                        selected ? 'text-white' : 'text-slate-200'
-                      }`}
-                    >
-                      {opt.label}
-                    </span>
-                    {opt.sublabel !== opt.label && (
-                      <span className="text-xs text-slate-400 truncate">
-                        {opt.sublabel}
+                  <div className="min-w-0 flex items-center gap-3">
+                    <CountryFlagIcon
+                      countryOrLang={opt.countryCode}
+                      className="w-6 h-[18px] shrink-0"
+                    />
+                    <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+                      <span
+                        className={`text-[15px] font-medium truncate ${
+                          selected ? 'text-white' : 'text-slate-200'
+                        }`}
+                      >
+                        {opt.label}
                       </span>
-                    )}
+                      {opt.sublabel !== opt.label && (
+                        <span className="text-xs text-slate-400 truncate">
+                          {opt.sublabel}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {selected && (
                     <Check className="w-5 h-5 text-[#38bdf8] shrink-0" aria-hidden="true" />

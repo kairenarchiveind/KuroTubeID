@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { VideoDoc } from '../../types';
 import { formatDurationSec } from '../../utils/mediaProcessor';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface StudioDashboardOverviewProps {
   creatorName: string;
@@ -49,7 +49,7 @@ export const StudioDashboardOverview: React.FC<StudioDashboardOverviewProps> = (
   const draftCount = Math.max(0, videos.length - publicCount);
   const recentVideos = videos.slice(0, 6);
   const latestVideo = videos[0] || null;
-  const localeStr = language === 'id' ? 'id-ID' : 'en-US';
+  const localeStr = getIntlLocale(language);
 
   return (
     <div className="w-full min-w-0 font-['KuroFont'] bg-[#00040C] text-slate-100">

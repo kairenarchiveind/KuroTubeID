@@ -28,7 +28,7 @@ import {
 } from '../../services/preflightQaService';
 import { formatDurationSec } from '../../utils/mediaProcessor';
 import { useToastStore } from '../../store/useToastStore';
-import { enSeed, useT } from '../../i18n';
+import { getIntlLocale, getLocaleUi, useT } from '../../i18n';
 
 interface PreflightQaPanelProps {
   video: VideoDoc;
@@ -41,35 +41,29 @@ interface PreflightQaPanelProps {
   onReportUpdated: (report: PreflightReportDoc | null) => void;
 }
 
-const CAPABILITY_LABEL: Record<PreflightCapabilityStatus, { textEn: string; textId: string; cls: string }> = {
-  confirmed: { textEn: enSeed.ui.preflightQa.capability.confirmed, textId: 'Terkonfirmasi', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-  estimated: { textEn: enSeed.ui.preflightQa.capability.estimated, textId: 'Estimasi', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-  unsupported: { textEn: enSeed.ui.preflightQa.capability.unsupported, textId: 'Tidak Didukung', cls: 'bg-slate-500/15 text-slate-300 border-slate-500/30' },
+const CAPABILITY_CLS: Record<PreflightCapabilityStatus, string> = {
+  confirmed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  estimated: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  unsupported: 'bg-slate-500/15 text-slate-300 border-slate-500/30',
 };
 
 const SEVERITY_CONFIG: Record<
   PreflightSeverity,
-  { labelEn: string; labelId: string; border: string; bg: string; badge: string; icon: React.ReactNode }
+  { border: string; bg: string; badge: string; icon: React.ReactNode }
 > = {
   critical: {
-    labelEn: enSeed.ui.preflightQa.severity.critical,
-    labelId: 'Kritis (Blokir Publikasi)',
     border: 'border-rose-500/45',
     bg: 'bg-rose-500/10',
     badge: 'bg-rose-500/20 text-rose-200',
     icon: <AlertOctagon className="w-4 h-4 text-rose-400 shrink-0" />,
   },
   warning: {
-    labelEn: enSeed.ui.preflightQa.severity.warning,
-    labelId: 'Peringatan (Bisa Diabaikan)',
     border: 'border-amber-500/40',
     bg: 'bg-amber-500/10',
     badge: 'bg-amber-500/20 text-amber-200',
     icon: <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />,
   },
   informational: {
-    labelEn: enSeed.ui.preflightQa.severity.informational,
-    labelId: 'Informasi',
     border: 'border-[#25324a]',
     bg: 'bg-[#0b1222]',
     badge: 'bg-sky-500/15 text-sky-300',
@@ -88,7 +82,8 @@ export const PreflightQaPanel: React.FC<PreflightQaPanelProps> = ({
   onReportUpdated,
 }) => {
   const { language, t, tf } = useT();
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = getIntlLocale(language);
+  const preflightUi = getLocaleUi(language).preflightQa;
   const addToast = useToastStore((s) => s.addToast);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -211,10 +206,11 @@ export const PreflightQaPanel: React.FC<PreflightQaPanelProps> = ({
   };
 
   const renderCapBadge = (status: PreflightCapabilityStatus) => {
-    const badge = CAPABILITY_LABEL[status];
+    const cls = CAPABILITY_CLS[status];
+    const label = preflightUi?.capability?.[status] || status;
     return (
-      <span className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${badge.cls}`}>
-        {language === 'id' ? badge.textId : badge.textEn}
+      <span className={`px-1.5 py-0.5 rounded border text-[10px] font-semibold ${cls}`}>
+        {label}
       </span>
     );
   };
@@ -417,7 +413,7 @@ export const PreflightQaPanel: React.FC<PreflightQaPanelProps> = ({
             return (
               <div key={sev} className="space-y-2">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
-                  {language === 'id' ? SEVERITY_CONFIG[sev].labelId : SEVERITY_CONFIG[sev].labelEn} ({list.length})
+                  {preflightUi?.severity?.[sev] || sev} ({list.length})
                 </div>
                 {list.map(renderFindingCard)}
               </div>

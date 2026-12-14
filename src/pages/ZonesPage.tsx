@@ -17,7 +17,7 @@ import {
   Tv,
   Star,
 } from 'lucide-react';
-import { ZONES, getZoneById } from '../data/zones';
+import { getLocalizedZoneList } from '../data/zones';
 import {
   CircleDoc,
   LeaderboardEntry,
@@ -50,7 +50,7 @@ import { formatViews } from '../utils';
 import { ZoneVectorCover } from '../components/zones/ZoneVectorCover';
 import { RankingList } from '../components/zones/ZoneRankingList';
 import { ZoneDirectoryCard, ZoneStat } from '../components/zones/ZoneOverviewCards';
-import { tx, txf } from '../i18n';
+import { getLocaleIntlTag, tx, txf } from '../i18n';
 
 export const ZonesPage: React.FC = () => {
   const { zoneId } = useParams<{ zoneId?: string }>();
@@ -58,7 +58,10 @@ export const ZonesPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
 
-  const selectedZone = getZoneById(zoneId);
+  const localizedZones = React.useMemo(() => getLocalizedZoneList(language), [language]);
+  const selectedZone = zoneId
+    ? localizedZones.find((z) => z.id === zoneId.toLowerCase())
+    : undefined;
   const querySub = searchParams.get('sub') || 'all';
   const queryTab = searchParams.get('tab') === 'ranking' ? 'ranking' : 'zones';
 
@@ -341,7 +344,7 @@ export const ZonesPage: React.FC = () => {
 
                 <div className="text-right shrink-0">
                   <div className="text-sm font-black text-[#38bdf8] tabular-nums">
-                    {entry.score.toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
+                    {entry.score.toLocaleString(getLocaleIntlTag(language))}
                   </div>
                   <div className="text-[10px] font-bold text-slate-400 uppercase">{scoreUnit}</div>
                 </div>
@@ -356,7 +359,9 @@ export const ZonesPage: React.FC = () => {
   // Overview Directory (2 Columns x 6 Rows = 12 Category Cards) & Global Ranking
   if (!selectedZone) {
     const activeRankingZone =
-      rankingZoneFilter !== 'all' ? getZoneById(rankingZoneFilter) : undefined;
+      rankingZoneFilter !== 'all'
+        ? localizedZones.find((z) => z.id === rankingZoneFilter.toLowerCase())
+        : undefined;
 
     return (
       <div className="w-full min-w-0 bg-[#00040C] text-slate-100 font-['KuroFont'] pb-8">
@@ -398,7 +403,7 @@ export const ZonesPage: React.FC = () => {
               >
                 <Layers className="w-4 h-4 shrink-0" />
                 <span>
-                  {txf(language, "allZones", "Semua Zona ({ZONESCount})", { ZONESCount: ZONES.length })}
+                  {txf(language, "allZones", "Semua Zona ({ZONESCount})", { ZONESCount: localizedZones.length })}
                 </span>
               </button>
 
@@ -431,7 +436,7 @@ export const ZonesPage: React.FC = () => {
                 data-testid="zones_category_grid"
                 className="grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5 w-full min-w-0 items-stretch"
               >
-                {ZONES.map((zone, index) => (
+                {localizedZones.map((zone, index) => (
                   <AnimatedListItem
                     key={zone.id}
                     index={index}
@@ -541,7 +546,7 @@ export const ZonesPage: React.FC = () => {
                 >
                   {tx(language, "All Zones", "Semua Zona")}
                 </button>
-                {ZONES.map((z) => {
+                {localizedZones.map((z) => {
                   const active = rankingZoneFilter === z.id;
                   return (
                     <button
@@ -560,7 +565,7 @@ export const ZonesPage: React.FC = () => {
                         style={{ backgroundColor: z.accentColor }}
                         aria-hidden="true"
                       />
-                      <span>{language === 'id' ? z.name : z.nameEn}</span>
+                      <span>{z.nameEn}</span>
                     </button>
                   );
                 })}
@@ -579,7 +584,7 @@ export const ZonesPage: React.FC = () => {
                     <ZoneVectorCover
                       zoneId={activeRankingZone.id}
                       accentColor={activeRankingZone.accentColor}
-                      alt={language === 'id' ? activeRankingZone.name : activeRankingZone.nameEn}
+                      alt={activeRankingZone.nameEn}
                       className="rounded-xl border border-[#24324d]"
                     />
                   </div>
@@ -593,13 +598,11 @@ export const ZonesPage: React.FC = () => {
                           aria-hidden="true"
                         />
                         <div className="text-sm sm:text-base font-black text-white truncate">
-                          {txf(language, "topZone", "Top Zona {nameEn}", { nameEn: tx(language, activeRankingZone.nameEn, activeRankingZone.name) })}
+                          {txf(language, "topZone", "Top Zona {nameEn}", { nameEn: activeRankingZone.nameEn })}
                         </div>
                       </div>
                       <div className="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">
-                        {language === 'id'
-                          ? activeRankingZone.tagline
-                          : activeRankingZone.taglineEn}
+                        {activeRankingZone.taglineEn}
                       </div>
                     </div>
 
@@ -704,7 +707,7 @@ export const ZonesPage: React.FC = () => {
               <ZoneVectorCover
                 zoneId={selectedZone.id}
                 accentColor={selectedZone.accentColor}
-                alt={language === 'id' ? selectedZone.name : selectedZone.nameEn}
+                alt={selectedZone.nameEn}
                 className="rounded-xl border border-[#24324d]"
               />
             </div>
@@ -717,12 +720,12 @@ export const ZonesPage: React.FC = () => {
                   aria-hidden="true"
                 />
                 <h1 className="text-lg sm:text-xl leading-tight font-black text-white break-words">
-                  {txf(language, "zone", "Zona {nameEn}", { nameEn: tx(language, selectedZone.nameEn, selectedZone.name) })}
+                  {txf(language, "zone", "Zona {nameEn}", { nameEn: selectedZone.nameEn })}
                 </h1>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed break-words">
-                {language === 'id' ? selectedZone.description : (selectedZone.descriptionEn || selectedZone.description)}
+                {selectedZone.descriptionEn || selectedZone.description}
               </p>
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] sm:text-xs font-bold text-slate-200">
@@ -775,7 +778,7 @@ export const ZonesPage: React.FC = () => {
                       : 'bg-[#131e36] text-slate-200 border-[#233357] hover:bg-[#192847]'
                   }`}
                 >
-                  {language === 'id' ? sub.label : sub.labelEn}
+                  {sub.labelEn}
                 </button>
               ))}
             </div>
@@ -793,7 +796,7 @@ export const ZonesPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
                     <Tv className="w-3.5 h-3.5 text-[#38bdf8]" />
-                    {txf(language, "seriesInZone", "Serial di Zona {nameEn}", { nameEn: tx(language, selectedZone.nameEn, selectedZone.name) })}
+                    {txf(language, "seriesInZone", "Serial di Zona {nameEn}", { nameEn: selectedZone.nameEn })}
                   </span>
                   <button
                     type="button"
@@ -833,7 +836,7 @@ export const ZonesPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-extrabold text-white flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-[#f472b6]" />
-                    {txf(language, "circlesInZone", "Circle Terkait Zona {nameEn}", { nameEn: tx(language, selectedZone.nameEn, selectedZone.name) })}
+                    {txf(language, "circlesInZone", "Circle Terkait Zona {nameEn}", { nameEn: selectedZone.nameEn })}
                   </span>
                   <button
                     type="button"

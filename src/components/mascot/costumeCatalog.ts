@@ -1,4 +1,5 @@
-import { BadgeRarity, GamificationLevelId, ShopItemDoc } from '../../types';
+import { BadgeRarity, GamificationLevelId, Language, ShopItemDoc } from '../../types';
+import { getLocaleCatalogs, normalizeLanguage } from '../../i18n';
 import { enSeed } from '../../i18n/locales/en';
 
 export type CostumeThemeGroup =
@@ -322,6 +323,15 @@ export const COSTUME_THEME_LABELS: Record<'all' | CostumeThemeGroup, { id: strin
   adventure: { id: 'Petualang & Musiman', en: enSeed.catalogs.costumeThemeLabels.adventure },
 };
 
+export function getLocalizedCostumeThemeLabel(
+  group: 'all' | CostumeThemeGroup,
+  language?: Language | string | null
+): string {
+  const norm = normalizeLanguage(language);
+  const base = COSTUME_THEME_LABELS[group];
+  return getLocaleCatalogs(norm).costumeThemeLabels?.[group] || base?.en || group;
+}
+
 type RawCostumeTuple = [
   token: string,
   themeGroup: CostumeThemeGroup,
@@ -565,6 +575,22 @@ export function normalizeMascotOutfitToken(raw?: string | null): string | null {
 export function getMascotCostumeDef(raw?: string | null): MascotCostumeDef | null {
   const token = normalizeMascotOutfitToken(raw);
   return token ? MASCOT_COSTUME_MAP[token] || null : null;
+}
+
+export function getLocalizedCostumeMeta(
+  costume: Pick<MascotCostumeDef, 'previewToken' | 'name' | 'nameId' | 'description' | 'descriptionId'>,
+  language?: Language | string | null
+): { name: string; description: string } {
+  const norm = normalizeLanguage(language);
+  const costumes = getLocaleCatalogs(norm).costumes as Record<
+    string,
+    { name?: string; description?: string }
+  >;
+  const entry = costumes?.[costume.previewToken];
+  return {
+    name: entry?.name || costume.name,
+    description: entry?.description || costume.description,
+  };
 }
 
 const CATALOG_ISO = '2026-11-01T00:00:00.000Z';

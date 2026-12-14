@@ -117,7 +117,6 @@ export const MobileDrawer: React.FC = React.memo(() => {
     return storeUnread + dbUnread;
   }, [notifications, dbNotifications]);
 
-  const isEn = language === 'en';
   const mainLinks = useMemo(
     () => [
       { label: t.nav.home, icon: HomeIcon, path: '/', colorClass: 'text-blue-400' },
@@ -131,7 +130,7 @@ export const MobileDrawer: React.FC = React.memo(() => {
       { label: t.nav.subscriptions, icon: SubscriptionsIcon, path: '/subscriptions', colorClass: 'text-teal-400' },
       { label: t.common.notifications, icon: NotificationsIcon, path: '/notifications', badge: unreadCount, colorClass: 'text-yellow-300' },
     ],
-    [t, isEn, unreadCount, unreadDmCount]
+    [t, language, unreadCount, unreadDmCount]
   );
 
   const libraryLinks = useMemo(
@@ -142,7 +141,7 @@ export const MobileDrawer: React.FC = React.memo(() => {
       { label: t.nav.likedVideos, icon: LikeIcon, path: '/liked', colorClass: 'text-fuchsia-400' },
       { label: tx(language, "On This Day Memories", "Kenangan Pada Hari Ini"), icon: MemoriesDrawerIcon, path: '/memories', colorClass: 'text-sky-300' },
     ],
-    [t, isEn]
+    [t, language]
   );
 
   const handleClose = useCallback(() => setMobileDrawerOpen(false), [setMobileDrawerOpen]);

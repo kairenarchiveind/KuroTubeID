@@ -156,7 +156,7 @@ const CREATOR_USER: any = {
   avatarUrl: './KuroCon.png',
   role: 'creator',
   interests: ['anime'],
-  preferences: { language: 'id', theme: 'dark', autoPlay: true, kidsMode: false },
+  preferences: { language: 'en', theme: 'dark', autoPlay: true, kidsMode: false },
   profiles: [],
   activeProfileId: '',
   termsAcceptedVersion: '1.0',
@@ -917,12 +917,12 @@ test('Feature 19: Quiet Hours overnight [start, end) + IANA tz, mute > priority 
     },
   ];
 
-  const grouped = notifMod.groupNotificationsForDisplay(rawNotifs, updatedPrefs.channelRules, 'id');
+  const grouped = notifMod.groupNotificationsForDisplay(rawNotifs, updatedPrefs.channelRules, 'en');
   assert.equal(grouped.length, 1);
   assert.equal(grouped[0].kind, 'group');
   assert.equal(grouped[0].distinctCount, 2);
   assert.equal(grouped[0].isPriority, true);
-  assert.ok(grouped[0].groupTitle.includes('2 video baru'));
+  assert.ok(grouped[0].groupTitle.includes('2 new videos'));
 
   // Seed notifications for digest + snooze test
   for (const n of rawNotifs) {

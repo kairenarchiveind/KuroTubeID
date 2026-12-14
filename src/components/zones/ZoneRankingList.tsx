@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Trophy, Play, Crown, Sparkles } from 'lucide-react';
-import { getZoneById } from '../../data/zones';
+import { getLocalizedZoneList } from '../../data/zones';
 import { Language, VideoItem } from '../../types';
 import { safeMediaUrl, useMediaUrl } from '../../hooks/useMediaUrl';
 import { formatViews } from '../../utils';
-import { tx } from '../../i18n';
+import { getIntlLocale, tx } from '../../i18n';
 
 const RankThumbImg: React.FC<{
   src: string;
@@ -99,9 +99,12 @@ export const RankingList: React.FC<{
     );
   }
 
+  const localizedZones = getLocalizedZoneList(language);
+  const findZone = (rawId?: string) =>
+    rawId ? localizedZones.find((z) => z.id === rawId.toLowerCase()) : undefined;
   const champion = rankings[0];
   const rest = rankings.slice(1);
-  const champZone = getZoneById(champion.video.zone || champion.video.category);
+  const champZone = findZone(champion.video.zone || champion.video.category);
 
   return (
     <div className="space-y-3">
@@ -128,7 +131,7 @@ export const RankingList: React.FC<{
 
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#091020] border border-amber-400/50 text-[11px] font-black text-amber-300 tabular-nums">
             <Trophy className="w-3.5 h-3.5 shrink-0" />
-            <span>{champion.rankScore.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')}</span>
+            <span>{champion.rankScore.toLocaleString(getIntlLocale(language))}</span>
           </span>
         </div>
 
@@ -154,7 +157,7 @@ export const RankingList: React.FC<{
                     style={{ color: champZone.accentColor }}
                   >
                     <Sparkles className="w-2.5 h-2.5 shrink-0" />
-                    <span>{language === 'id' ? champZone.name : champZone.nameEn}</span>
+                    <span>{champZone.nameEn}</span>
                   </span>
                 )}
               </div>
@@ -180,7 +183,7 @@ export const RankingList: React.FC<{
       {/* Ranks #2, #3, #4+ */}
       {rest.map(({ video, rankScore }, offsetIdx) => {
         const idx = offsetIdx + 1;
-        const zoneDef = getZoneById(video.zone || video.category);
+        const zoneDef = findZone(video.zone || video.category);
         const accent = zoneDef?.accentColor || '#38bdf8';
 
         const rankTone =
@@ -247,12 +250,12 @@ export const RankingList: React.FC<{
                     className="px-1.5 py-0.5 rounded-md bg-[#141e33] border border-[#253352] text-[10px] font-bold shrink-0"
                     style={{ color: accent }}
                   >
-                    {language === 'id' ? zoneDef.name : zoneDef.nameEn}
+                    {zoneDef.nameEn}
                   </span>
                 )}
                 <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#241c10] border border-[#5e4618] text-[10px] font-bold text-amber-300 shrink-0 tabular-nums">
                   <Trophy className="w-3 h-3 shrink-0" />
-                  <span>{rankScore.toLocaleString(language === 'en' ? 'en-US' : 'id-ID')}</span>
+                  <span>{rankScore.toLocaleString(getIntlLocale(language))}</span>
                 </span>
               </div>
 

@@ -5,13 +5,13 @@ import {
 } from '../../services/timelineReactionService';
 import { TimelineReactionDoc, TimelineReactionEmoji, Language } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
-import { enSeed, useT, tx } from '../../i18n';
+import { getLocaleUi, normalizeLanguage, useT, tx, type LocaleBundle } from '../../i18n';
 
 const MAX_POOL = 24;
 
 interface ReactionVisualSpec {
   label: string;
-  enLabel: string;
+  uiKey: keyof LocaleBundle['ui']['timelineReactions'];
   colorClass: string;
   ringClass: string;
   svgInner: string;
@@ -20,7 +20,7 @@ interface ReactionVisualSpec {
 const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   '🔥': {
     label: 'Hype',
-    enLabel: enSeed.ui.timelineReactions.hype,
+    uiKey: 'hype',
     colorClass: 'text-orange-400',
     ringClass: 'hover:border-orange-400/70',
     svgInner:
@@ -28,7 +28,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😂': {
     label: 'Ngakak',
-    enLabel: enSeed.ui.timelineReactions.funny,
+    uiKey: 'funny',
     colorClass: 'text-amber-300',
     ringClass: 'hover:border-amber-300/70',
     svgInner:
@@ -36,7 +36,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😮': {
     label: 'Kagum',
-    enLabel: enSeed.ui.timelineReactions.amazed,
+    uiKey: 'amazed',
     colorClass: 'text-sky-300',
     ringClass: 'hover:border-sky-300/70',
     svgInner:
@@ -44,7 +44,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '😭': {
     label: 'Terharu',
-    enLabel: enSeed.ui.timelineReactions.moved,
+    uiKey: 'moved',
     colorClass: 'text-indigo-300',
     ringClass: 'hover:border-indigo-300/70',
     svgInner:
@@ -52,7 +52,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '💖': {
     label: 'Suka',
-    enLabel: enSeed.ui.timelineReactions.love,
+    uiKey: 'love',
     colorClass: 'text-pink-400',
     ringClass: 'hover:border-pink-400/70',
     svgInner:
@@ -60,7 +60,7 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
   },
   '👏': {
     label: 'Mantap',
-    enLabel: enSeed.ui.timelineReactions.awesome,
+    uiKey: 'awesome',
     colorClass: 'text-emerald-300',
     ringClass: 'hover:border-emerald-300/70',
     svgInner:
@@ -69,10 +69,10 @@ const REACTION_SPECS: Record<TimelineReactionEmoji, ReactionVisualSpec> = {
 };
 
 export function getReactionLabel(emoji: string, lang?: Language): string {
-  const activeLang = lang ?? useAppStore.getState().language;
+  const activeLang = normalizeLanguage(lang ?? useAppStore.getState().language);
   const spec = REACTION_SPECS[emoji as TimelineReactionEmoji];
   if (!spec) return tx(activeLang, "Reaction", "Reaksi");
-  return activeLang === 'en' ? spec.enLabel : spec.label;
+  return getLocaleUi(activeLang).timelineReactions[spec.uiKey];
 }
 
 const ReactionVectorSvg: React.FC<{ emoji: string; size?: number }> = ({ emoji, size = 18 }) => {
@@ -343,7 +343,7 @@ export const TimelineReactionBar: React.FC<TimelineReactionBarProps> = ({
   onReact,
   totalCount,
 }) => {
-  const { isEn, t, tf } = useT();
+  const { language, t, tf } = useT();
   if (disabled) return null;
 
   return (
@@ -354,7 +354,7 @@ export const TimelineReactionBar: React.FC<TimelineReactionBarProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {TIMELINE_REACTION_EMOJIS.map((emoji) => {
           const spec = REACTION_SPECS[emoji];
-          const label = isEn ? spec.enLabel : spec.label;
+          const label = getReactionLabel(emoji, language);
           return (
             <button
               key={emoji}

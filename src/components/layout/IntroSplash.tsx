@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
 import {
   OpeningVideoSpec,
@@ -14,6 +14,7 @@ import {
 } from '../../utils/openingBgDetector';
 import { DEVICE_VOLUME_CHANGE_EVENT } from '../../config/sfxConfig';
 import { logger } from '../../utils/logger';
+import { releaseMediaElement } from '../../utils/videoCleanup';
 
 const TARGET_PRE_LOGO_MS = 120;
 const MIN_MOUNT_WAIT_MS = 0;
@@ -53,6 +54,13 @@ export const IntroSplash: React.FC = React.memo(() => {
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+    const prev = videoRef.current;
+    if (prev && prev !== el) {
+      releaseMediaElement(prev);
+    }
+    videoRef.current = el;
+  }, []);
   const mountedRef = useRef(true);
   const phaseRef = useRef(introPhase);
   const detectionRanRef = useRef(false);
@@ -689,6 +697,7 @@ export const IntroSplash: React.FC = React.memo(() => {
     const finishIntro = () => {
       if (!mountedRef.current || phaseRef.current === 'done') return;
       clearPlaybackAuxRefs();
+      releaseMediaElement(videoRef.current);
       try {
         window.AndroidSplash?.abandonIntroAudioFocus?.();
         window.AndroidSplash?.setFullScreen?.(false);
@@ -807,7 +816,7 @@ export const IntroSplash: React.FC = React.memo(() => {
     >
       <video
         key={activeSpec.src}
-        ref={videoRef}
+        ref={attachVideoRef}
         data-testid="opening_splash_video"
         src={activeSpec.src}
         preload="auto"

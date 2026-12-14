@@ -60,7 +60,7 @@ import {
 } from '../../services/timeCapsuleService';
 import { checkInteractionAgainstRecipientPolicy, useSettingsState } from '../../services/settingsService';
 import { AntiHarassmentCheckResult } from '../../services/policy';
-import { tx, txf } from '../../i18n';
+import { getIntlLocale, getLocaleServices, tx, txf } from '../../i18n';
 
 interface CommentsSectionProps {
   comments: CommentDoc[];
@@ -661,7 +661,7 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
                         {formatUtcInTimeZone(
                           cap.unlockAtUtc,
                           cap.timezone,
-                          language === 'en' ? 'en-US' : 'id-ID'
+                          getIntlLocale(language)
                         )}
                       </span>
                     </div>
@@ -1049,8 +1049,8 @@ export const CommentsSection: React.FC<CommentsSectionProps> = ({
         >
           {allowComments === false
             ? tx(language, "Comments are turned off by the creator for this video.", "Komentar dinonaktifkan oleh kreator untuk video ini.")
-            : language === 'id'
-              ? commentPolicyCheck?.messageId
+            : commentPolicyCheck?.messageKey
+              ? getLocaleServices(language).policyAntiHarassment[commentPolicyCheck.messageKey]
               : commentPolicyCheck?.messageEn}
         </div>
       ) : (

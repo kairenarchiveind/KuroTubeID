@@ -5,7 +5,7 @@ import { getMyAppealsAndWarnings, submitAppeal } from '../../services/studioAnal
 import { useToastStore } from '../../store/useToastStore';
 import { AppealIcon, BanIcon, CheckIcon, WarnIcon } from '../icons/KuroIcons';
 import { soundManager } from '../../services/soundManager';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface StudioAppealsPanelProps {
   currentUser: AuthUser;
@@ -216,7 +216,7 @@ export const StudioAppealsPanel: React.FC<StudioAppealsPanelProps> = ({ currentU
                   </div>
                   <p className="text-slate-200">{w.reason}</p>
                   <div className="text-[10px] text-slate-400">
-                    {new Date(w.createdAt).toLocaleString(language === 'id' ? 'id-ID' : 'en-US')}
+                    {new Date(w.createdAt).toLocaleString(getIntlLocale(language))}
                   </div>
                 </div>
               ))}

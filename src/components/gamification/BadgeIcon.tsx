@@ -29,8 +29,8 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { BadgeRarity } from '../../types';
-import { enSeed } from '../../i18n';
+import { BadgeRarity, Language } from '../../types';
+import { enSeed, getLocaleUi } from '../../i18n';
 import { CoinIcon } from '../icons/KuroIcons';
 
 export const RARITY_STYLE_MAP: Record<
@@ -73,6 +73,11 @@ export const RARITY_STYLE_MAP: Record<
     text: 'text-pink-300',
   },
 };
+
+export function getBadgeRarityLabel(rarity: BadgeRarity, language: Language): string {
+  const style = RARITY_STYLE_MAP[rarity] || RARITY_STYLE_MAP.common;
+  return getLocaleUi(language).badgeRarityLabels[rarity] || style.labelEn;
+}
 
 export interface BadgeIconProps {
   iconKey: string;

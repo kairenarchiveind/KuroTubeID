@@ -1,6 +1,10 @@
 import React, { useId } from 'react';
 import { Language, ShopCategory } from '../../types';
-import { CostumeThemeGroup, getMascotCostumeDef } from '../mascot/costumeCatalog';
+import {
+  CostumeThemeGroup,
+  getLocalizedCostumeThemeLabel,
+  getMascotCostumeDef,
+} from '../mascot/costumeCatalog';
 import { MascotCostumeFaceLayer } from '../mascot/MascotCostumeFaceLayer';
 import { MascotCostumeItemLayer } from '../mascot/MascotCostumeItemLayer';
 import {
@@ -18,7 +22,7 @@ import {
 } from './CosmeticVisualPrimitives';
 import { StickerPackTrioSvg } from './StickerPackArt';
 import { useAppStore } from '../../store/useAppStore';
-import { tx } from '../../i18n';
+import { getLocaleCatalogs, normalizeLanguage, tx } from '../../i18n';
 
 const clampArtworkTag = (text: string, maxLen: number): string =>
   text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
@@ -238,7 +242,7 @@ const StaticCostumeArtwork: React.FC<{ previewToken: string; language: Language 
           className="relative px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase tracking-wider bg-[#050a14] border max-w-full truncate text-center"
           style={{ color: accent, borderColor: `${accent}66` }}
         >
-          {costume.themeGroup}
+          {getLocalizedCostumeThemeLabel(costume.themeGroup, language)}
         </span>
       )}
     </div>
@@ -273,7 +277,14 @@ export const ShopItemArtwork: React.FC<ShopItemArtworkProps> = React.memo(({
   if (category === 'avatar_frame') {
     const frameVisual = getAvatarFrameVisual(itemId, previewToken);
     const auraId = `kuro_frame_stage_${uid}`;
-    const seriesLabel = frameVisual.seriesSlug.replace(/^base_/, '').replace('_', ' ');
+    const cats = getLocaleCatalogs(normalizeLanguage(language));
+    const rawSeries = frameVisual.seriesSlug.replace(/^base_/, '');
+    const seriesLabel =
+      (cats.frameSeries as Record<string, { name?: string }>)?.[rawSeries]?.name ||
+      rawSeries.replace('_', ' ');
+    const craftLabel =
+      (cats.frameCrafts as Record<string, { name?: string }>)?.[frameVisual.craftSlug]?.name ||
+      frameVisual.craftSlug.replace('_', ' ');
     return (
       <div
         className="w-full min-h-[112px] py-2 px-2 flex flex-col items-center justify-center gap-1.5 relative"
@@ -309,7 +320,7 @@ export const ShopItemArtwork: React.FC<ShopItemArtworkProps> = React.memo(({
             className="px-2 py-0.5 rounded-full text-[7.5px] font-black uppercase tracking-wider bg-[#050a14] border max-w-full truncate text-center"
             style={{ color: frameVisual.accentHex, borderColor: `${frameVisual.accentHex}66` }}
           >
-            {clampArtworkTag(`${seriesLabel} · ${frameVisual.craftSlug.replace('_', ' ')}`, 22)}
+            {clampArtworkTag(`${seriesLabel} · ${craftLabel}`, 22)}
           </span>
         </div>
       </div>
@@ -321,12 +332,12 @@ export const ShopItemArtwork: React.FC<ShopItemArtworkProps> = React.memo(({
       getDanmakuVisualStyle(previewToken) ||
       getDanmakuVisualStyle(itemId) ||
       getDanmakuVisualStyle('neon_glow')!;
-    return <DanmakuTreatmentCapsule preset={preset} />;
+    return <DanmakuTreatmentCapsule preset={preset} language={language} />;
   }
 
   if (category === 'profile_theme') {
     const themeVisual = getProfileThemeVisual(itemId, previewToken);
-    return <ThemeBiomeBackdrop themeVisual={themeVisual} />;
+    return <ThemeBiomeBackdrop themeVisual={themeVisual} language={language} />;
   }
 
   if (category === 'sticker_pack') {

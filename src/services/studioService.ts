@@ -29,7 +29,8 @@ import { indexSubtitleTrack, removeSubtitleTrackFromIndex } from './subtitleSear
 import { parseLyricsContent } from './lyricsService';
 import { triggerWebhookEvent } from './creatorApiService';
 import { parseAndValidateSdhText } from './accessibilityTracksService';
-import { lt, ltf } from '../i18n/langHelper';
+import { getActiveLanguage, lt, ltf } from '../i18n/langHelper';
+import { isSupportedLanguage } from '../i18n/localeRegistry';
 
 function requireActiveNonBannedUser() {
   const user = authService.getCurrentUser();
@@ -573,7 +574,7 @@ export async function generateAiSubtitleTrackForVideo(
   if (!video) throw new Error(lt('Video not found.', 'Video tidak ditemukan.'));
 
   const cues = buildFallbackCuesFromVideo(
-    toVideoItem(video, video.language === 'en' ? 'en' : 'id'),
+    toVideoItem(video, isSupportedLanguage(video.language) ? video.language : getActiveLanguage()),
     chapters,
     video.duration || 30
   );

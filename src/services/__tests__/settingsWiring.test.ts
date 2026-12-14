@@ -495,6 +495,8 @@ test('Startup Guardrails & Zero-Dummy Settings Static Verification', () => {
 const { useAppStore } = await import('../../store/useAppStore');
 const {
   SUPPORTED_LANGUAGE_CODES,
+  SUPPORTED_LANGUAGES,
+  isRtlLanguage,
   normalizeLanguage,
   getLocaleBundle,
   translations,
@@ -504,11 +506,12 @@ const {
   localizeNotificationItem,
   translateHelpCategory,
 } = await import('../../i18n');
+const { FLAG_SVG_DATA_URIS } = await import('../../assets/flags/flagDataUris');
 const { lt } = await import('../../i18n/langHelper');
 const { hydrateSettingsCacheBeforeFirstPaint } = await import('../settingsService');
 const { getOnThisDayMemories } = await import('../memoriesService');
 
-test('Language Settings switching updates store, localStorage, document.lang, AuthUser, and persists across re-hydration', async () => {
+test('Language Settings stays on English, falls back unsupported inputs to en, and persists across re-hydration', async () => {
   initSettingsService();
   const suffix = Date.now();
   await authService.register({
@@ -518,19 +521,8 @@ test('Language Settings switching updates store, localStorage, document.lang, Au
     password: 'Password123!',
   });
 
-  // Switch from English default -> Indonesian -> English via unified Settings API
-  await updateSettingsGroup('advanced', { language: 'id' }, { immediateFlush: true });
-  await flushPendingSettingsWrites();
-
-  assert.equal(getSettingsSnapshot().state.advanced.language, 'id');
-  assert.equal(useAppStore.getState().language, 'id');
-  assert.equal(localStorage.getItem('kurotube_lang'), 'id');
-  assert.equal((document.documentElement as any).lang, 'id');
-  assert.equal(authService.getCurrentUser()?.preferences?.language, 'id');
-  assert.equal(lt('English Text', 'Teks Indonesia'), 'Teks Indonesia');
-
-  // Switch to English -> verify everything updates reactively
-  await updateSettingsGroup('advanced', { language: 'en' }, { immediateFlush: true });
+  // Attempting to pass a non-English language tag normalizes strictly back to 'en'
+  await updateSettingsGroup('advanced', { language: 'id' as any }, { immediateFlush: true });
   await flushPendingSettingsWrites();
 
   assert.equal(getSettingsSnapshot().state.advanced.language, 'en');
@@ -540,38 +532,28 @@ test('Language Settings switching updates store, localStorage, document.lang, Au
   assert.equal(authService.getCurrentUser()?.preferences?.language, 'en');
   assert.equal(lt('English Text', 'Teks Indonesia'), 'English Text');
 
-  // Simulate pre-paint hydration & account reload while retaining 'en'
+  // Re-apply English explicitly and verify persistence across hydration
+  await updateSettingsGroup('advanced', { language: 'en' }, { immediateFlush: true });
+  await flushPendingSettingsWrites();
+
   hydrateSettingsCacheBeforeFirstPaint();
   assert.equal(localStorage.getItem('kurotube_lang'), 'en');
   assert.equal((document.documentElement as any).lang, 'en');
 
   await authService.logout();
 
-  // Guest mode should still persist language selection without losing kurotube_lang
-  await updateSettingsGroup('advanced', { language: 'id' }, { immediateFlush: true });
-  hydrateSettingsCacheBeforeFirstPaint();
-  assert.equal(useAppStore.getState().language, 'id');
-  assert.equal(localStorage.getItem('kurotube_lang'), 'id');
+  // Guest mode keeps English persisted cleanly
   await updateSettingsGroup('advanced', { language: 'en' }, { immediateFlush: true });
+  hydrateSettingsCacheBeforeFirstPaint();
+  assert.equal(useAppStore.getState().language, 'en');
+  assert.equal(localStorage.getItem('kurotube_lang'), 'en');
 });
 
-test('i18n dictionaries, relative time, notification localization & memories honor selected language', async () => {
-  const enSections = Object.keys(translations.en).sort() as Array<keyof typeof translations.en>;
-  const idSections = Object.keys(translations.id).sort() as Array<keyof typeof translations.id>;
-  assert.deepEqual(enSections, idSections);
-  for (const section of enSections) {
-    assert.deepEqual(
-      Object.keys(translations.en[section]).sort(),
-      Object.keys(translations.id[section]).sort()
-    );
-  }
+test('i18n dictionary, relative time, notification localization & memories work with English', async () => {
   assert.equal(translations.en.nav.home, 'Home');
-  assert.equal(translations.id.nav.home, 'Beranda');
   assert.equal(translations.en.common.settings, 'Settings');
-  assert.equal(translations.id.common.settings, 'Pengaturan');
 
   assert.equal(localizeRelativeTime('2 jam yang lalu', 'en'), '2 hours ago');
-  assert.equal(localizeRelativeTime('3 days ago', 'id'), '3 hari lalu');
 
   const localizedNotif = localizeNotificationItem(
     {
@@ -710,19 +692,25 @@ test('DevicePermissions helper parses AndroidPermission bridge state, syncs stor
   assert.equal(manifestSrc.includes('android.permission.POST_NOTIFICATIONS'), true);
 });
 
-test('All 12 languages register, switch live with persistence, keep English strict default/fallback, and match structure', async () => {
-  assert.deepEqual(
-    [...SUPPORTED_LANGUAGE_CODES],
-    ['en', 'id', 'ar', 'es', 'hi', 'ja', 'ko', 'nl', 'pt', 'ru', 'th', 'zh']
-  );
+test('English (en) is the sole registered app language with US SVG flag, strict fallback, and native bridge sync', async () => {
+  assert.deepEqual([...SUPPORTED_LANGUAGE_CODES], ['en']);
+  assert.equal(SUPPORTED_LANGUAGES.length, 1);
 
-  // Strict English default and fallback regardless of invalid values or navigator locale
+  const enMeta = SUPPORTED_LANGUAGES[0];
+  assert.equal(enMeta.code, 'en');
+  assert.equal(enMeta.countryCode, 'US');
+  const uri = FLAG_SVG_DATA_URIS[enMeta.countryCode.toUpperCase()];
+  assert.ok(uri && uri.startsWith('data:image/svg+xml;base64,'), 'Missing SVG flag URI for US');
+
+  // Strict English default and fallback regardless of invalid or legacy locale values
   assert.equal(normalizeLanguage(undefined), 'en');
   assert.equal(normalizeLanguage(null), 'en');
   assert.equal(normalizeLanguage(''), 'en');
   assert.equal(normalizeLanguage('fr-FR'), 'en');
-  assert.equal(normalizeLanguage('zh_CN'), 'zh');
-  assert.equal(normalizeLanguage('in_ID'), 'id');
+  assert.equal(normalizeLanguage('in_ID'), 'en');
+  assert.equal(normalizeLanguage('ja'), 'en');
+  assert.equal(normalizeLanguage('zh-TW'), 'en');
+  assert.equal(isRtlLanguage('en'), false);
 
   // Verify English fallback when stored kurotube_lang is empty or unsupported
   const origNav = (globalThis as any).navigator;
@@ -730,43 +718,17 @@ test('All 12 languages register, switch live with persistence, keep English stri
   localStorage.removeItem('kurotube_lang');
   hydrateSettingsCacheBeforeFirstPaint();
   assert.equal((document.documentElement as any).lang, 'en');
-  localStorage.setItem('kurotube_lang', 'klingon-ZZ');
+  localStorage.setItem('kurotube_lang', 'id');
   hydrateSettingsCacheBeforeFirstPaint();
   assert.equal((document.documentElement as any).lang, 'en');
   (globalThis as any).navigator = origNav;
 
-  // Verify 100% structural section & key parity across all 12 locale dictionaries + sub-bundles
+  // Verify English dictionary & bundle integrity
   const enBundle = getLocaleBundle('en');
-  const enMainSections = Object.keys(translations.en).sort() as Array<keyof typeof translations.en>;
-  const bundleSections = Object.keys(enBundle) as Array<keyof typeof enBundle>;
+  assert.ok(translations.en, 'Missing en main dictionary');
+  assert.ok(enBundle.ui && enBundle.zones && enBundle.services && enBundle.catalogs);
 
-  for (const langCode of SUPPORTED_LANGUAGE_CODES) {
-    const dict = translations[langCode];
-    assert.ok(dict, `Missing main dictionary for ${langCode}`);
-    assert.deepEqual(Object.keys(dict).sort(), enMainSections, `Section mismatch in ${langCode}`);
-    for (const sec of enMainSections) {
-      assert.deepEqual(
-        Object.keys(dict[sec]).sort(),
-        Object.keys(translations.en[sec]).sort(),
-        `Key mismatch in ${langCode}.${String(sec)}`
-      );
-    }
-
-    const bundle = getLocaleBundle(langCode);
-    for (const bSec of bundleSections) {
-      const targetVal = bundle[bSec];
-      assert.ok(targetVal !== undefined && targetVal !== null, `Missing ${String(bSec)} in ${langCode}`);
-      if (typeof enBundle[bSec] === 'object' && enBundle[bSec] !== null) {
-        assert.deepEqual(
-          Object.keys(targetVal as Record<string, unknown>).sort(),
-          Object.keys(enBundle[bSec] as Record<string, unknown>).sort(),
-          `Top-level key mismatch in ${langCode}.${String(bSec)}`
-        );
-      }
-    }
-  }
-
-  // Verify live reactive switching across all 12 languages + Android native bridge sync + persistence
+  // Verify English settings sync + Android native bridge sync
   initSettingsService();
   const bridgeCalls: Array<{ fn: string; arg: string }> = [];
   (globalThis as any).window.AndroidPermission = {
@@ -775,34 +737,23 @@ test('All 12 languages register, switch live with persistence, keep English stri
     setAppLanguage: (tag: string) => bridgeCalls.push({ fn: 'setAppLanguage', arg: tag }),
   };
 
-  for (const langCode of SUPPORTED_LANGUAGE_CODES) {
-    await updateSettingsGroup('advanced', { language: langCode }, { immediateFlush: true });
-    await flushPendingSettingsWrites();
-    assert.equal(useAppStore.getState().language, langCode);
-    assert.equal(localStorage.getItem('kurotube_lang'), langCode);
-    assert.equal((document.documentElement as any).lang, langCode);
-    assert.equal((document.documentElement as any).dir, langCode === 'ar' ? 'rtl' : 'ltr');
-
-    hydrateSettingsCacheBeforeFirstPaint();
-    assert.equal((document.documentElement as any).lang, langCode);
-
-    // Sample phrase & dynamic template translation check across locales
-    const homeLabel = translations[langCode].nav.home;
-    assert.equal(typeof homeLabel, 'string');
-    assert.equal(homeLabel.trim().length > 0, true);
-    assert.equal(tx(langCode, 'Home', 'Beranda'), translations[langCode].nav.home);
-    assert.equal(txf(langCode, 'resumedFrom', 'Dilanjutkan dari {value1}', { value1: '01:23' }).includes('01:23'), true);
-  }
-
-  assert.equal(bridgeCalls.some((c) => c.fn === 'syncNativeStrings' && c.arg.includes('"actionRetry"')), true);
-  assert.equal(bridgeCalls.some((c) => c.fn === 'setAppLanguage' && c.arg === 'zh'), true);
-  delete (globalThis as any).window.AndroidPermission;
-
-  // Reset back to English default
   await updateSettingsGroup('advanced', { language: 'en' }, { immediateFlush: true });
   await flushPendingSettingsWrites();
   assert.equal(useAppStore.getState().language, 'en');
   assert.equal(localStorage.getItem('kurotube_lang'), 'en');
+  assert.equal((document.documentElement as any).lang, 'en');
+  assert.equal((document.documentElement as any).dir, 'ltr');
+
+  hydrateSettingsCacheBeforeFirstPaint();
+  assert.equal((document.documentElement as any).lang, 'en');
+
+  assert.equal(translations.en.nav.home, 'Home');
+  assert.equal(tx('en', 'Home', 'Beranda'), 'Home');
+  assert.equal(txf('en', 'resumedFrom', 'Dilanjutkan dari {value1}', { value1: '01:23' }).includes('01:23'), true);
+
+  assert.equal(bridgeCalls.some((c) => c.fn === 'syncNativeStrings' && c.arg.includes('"actionRetry"')), true);
+  assert.equal(bridgeCalls.some((c) => c.fn === 'setAppLanguage' && c.arg === 'en'), true);
+  delete (globalThis as any).window.AndroidPermission;
 });
 
 

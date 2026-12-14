@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowBigUp,
   Hand,
   PlusCircle,
   CheckCircle2,
@@ -15,7 +14,6 @@ import {
 import {
   listContributionRequests,
   createContributionRequest,
-  toggleRequestUpvote,
   claimContributionRequest,
   unclaimContributionRequest,
   getUserContributionSubmissions,
@@ -44,7 +42,6 @@ import {
   EmojiScrollBounty,
   EmojiSparkleCluster,
   EmojiSpeechSub,
-  EmojiTrophyCoin,
 } from '../components/common/KuroCustomEmojis';
 import { tx } from '../i18n';
 
@@ -65,7 +62,6 @@ export const ContributionsPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
 
   const [activeTab, setActiveTab] = useState<'requests' | 'mine'>('requests');
   const [requests, setRequests] = useState<ContributionRequestDoc[]>([]);
@@ -152,25 +148,6 @@ export const ContributionsPage: React.FC = () => {
       addToast(
         err?.message || (tx(language, "Failed to create quest request.", "Gagal membuat permintaan.")),
         'error'
-      );
-    }
-  };
-
-  const handleUpvote = async (requestId: string) => {
-    try {
-      const target = requests.find((r) => r.id === requestId);
-      const wasUpvoted = Boolean(currentUser && target?.upvoterUids.includes(currentUser.id));
-      await toggleRequestUpvote(requestId);
-      if (wasUpvoted) {
-        soundManager.playToggleOff();
-      } else {
-        soundManager.playToggleOn();
-      }
-      await loadAll();
-    } catch (err: any) {
-      addToast(
-        err?.message || (tx(language, "Sign in to upvote.", "Masuk untuk memberi upvote.")),
-        'warning'
       );
     }
   };
@@ -534,7 +511,6 @@ export const ContributionsPage: React.FC = () => {
           ) : (
             <div className="flex flex-col gap-3 bg-[#00040C]">
               {filteredRequests.map((req, idx) => {
-                const upvoted = Boolean(currentUser && req.upvoterUids.includes(currentUser.id));
                 const claimedByMe = Boolean(currentUser && req.claimedByUid === currentUser.id);
                 const videoMeta = videoById.get(req.videoId);
                 const thumbSrc = resolveSafeVideoThumb(videoMeta?.thumbnailUrl, idx);
@@ -548,37 +524,17 @@ export const ContributionsPage: React.FC = () => {
                     className="rounded-2xl bg-[#0a1222] border-2 border-[#1f3457] p-3.5 sm:p-4 flex flex-col gap-3"
                     style={{ contain: 'layout style' }}
                   >
-                    {/* Top Row: Thumbnail + Upvote neatly stacked on left so ZERO vertical empty gap, ample room for text on right */}
-                    <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-28 sm:w-36 flex flex-col gap-1.5 shrink-0">
-                        <img
-                          data-sfx="navigation"
-                          onClick={() => navigate(`/watch/${req.videoId}`)}
-                          src={thumbSrc}
-                          alt={req.videoTitle}
-                          loading="eager"
-                          decoding="sync"
-                          className="w-full aspect-video object-cover rounded-xl bg-[#060b16] border border-[#1d2e4c] cursor-pointer block"
-                        />
-
-                        <button
-                          type="button"
-                          data-sfx="none"
-                          data-testid={`upvote_req_${req.id}`}
-                          onClick={() => handleUpvote(req.id)}
-                          className={`w-full min-h-[34px] px-2 rounded-xl border-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-                            upvoted
-                              ? 'bg-[#132c47] border-[#38bdf8] text-[#38bdf8]'
-                              : 'bg-[#070b14] border-[#24324f] text-slate-300'
-                          }`}
-                        >
-                          <ArrowBigUp className={`w-4 h-4 ${upvoted ? 'fill-[#38bdf8]' : ''}`} />
-                          <span className="text-xs font-black tabular-nums">{req.upvotes}</span>
-                          <span className="text-[10px] font-bold">
-                            {tx(language, "Vote", "Dukung")}
-                          </span>
-                        </button>
-                      </div>
+                    {/* Top Row: Thumbnail symmetrically centered beside text metadata */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        data-sfx="navigation"
+                        onClick={() => navigate(`/watch/${req.videoId}`)}
+                        src={thumbSrc}
+                        alt={req.videoTitle}
+                        loading="eager"
+                        decoding="sync"
+                        className="w-28 sm:w-36 aspect-video object-cover rounded-xl bg-[#060b16] border border-[#1d2e4c] cursor-pointer block shrink-0"
+                      />
 
                       <div className="min-w-0 flex-1 flex flex-col gap-1.5">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -590,26 +546,9 @@ export const ContributionsPage: React.FC = () => {
                             )}
                             <span>{req.type === 'subtitle' ? 'SUB' : 'DUB'}</span>
                             <CountryFlagIcon countryOrLang={req.language} className="w-4 h-3" />
-                            <span className="truncate max-w-[120px]">
+                            <span className="truncate max-w-[140px]">
                               {getWorldLanguageLabel(req.language)}
                             </span>
-                          </span>
-
-                          <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-black border ${
-                              req.status === 'fulfilled'
-                                ? 'bg-[#063829] border-emerald-500 text-emerald-300'
-                                : req.status === 'claimed'
-                                ? 'bg-[#2b2009] border-amber-500 text-amber-300'
-                                : 'bg-[#12253f] border-[#2596be] text-[#7dd3fc]'
-                            }`}
-                          >
-                            {req.status.toUpperCase()}
-                          </span>
-
-                          <span className="px-2 py-0.5 rounded-md bg-[#241b0c] border border-amber-500 text-[10px] font-black text-amber-300 inline-flex items-center gap-1">
-                            <EmojiTrophyCoin size={11} />
-                            <span>{tx(language, "+30 Coins", "+30 Koin")}</span>
                           </span>
                         </div>
 

@@ -223,26 +223,31 @@ function sampleFrameZeroFromVideoElement(
   const allG: number[] = [];
   const allB: number[] = [];
 
-  for (const spot of spots) {
-    ctx.clearRect(0, 0, box, box);
-    ctx.drawImage(video, spot.x, spot.y, box, box, 0, 0, box, box);
-    const data = ctx.getImageData(0, 0, box, box).data;
-    const sr: number[] = [];
-    const sg: number[] = [];
-    const sb: number[] = [];
-    for (let i = 0; i < data.length; i += 4) {
-      sr.push(data[i]);
-      sg.push(data[i + 1]);
-      sb.push(data[i + 2]);
-      allR.push(data[i]);
-      allG.push(data[i + 1]);
-      allB.push(data[i + 2]);
+  try {
+    for (const spot of spots) {
+      ctx.clearRect(0, 0, box, box);
+      ctx.drawImage(video, spot.x, spot.y, box, box, 0, 0, box, box);
+      const data = ctx.getImageData(0, 0, box, box).data;
+      const sr: number[] = [];
+      const sg: number[] = [];
+      const sb: number[] = [];
+      for (let i = 0; i < data.length; i += 4) {
+        sr.push(data[i]);
+        sg.push(data[i + 1]);
+        sb.push(data[i + 2]);
+        allR.push(data[i]);
+        allG.push(data[i + 1]);
+        allB.push(data[i + 2]);
+      }
+      spotMedians.push({
+        r: medianOfNumbers(sr),
+        g: medianOfNumbers(sg),
+        b: medianOfNumbers(sb),
+      });
     }
-    spotMedians.push({
-      r: medianOfNumbers(sr),
-      g: medianOfNumbers(sg),
-      b: medianOfNumbers(sb),
-    });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
   }
 
   return classifySampledSpots(spotMedians, allR, allG, allB, fileName);

@@ -22,7 +22,7 @@ import {
   WatchlistSeriesSummary,
 } from '../services/seriesService';
 import { SeriesDoc, WatchlistStatus } from '../types';
-import { ZONES } from '../data/zones';
+import { getLocalizedZoneList } from '../data/zones';
 import { useAppStore } from '../store/useAppStore';
 import { useToastStore } from '../store/useToastStore';
 import { authService } from '../services';
@@ -43,13 +43,13 @@ import {
   EmojiStarBurst,
   EmojiTicketStub,
 } from '../components/common/KuroCustomEmojis';
-import { enSeed, tx } from '../i18n';
+import { getLocaleSeed, getLocaleUi, tx } from '../i18n';
 
-const WATCHLIST_LABELS: Record<WatchlistStatus, { id: string; en: string }> = {
-  watching: { id: 'Sedang Ditonton', en: enSeed.ui.seriesWatchlistLabels.watching },
-  plan_to_watch: { id: 'Rencana Tonton', en: enSeed.ui.seriesWatchlistLabels.plan_to_watch },
-  completed: { id: 'Selesai', en: enSeed.ui.seriesWatchlistLabels.completed },
-  dropped: { id: 'Dihentikan', en: enSeed.ui.seriesWatchlistLabels.dropped },
+const WATCHLIST_LABELS_ID: Record<WatchlistStatus, string> = {
+  watching: 'Sedang Ditonton',
+  plan_to_watch: 'Rencana Tonton',
+  completed: 'Selesai',
+  dropped: 'Dihentikan',
 };
 
 const DAY_NAMES_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
@@ -146,7 +146,19 @@ export const SeriesHubPage: React.FC = () => {
   const navigate = useNavigate();
   const language = useAppStore((s) => s.language);
   const addToast = useToastStore((s) => s.addToast);
-  const isId = language === 'id';
+  const localizedZones = useMemo(() => getLocalizedZoneList(language), [language]);
+  const zoneLabelMap = useMemo(
+    () => new Map(localizedZones.map((z) => [z.id, z.nameEn])),
+    [localizedZones]
+  );
+  const watchlistLabels = useMemo(
+    () => getLocaleUi(language).seriesWatchlistLabels,
+    [language]
+  );
+  const dayShortNames = useMemo(
+    () => getLocaleSeed(language).calendar.daysShortEn,
+    [language]
+  );
 
   const [tab, setTab] = useState<'discover' | 'watchlist'>('discover');
   const [zoneFilter, setZoneFilter] = useState<string>('all');
@@ -474,9 +486,7 @@ export const SeriesHubPage: React.FC = () => {
                     )}
                     <span className="truncate">
                       {watchlistStatusBySeriesId.has(activeSpotlight.id)
-                        ? WATCHLIST_LABELS[watchlistStatusBySeriesId.get(activeSpotlight.id)!][
-                            isId ? 'id' : 'en'
-                          ]
+                        ? watchlistLabels[watchlistStatusBySeriesId.get(activeSpotlight.id)!]
                         : '+ Watchlist'}
                     </span>
                   </button>
@@ -588,7 +598,7 @@ export const SeriesHubPage: React.FC = () => {
                   <EmojiSparkleCluster size={14} />
                   <span className="truncate">{tx(language, "All Zones", "Semua Zona")}</span>
                 </button>
-                {ZONES.slice(0, 7).map((z) => (
+                {localizedZones.slice(0, 7).map((z) => (
                   <button
                     key={z.id}
                     type="button"
@@ -601,7 +611,7 @@ export const SeriesHubPage: React.FC = () => {
                     }`}
                   >
                     {renderZoneEmoji(z.id, 14)}
-                    <span className="truncate">{isId ? z.name : z.nameEn}</span>
+                    <span className="truncate">{z.nameEn}</span>
                   </button>
                 ))}
               </div>
@@ -653,7 +663,7 @@ export const SeriesHubPage: React.FC = () => {
                     <span className="truncate">
                       {st === 'all'
                         ? tx(language, "All", "Semua")
-                        : WATCHLIST_LABELS[st][isId ? 'id' : 'en']}
+                        : watchlistLabels[st]}
                     </span>
                     <span className="px-1.5 py-0.5 rounded bg-[#060b16] text-[10px] font-black shrink-0">
                       {count}
@@ -703,7 +713,7 @@ export const SeriesHubPage: React.FC = () => {
                 const wlStatus = watchlistStatusBySeriesId.get(ser.id);
                 const airDayLabel =
                   typeof ser.releaseDayOfWeek === 'number'
-                    ? (isId ? DAY_NAMES_ID : enSeed.calendar.daysShortEn)[ser.releaseDayOfWeek]
+                    ? dayShortNames[ser.releaseDayOfWeek]
                     : null;
 
                 return (
@@ -774,11 +784,11 @@ export const SeriesHubPage: React.FC = () => {
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#11203a] border border-[#20365c] text-[10px] font-extrabold text-slate-200 uppercase">
                             {renderZoneEmoji(ser.zone, 12)}
-                            <span>{ser.zone}</span>
+                            <span>{zoneLabelMap.get(ser.zone) || ser.zone}</span>
                           </span>
                           {wlStatus && (
                             <span className="px-2 py-0.5 rounded bg-[#0b2a22] border border-emerald-500 text-[10px] font-bold text-emerald-300">
-                              {WATCHLIST_LABELS[wlStatus][isId ? 'id' : 'en']}
+                              {watchlistLabels[wlStatus]}
                             </span>
                           )}
                         </div>
@@ -944,12 +954,12 @@ export const SeriesHubPage: React.FC = () => {
                       onChange={(e) => handleStatusChange(series.id, e.target.value as WatchlistStatus)}
                       className="min-h-[42px] px-3 rounded-xl bg-[#070b14] border-2 border-[#24324f] text-xs font-bold text-white outline-none"
                     >
-                      <option value="watching">{WATCHLIST_LABELS.watching[isId ? 'id' : 'en']}</option>
+                      <option value="watching">{watchlistLabels.watching}</option>
                       <option value="plan_to_watch">
-                        {WATCHLIST_LABELS.plan_to_watch[isId ? 'id' : 'en']}
+                        {watchlistLabels.plan_to_watch}
                       </option>
-                      <option value="completed">{WATCHLIST_LABELS.completed[isId ? 'id' : 'en']}</option>
-                      <option value="dropped">{WATCHLIST_LABELS.dropped[isId ? 'id' : 'en']}</option>
+                      <option value="completed">{watchlistLabels.completed}</option>
+                      <option value="dropped">{watchlistLabels.dropped}</option>
                     </select>
                     {nextEpisode?.videoId && (
                       <button

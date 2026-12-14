@@ -23,19 +23,20 @@ import {
   toggleSubscribeChannel,
 } from './videoService';
 import { lt, ltf } from '../i18n/langHelper';
+import { getLocaleIntlTag, normalizeLanguage } from '../i18n/localeRegistry';
 
 export const WELLBEING_UPDATED_EVENT = 'kurotube:wellbeing-updated';
 const WELLBEING_SETTINGS_KEY = 'kurotube_wellbeing_settings_v1';
 
 function resolveLang(lang?: Language): Language {
-  if (lang === 'en' || lang === 'id') return lang;
+  if (lang) return normalizeLanguage(lang);
   try {
     if (typeof localStorage !== 'undefined') {
       const stored = localStorage.getItem('kurotube_lang');
-      if (stored === 'en' || stored === 'id') return stored;
+      if (stored) return normalizeLanguage(stored);
     }
-    if (typeof document !== 'undefined' && document.documentElement?.lang === 'id') {
-      return 'id';
+    if (typeof document !== 'undefined' && document.documentElement?.lang) {
+      return normalizeLanguage(document.documentElement.lang);
     }
   } catch {}
   return 'en';
@@ -145,7 +146,7 @@ export async function recordRealWatchProgress(input: {
 
   const zone = (input.video.zone || 'anime').toLowerCase();
   const chId = input.video.channelId || `ch_${input.video.channelName || 'unknown'}`;
-  const chName = input.video.channelName || (resolveLang() === 'en' ? 'Creator' : 'Kreator');
+  const chName = input.video.channelName || lt('Creator', 'Kreator', resolveLang());
 
   const byZoneSec = { ...(existing?.byZoneSec || {}) };
   byZoneSec[zone] = (byZoneSec[zone] || 0) + delta;
@@ -191,7 +192,7 @@ export function aggregateWellbeingLogsForDays(
   videosCount: number;
 } {
   const activeLang = resolveLang(lang);
-  const intlLocale = activeLang === 'en' ? 'en-US' : 'id-ID';
+  const intlLocale = getLocaleIntlTag(activeLang);
   const byKey = new Map(logs.map((l) => [l.dateKey, l]));
   const dailyBars: Array<{ dateKey: string; label: string; minutes: number }> = [];
   const zoneTotals = new Map<string, number>();
@@ -427,7 +428,6 @@ export async function renderKuroWrappedCardBlob(
   displayName?: string,
   lang?: Language
 ): Promise<Blob> {
-  const isEn = resolveLang(lang) === 'en';
   const resolvedDisplayName = displayName || (lt("KuroTube Viewer", "Penonton KuroTube", resolveLang(lang)));
   const width = 1080;
   const height = 1350;
@@ -657,7 +657,6 @@ export async function importSubscriptionsAndPlaylists(
   importedSubscriptions: number;
   importedPlaylists: number;
 }> {
-  const isEn = resolveLang(lang) === 'en';
   const user = authService.getCurrentUser();
   if (!user) {
     throw new Error(

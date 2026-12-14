@@ -10,7 +10,7 @@ import {
   AnimatedFade,
   AnimatedModalDialog,
 } from '../common/MotionPrimitives';
-import { enSeed, useT } from '../../i18n';
+import { getLocaleUi, useT, type LocaleBundle } from '../../i18n';
 
 interface ProfileEditModalProps {
   isOpen: boolean;
@@ -19,13 +19,17 @@ interface ProfileEditModalProps {
   onProfileUpdated: (updated: AuthUser) => void;
 }
 
-const MASCOT_AVATARS = [
-  { labelEn: enSeed.ui.profileMascotAvatars.cheerful, labelId: 'Tako Ceria', url: './thumbnails/avatar_crest.jpg' },
-  { labelEn: enSeed.ui.profileMascotAvatars.gamer, labelId: 'Tako Gamer', url: './thumbnails/avatar_ch_1.jpg' },
-  { labelEn: enSeed.ui.profileMascotAvatars.music, labelId: 'Tako Musik', url: './thumbnails/avatar_ch_2.jpg' },
-  { labelEn: enSeed.ui.profileMascotAvatars.artist, labelId: 'Tako Seniman', url: './thumbnails/avatar_ch_3.jpg' },
-  { labelEn: enSeed.ui.profileMascotAvatars.idol, labelId: 'Tako Idol', url: './thumbnails/avatar_ch_4.jpg' },
-  { labelEn: enSeed.ui.profileMascotAvatars.mecha, labelId: 'Tako Mecha', url: './thumbnails/avatar_ch_5.jpg' }
+const MASCOT_AVATARS: Array<{
+  key: keyof LocaleBundle['ui']['profileMascotAvatars'];
+  labelId: string;
+  url: string;
+}> = [
+  { key: 'cheerful', labelId: 'Tako Ceria', url: './thumbnails/avatar_crest.jpg' },
+  { key: 'gamer', labelId: 'Tako Gamer', url: './thumbnails/avatar_ch_1.jpg' },
+  { key: 'music', labelId: 'Tako Musik', url: './thumbnails/avatar_ch_2.jpg' },
+  { key: 'artist', labelId: 'Tako Seniman', url: './thumbnails/avatar_ch_3.jpg' },
+  { key: 'idol', labelId: 'Tako Idol', url: './thumbnails/avatar_ch_4.jpg' },
+  { key: 'mecha', labelId: 'Tako Mecha', url: './thumbnails/avatar_ch_5.jpg' }
 ];
 
 const DEFAULT_BANNER = './thumbnails/ch_banner_1.jpg';
@@ -37,7 +41,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = React.memo(({
   onProfileUpdated
 }) => {
   const addToast = useToastStore((s) => s.addToast);
-  const { t, tf } = useT();
+  const { language, t, tf } = useT();
 
   const [displayName, setDisplayName] = useState(currentUser.displayName);
   const [username, setUsername] = useState(currentUser.username);
@@ -435,7 +439,7 @@ export const ProfileEditModal: React.FC<ProfileEditModalProps> = React.memo(({
                     <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
                       {MASCOT_AVATARS.map((m, idx) => {
                         const selected = avatarUrl === m.url;
-                        const mascotLabel = t(m.labelEn, m.labelId);
+                        const mascotLabel = getLocaleUi(language).profileMascotAvatars[m.key];
                         return (
                           <button
                             key={idx}

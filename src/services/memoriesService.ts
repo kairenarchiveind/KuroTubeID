@@ -1,7 +1,7 @@
 import { authService } from './index';
 import { idbGet, idbGetAll } from './local/indexedDb';
 import { getHiddenVaultIdsSync, isIncognitoActive, isVideoHiddenByVaultSync } from './privacyVaultService';
-import { DEFAULT_ACHIEVEMENTS } from './gamificationCatalog';
+import { DEFAULT_ACHIEVEMENTS, getLocalizedAchievementMeta } from './gamificationCatalog';
 import {
   AchievementDoc,
   ClipDoc,
@@ -58,7 +58,6 @@ export async function getOnThisDayMemories(options?: {
   const user = authService.getCurrentUser();
   const uid = options?.uid || user?.id || 'guest';
   const lang: Language = options?.language || getActiveLanguage();
-  const isEn = lang === 'en';
   const timezone = options?.timezone && isValidTimeZone(options.timezone)
     ? options.timezone
     : getDefaultTimeZone();
@@ -219,14 +218,15 @@ export async function getOnThisDayMemories(options?: {
     if (cal.monthDayKey !== targetDate.monthDayKey || cal.year >= targetDate.year) continue;
     const def = achievementCatalogMap.get(ua.achievementId);
     if (!def) continue;
+    const achMeta = getLocalizedAchievementMeta(def, lang);
 
     pushUnique({
       id: `mem_ach_${cal.year}_${ua.achievementId}`,
       kind: 'achievement',
       year: cal.year,
       occurredAt: ua.unlockedAt,
-      title: isEn ? def.title : def.titleId || def.title,
-      subtitle: isEn ? def.description : def.descriptionId || def.description,
+      title: achMeta.title,
+      subtitle: achMeta.description,
       targetPath: '/rewards',
       achievementId: ua.achievementId,
       badgeText: ltf('badgeExp', 'Lencana +{rewardExp} EXP', { rewardExp: def.rewardExp }, lang),

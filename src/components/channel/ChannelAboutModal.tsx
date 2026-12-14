@@ -36,21 +36,6 @@ interface ChannelAboutModalProps {
   videosCount?: number;
 }
 
-const FALLBACK_LINKS_BY_LANG = {
-  id: [
-    { title: 'Portal Studio Resmi', url: 'https://kurotube.app/studio' },
-    { title: 'Arsip Soundtrack & OST', url: 'https://kurotube.app/soundtrack' },
-    { title: 'Galeri Konsep & Animasi', url: 'https://kurotube.app/gallery' },
-    { title: 'Forum Komunitas Kreator', url: 'https://kurotube.app/community' },
-  ],
-  en: [
-    { title: 'Official Studio Portal', url: 'https://kurotube.app/studio' },
-    { title: 'Soundtrack & OST Archive', url: 'https://kurotube.app/soundtrack' },
-    { title: 'Concept & Animation Gallery', url: 'https://kurotube.app/gallery' },
-    { title: 'Creator Community Forum', url: 'https://kurotube.app/community' },
-  ],
-};
-
 interface OfficialBrandMatch {
   slug: string;
   hex: string;
@@ -168,7 +153,15 @@ export const ChannelAboutModal: React.FC<ChannelAboutModalProps> = React.memo(
     }, [isOpen, onClose]);
 
     const cleanHandle = handle.startsWith('@') ? handle : `@${handle}`;
-    const displayLinks = links.length > 0 ? links : FALLBACK_LINKS_BY_LANG[language === 'id' ? 'id' : 'en'];
+    const displayLinks =
+      links.length > 0
+        ? links
+        : [
+            { title: t('Creator Studio', 'Portal Studio Resmi'), url: 'https://kurotube.app/studio' },
+            { title: 'Soundtrack & OST', url: 'https://kurotube.app/soundtrack' },
+            { title: t('Gallery', 'Galeri'), url: 'https://kurotube.app/gallery' },
+            { title: t('Community', 'Komunitas'), url: 'https://kurotube.app/community' },
+          ];
     const formattedViews = (viewsCount || 23221).toLocaleString(locale);
     const formattedSubs = (subscribersCount || 1010).toLocaleString(locale);
 

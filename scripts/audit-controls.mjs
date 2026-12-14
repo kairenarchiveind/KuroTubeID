@@ -88,7 +88,7 @@ async function main() {
 
   // 5. Zero Unicode emoji UI characters & zero raw console.* in src/
   const srcFiles = walkFiles(path.resolve(root, 'src'), ['.ts', '.tsx']);
-  const emojiRe = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+  const emojiRe = /[\u{1F300}-\u{1FAFF}]|\p{Extended_Pictographic}|\p{Emoji_Presentation}/u;
   const consoleRe = /\bconsole\.(log|warn|error)\s*\(/;
   const allowedReactionTokenFiles = new Set([
     'src/components/messages/VirtualizedMessageList.tsx',

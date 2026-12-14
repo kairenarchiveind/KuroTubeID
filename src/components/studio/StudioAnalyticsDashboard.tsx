@@ -23,7 +23,7 @@ import {
   REALTIME_TELEMETRY_EVENT,
 } from '../../services/realtimeTelemetryService';
 import { PLAYBACK_UPDATED_EVENT } from '../../hooks/usePlaybackPosition';
-import { useT } from '../../i18n';
+import { getIntlLocale, useT } from '../../i18n';
 
 interface StudioAnalyticsDashboardProps {
   ownerUid: string;
@@ -35,7 +35,7 @@ export const StudioAnalyticsDashboard: React.FC<StudioAnalyticsDashboardProps> =
   videos,
 }) => {
   const { language, t } = useT();
-  const locale = language === 'id' ? 'id-ID' : 'en-US';
+  const locale = getIntlLocale(language);
   const [rangeDays, setRangeDays] = useState<number>(30);
   const [selectedVideoId, setSelectedVideoId] = useState<string>('');
   const [summary, setSummary] = useState<CreatorAnalyticsSummary | null>(null);

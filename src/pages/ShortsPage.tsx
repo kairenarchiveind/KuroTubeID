@@ -70,7 +70,7 @@ import { FollowButton, LikeButton } from '../components/common/InteractiveAction
 import { dataService } from '../services';
 import { safeMediaUrl, useMediaUrl } from '../hooks/useMediaUrl';
 import { useAppStore } from '../store/useAppStore';
-import { enSeed, formatCompactCount, useT, txf, tx } from '../i18n';
+import { enSeed, formatCompactCount, getLocaleUi, useT, txf, tx, type LocaleBundle } from '../i18n';
 import { TakoMascot } from '../components/mascot/TakoMascot';
 import { KuroLogo } from '../components/mascot/KuroLogo';
 import { Avatar } from '../components/common/Displays';
@@ -109,6 +109,12 @@ import {
   setLivePlaybackActive,
 } from '../services/realtimeTelemetryService';
 import { verifyAppLockPin } from '../services/securityService';
+import {
+  releaseCanvasBackingStore,
+  releaseExclusivePreviewVideo,
+  releaseMediaElement,
+  startVideoFrameCanvasLoop,
+} from '../utils/videoCleanup';
 
 type ShortsFeedFilter = 'all' | 'following' | 'live' | 'trending';
 type MenuSubView = 'root' | 'subtitles' | 'audio' | 'quality';
@@ -122,13 +128,18 @@ const AI_DUB_LANGUAGES: { code: string; label: string; badge: string }[] = [
   { code: 'ja', label: '日本語 (AI Dubbing)', badge: 'JA • AI' },
 ];
 
-const FEEDBACK_ISSUE_PRESETS: { value: string; en: string; id: string }[] = [
-  { value: 'Video tersendat / buffering', en: enSeed.ui.shortsFeedbackIssues.stutter, id: 'Video tersendat / buffering' },
-  { value: 'Audio tidak sinkron', en: enSeed.ui.shortsFeedbackIssues.audioSync, id: 'Audio tidak sinkron' },
-  { value: 'Kualitas gambar buram', en: enSeed.ui.shortsFeedbackIssues.blurry, id: 'Kualitas gambar buram' },
-  { value: 'Subtitle tidak cocok', en: enSeed.ui.shortsFeedbackIssues.subtitles, id: 'Subtitle tidak cocok' },
-  { value: 'Tombol tidak merespons', en: enSeed.ui.shortsFeedbackIssues.buttons, id: 'Tombol tidak merespons' },
-  { value: 'Masalah tata letak layar', en: enSeed.ui.shortsFeedbackIssues.layout, id: 'Masalah tata letak layar' },
+const FEEDBACK_ISSUE_PRESETS: {
+  value: string;
+  uiKey: keyof LocaleBundle['ui']['shortsFeedbackIssues'];
+  en: string;
+  id: string;
+}[] = [
+  { value: 'Video tersendat / buffering', uiKey: 'stutter', en: enSeed.ui.shortsFeedbackIssues.stutter, id: 'Video tersendat / buffering' },
+  { value: 'Audio tidak sinkron', uiKey: 'audioSync', en: enSeed.ui.shortsFeedbackIssues.audioSync, id: 'Audio tidak sinkron' },
+  { value: 'Kualitas gambar buram', uiKey: 'blurry', en: enSeed.ui.shortsFeedbackIssues.blurry, id: 'Kualitas gambar buram' },
+  { value: 'Subtitle tidak cocok', uiKey: 'subtitles', en: enSeed.ui.shortsFeedbackIssues.subtitles, id: 'Subtitle tidak cocok' },
+  { value: 'Tombol tidak merespons', uiKey: 'buttons', en: enSeed.ui.shortsFeedbackIssues.buttons, id: 'Tombol tidak merespons' },
+  { value: 'Masalah tata letak layar', uiKey: 'layout', en: enSeed.ui.shortsFeedbackIssues.layout, id: 'Masalah tata letak layar' },
 ];
 
 // Multi-layered frosted glassmorphism tokens (distinct specular sheen + cool backdrop-saturate, never flat dark or near-invisible)
@@ -501,8 +512,22 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
   }) => {
     const { t, tf } = useT();
     const videoRef = useRef<HTMLVideoElement | null>(null);
+    const attachVideoRef = useCallback((el: HTMLVideoElement | null) => {
+      const prev = videoRef.current;
+      if (prev && prev !== el) {
+        releaseMediaElement(prev);
+      }
+      videoRef.current = el;
+    }, []);
     const renderCanvasRef = useRef<HTMLCanvasElement | null>(null);
     const dubAudioRef = useRef<HTMLAudioElement | null>(null);
+    const attachDubAudioRef = useCallback((el: HTMLAudioElement | null) => {
+      const prev = dubAudioRef.current;
+      if (prev && prev !== el) {
+        releaseMediaElement(prev);
+      }
+      dubAudioRef.current = el;
+    }, []);
     const progressBarRef = useRef<HTMLDivElement | null>(null);
     const bufferingTimerRef = useRef<number | null>(null);
     const pendingTrackRestoreRef = useRef<{ time: number; wasPlaying: boolean } | null>(null);
@@ -666,9 +691,9 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
       return findActiveCue(aiDubBaseCues, currentTimeSec);
     }, [aiDubLangCode, aiDubBaseCues, currentTimeSec]);
 
-    // Canvas pixel-scaling renderer for non-track lower resolutions
+    // Canvas pixel-scaling renderer for non-track lower resolutions (frame-gated to avoid GPU ImageReader exhaustion)
     useEffect(() => {
-      if (!needsCanvasDownscale) return;
+      if (!needsCanvasDownscale || !isActive) return;
       const vEl = videoRef.current;
       const canvas = renderCanvasRef.current;
       if (!vEl || !canvas) return;
@@ -682,29 +707,20 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      let rafId = 0;
-      const drawSingle = () => {
-        if (vEl.readyState < 2) return;
-        try {
-          ctx.drawImage(vEl, 0, 0, outW, outH);
-        } catch {
-          setCanvasTainted(true);
-        }
-      };
-
-      const loop = () => {
-        drawSingle();
-        if (isActive && !pausedByTap) {
-          rafId = window.requestAnimationFrame(loop);
-        }
-      };
-      loop();
-      vEl.addEventListener('seeked', drawSingle);
-      vEl.addEventListener('loadeddata', drawSingle);
+      const stopLoop = startVideoFrameCanvasLoop({
+        video: vEl,
+        fpsCap: 30,
+        onFrame: () => {
+          try {
+            ctx.drawImage(vEl, 0, 0, outW, outH);
+          } catch {
+            setCanvasTainted(true);
+          }
+        },
+      });
       return () => {
-        if (rafId) window.cancelAnimationFrame(rafId);
-        vEl.removeEventListener('seeked', drawSingle);
-        vEl.removeEventListener('loadeddata', drawSingle);
+        stopLoop();
+        releaseCanvasBackingStore(canvas);
       };
     }, [needsCanvasDownscale, targetHeightPx, videoDims.w, videoDims.h, isActive, pausedByTap]);
 
@@ -784,22 +800,8 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
         if (bufferingTimerRef.current !== null) {
           window.clearTimeout(bufferingTimerRef.current);
         }
-        const vEl = videoRef.current;
-        if (vEl) {
-          try {
-            vEl.pause();
-            vEl.removeAttribute('src');
-            vEl.load();
-          } catch {}
-        }
-        const aEl = dubAudioRef.current;
-        if (aEl) {
-          try {
-            aEl.pause();
-            aEl.removeAttribute('src');
-            aEl.load();
-          } catch {}
-        }
+        releaseMediaElement(videoRef.current);
+        releaseMediaElement(dubAudioRef.current);
       };
     }, []);
 
@@ -1037,7 +1039,7 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
           {(isActive || shouldPreload) && effectiveSrcUrl && !mediaError ? (
             <>
               <video
-                ref={videoRef}
+                ref={attachVideoRef}
                 src={effectiveSrcUrl}
                 poster={thumbUrl}
                 crossOrigin="anonymous"
@@ -1152,7 +1154,7 @@ const ShortPlaybackLayer: React.FC<ShortPlaybackLayerProps> = React.memo(
           {/* Synchronized Dubbing Audio Track Player */}
           {isActive && dubAudioSrc && (
             <audio
-              ref={dubAudioRef}
+              ref={attachDubAudioRef}
               src={dubAudioSrc}
               loop
               muted={isMuted}
@@ -1883,6 +1885,7 @@ export const ShortsPage: React.FC = () => {
   const [duetTargetShort, setDuetTargetShort] = useState<VideoItem | null>(null);
 
   useEffect(() => {
+    releaseExclusivePreviewVideo();
     measureDisplayRefreshHz().then(setDisplayRefreshHz).catch(() => {});
   }, []);
 
@@ -2634,7 +2637,7 @@ export const ShortsPage: React.FC = () => {
               short={short}
               tracks={tracksByVideoId[short.id] || []}
               isActive={idx === activeIndex}
-              shouldPreload={idx === activeIndex + 1}
+              shouldPreload={false}
               isMuted={isMuted}
               isFollowed={Boolean(short.channelId && followedChannelIds.has(short.channelId))}
               cleanScreen={cleanScreen}
@@ -3335,7 +3338,7 @@ export const ShortsPage: React.FC = () => {
                               : 'bg-white/[0.1] hover:bg-white/[0.16] border-white/25 text-slate-200 backdrop-blur-md'
                           }`}
                         >
-                          {language === 'en' ? issue.en : issue.id}
+                          {getLocaleUi(language).shortsFeedbackIssues[issue.uiKey] || issue.en}
                         </button>
                       );
                     })}

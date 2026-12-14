@@ -18,7 +18,7 @@ import {
 import { useSettingsState } from '../services/settingsService';
 import { authService, AuthUser } from '../services';
 import { useAppStore } from '../store/useAppStore';
-import { enSeed, tx, txf } from '../i18n';
+import { getLocaleUi, tx, txf, type LocaleBundle } from '../i18n';
 import { Button } from '../components/common/Button';
 import { CATEGORY_ICONS } from '../components/settings/SettingsRowPrimitive';
 import { SettingsCategories1to6 } from '../components/settings/SettingsCategories1to6';
@@ -70,26 +70,22 @@ const PARENT_CATEGORY_BY_ADVANCED_TAB: Partial<Record<AdvancedTabSlug, SketchCat
 
 // Clean visual grouping preserving the exact 1..12 vertical order
 const ROOT_SECTIONS: Array<{
-  id: string;
-  labelEn: string;
+  id: keyof LocaleBundle['ui']['settingsRootSections'];
   labelId: string;
   slugs: SketchCategorySlug[];
 }> = [
   {
     id: 'account',
-    labelEn: enSeed.ui.settingsRootSections.account,
     labelId: 'Akun & Kesejahteraan',
     slugs: ['account-profile', 'time-management'],
   },
   {
     id: 'alerts',
-    labelEn: enSeed.ui.settingsRootSections.alerts,
     labelId: 'Notifikasi & Pesan',
     slugs: ['notification', 'message-settings'],
   },
   {
     id: 'preferences',
-    labelEn: enSeed.ui.settingsRootSections.preferences,
     labelId: 'Preferensi & Pemutaran',
     slugs: [
       'other-settings',
@@ -103,7 +99,6 @@ const ROOT_SECTIONS: Array<{
   },
   {
     id: 'support',
-    labelEn: enSeed.ui.settingsRootSections.support,
     labelId: 'Bantuan & Kebijakan',
     slugs: ['help-and-policy'],
   },
@@ -182,13 +177,9 @@ export const SettingsPage: React.FC = () => {
   // Move focus to heading and update document.title on route / slug change
   useEffect(() => {
     const pageLabel = activeCategory
-      ? lang === 'id'
-        ? activeCategory.titleId
-        : activeCategory.titleEn
+      ? tx(lang, activeCategory.titleEn, activeCategory.titleId)
       : activeAdvanced
-        ? lang === 'id'
-          ? activeAdvanced.titleId
-          : activeAdvanced.titleEn
+        ? tx(lang, activeAdvanced.titleEn, activeAdvanced.titleId)
         : tx(lang, "Settings", "Pengaturan");
     if (typeof document !== 'undefined') {
       document.title = `${pageLabel} — KuroTube`;
@@ -208,8 +199,10 @@ export const SettingsPage: React.FC = () => {
         item.id,
         item.labelEn,
         item.labelId,
+        tx(lang, item.labelEn, item.labelId),
         item.descriptionEn,
         item.descriptionId,
+        tx(lang, item.descriptionEn, item.descriptionId),
         ...item.keywords,
       ]
         .join(' ')
@@ -217,10 +210,12 @@ export const SettingsPage: React.FC = () => {
       return hay.includes(q);
     });
     const adv = ADVANCED_TABS.filter((tab) =>
-      `${tab.titleEn} ${tab.titleId} ${tab.descriptionEn} ${tab.descriptionId}`.toLowerCase().includes(q)
+      `${tab.titleEn} ${tab.titleId} ${tx(lang, tab.titleEn, tab.titleId)} ${tab.descriptionEn} ${tab.descriptionId} ${tx(lang, tab.descriptionEn, tab.descriptionId)}`
+        .toLowerCase()
+        .includes(q)
     );
     return { items, adv };
-  }, [searchQuery]);
+  }, [searchQuery, lang]);
 
   const handleJumpToSetting = (groupId: string, itemId?: string) => {
     setSearchQuery('');
@@ -248,21 +243,15 @@ export const SettingsPage: React.FC = () => {
   // =========================================================================
   if (slug) {
     const title = activeCategory
-      ? lang === 'id'
-        ? activeCategory.titleId
-        : activeCategory.titleEn
-      : lang === 'id'
-        ? activeAdvanced!.titleId
-        : activeAdvanced!.titleEn;
+      ? t(activeCategory.titleEn, activeCategory.titleId)
+      : t(activeAdvanced!.titleEn, activeAdvanced!.titleId);
 
     const backTarget = parentCategoryOfAdvanced
       ? `/settings/${parentCategoryOfAdvanced.slug}`
       : '/settings';
 
     const backLabel = parentCategoryOfAdvanced
-      ? lang === 'id'
-        ? parentCategoryOfAdvanced.titleId
-        : parentCategoryOfAdvanced.titleEn
+      ? t(parentCategoryOfAdvanced.titleEn, parentCategoryOfAdvanced.titleId)
       : t('Settings', 'Pengaturan');
 
     const highlightedSidebarSlug = activeCategory?.slug || parentCategoryOfAdvanced?.slug;
@@ -288,9 +277,7 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => navigate(`/settings/${parentCategoryOfAdvanced.slug}`)}
                   className="text-[11px] font-medium text-[#38bdf8] hover:underline block truncate cursor-pointer"
                 >
-                  {lang === 'id'
-                    ? parentCategoryOfAdvanced.titleId
-                    : parentCategoryOfAdvanced.titleEn}
+                  {t(parentCategoryOfAdvanced.titleEn, parentCategoryOfAdvanced.titleId)}
                 </button>
               )}
               <h1
@@ -328,7 +315,7 @@ export const SettingsPage: React.FC = () => {
                     className={`w-4 h-4 shrink-0 ${isCurrent ? 'text-[#38bdf8]' : 'text-slate-400'}`}
                     aria-hidden="true"
                   />
-                  <span className="truncate">{lang === 'id' ? cat.titleId : cat.titleEn}</span>
+                  <span className="truncate">{t(cat.titleEn, cat.titleId)}</span>
                 </button>
               );
             })}
@@ -454,9 +441,7 @@ export const SettingsPage: React.FC = () => {
                   {searchResults.items.map((item) => {
                     const parentCat = categoryBySlug.get(item.groupId);
                     const parentName = parentCat
-                      ? lang === 'id'
-                        ? parentCat.titleId
-                        : parentCat.titleEn
+                      ? t(parentCat.titleEn, parentCat.titleId)
                       : item.groupId;
                     return (
                       <button
@@ -467,7 +452,7 @@ export const SettingsPage: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-white truncate">
-                            {lang === 'id' ? item.labelId : item.labelEn}
+                            {t(item.labelEn, item.labelId)}
                           </div>
                           <div className="text-xs text-slate-400 truncate">{parentName}</div>
                         </div>
@@ -479,9 +464,7 @@ export const SettingsPage: React.FC = () => {
                     const parentSlug = PARENT_CATEGORY_BY_ADVANCED_TAB[tab.slug];
                     const parentCat = parentSlug ? categoryBySlug.get(parentSlug) : undefined;
                     const parentName = parentCat
-                      ? lang === 'id'
-                        ? parentCat.titleId
-                        : parentCat.titleEn
+                      ? t(parentCat.titleEn, parentCat.titleId)
                       : tab.slug === 'adv-language-region'
                         ? t('Account & Wellbeing', 'Akun & Kesejahteraan')
                         : '';
@@ -494,11 +477,11 @@ export const SettingsPage: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <div className="text-sm font-medium text-[#38bdf8] truncate">
-                            {lang === 'id' ? tab.titleId : tab.titleEn}
+                            {t(tab.titleEn, tab.titleId)}
                           </div>
                           <div className="text-xs text-slate-400 truncate">
                             {parentName ? `${parentName} · ` : ''}
-                            {lang === 'id' ? tab.descriptionId : tab.descriptionEn}
+                            {t(tab.descriptionEn, tab.descriptionId)}
                           </div>
                         </div>
                         <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
@@ -520,7 +503,7 @@ export const SettingsPage: React.FC = () => {
               id={`settings-section-${section.id}`}
               className="px-4 sm:px-1 pb-2 text-xs font-semibold tracking-wide text-slate-400"
             >
-              {lang === 'id' ? section.labelId : section.labelEn}
+              {getLocaleUi(lang).settingsRootSections[section.id]}
             </h2>
             <div className="bg-[#0e131e]/90 border-y sm:border border-[#1e2638] sm:rounded-2xl divide-y divide-[#182032] overflow-hidden">
               {section.slugs.map((catSlug) => {
@@ -538,7 +521,7 @@ export const SettingsPage: React.FC = () => {
                     <div className="flex items-center gap-3.5 min-w-0">
                       <IconComp className="w-5 h-5 text-slate-300 shrink-0" aria-hidden="true" />
                       <span className="text-[15px] font-medium text-slate-100 truncate">
-                        {lang === 'id' ? cat.titleId : cat.titleEn}
+                        {t(cat.titleEn, cat.titleId)}
                       </span>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />

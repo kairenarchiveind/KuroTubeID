@@ -5,7 +5,7 @@ import {
   ParsedLyricsTrack,
   TrackDoc,
 } from '../types';
-import { lt } from '../i18n/langHelper';
+import { getActiveLanguage, lt } from '../i18n/langHelper';
 
 const LYRICS_OFFSET_PREFIX = 'kurotube_lyrics_offset_v1_';
 
@@ -489,8 +489,7 @@ export async function loadLyricsTrackContent(track: TrackDoc): Promise<string> {
   if (!track.srcUrl) return '';
   const res = await fetch(track.srcUrl);
   if (!res.ok) {
-    const lang = typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'id';
-    throw new Error(lt("Failed to load lyrics file.", "Gagal memuat berkas lirik.", lang));
+    throw new Error(lt("Failed to load lyrics file.", "Gagal memuat berkas lirik.", getActiveLanguage()));
   }
   return res.text();
 }

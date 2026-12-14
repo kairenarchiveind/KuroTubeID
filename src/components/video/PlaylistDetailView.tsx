@@ -241,8 +241,6 @@ export const PlaylistDetailView: React.FC<PlaylistDetailViewProps> = ({
   const [headerMenuOpen, setHeaderMenuOpen] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
 
-  const isId = language === 'id';
-
   useEffect(() => {
     if (!isOpen || !playlist) return;
     setDescExpanded(false);

@@ -256,205 +256,7 @@ export const TakoMascot: React.FC<TakoMascotProps> = React.memo(({
 
   // Comprehensive, natural anime-otaku dialogues with rich variations (avoiding stiff / robotic wording)
   const getMoodQuotes = useCallback((mood: MascotExpression): string[] => {
-    if (language === 'id') {
-      switch (mood) {
-        case 'happy':
-          return [
-            'Ehehe~ Kuro seneng banget kamu mampir ke sini!',
-            'KuroTube saikou! Mau marathon anime apa kita hari ini?',
-            'Cuacanya adem nih, pas banget buat nyantai sambil streaming!',
-            'Hehehe, liat kamu online Kuro langsung semangat lagi!',
-            'Opening anime musim ini candu banget ya, Kuro putar ulang terus!',
-            'Halo nakama! Jangan lupa siapin camilan ya biar nontonnya afdol!',
-            'Kuro nemu anime hidden gem nih, nanti kita nonton bareng yuk!',
-            'Rebahan sambil nonton anime di KuroTube emang paling juara!',
-            'Hari yang cerah buat nonton anime favorit! Semangat ya!',
-            'Yatta! Kuro seneng nemenin kamu santai hari ini!',
-            'Wih nakama dateng! Duduk yang nyaman ya, Kuro temenin!',
-            'Ayo pencet play! Kuro udah siapin tempat paling pewe buat kita!',
-            'Tiap kali kamu buka KuroTube, mood Kuro langsung naik drastis!',
-            'Nonton bareng nakama emang selalu jadi momen paling seru!',
-          ];
-        case 'sad':
-          return [
-            'Huhu... Ending anime tadi nyesek banget, Kuro butuh tisu...',
-            'Jangan di-skip ya... Temenin Kuro nonton dong, sepi nih hiks',
-            'Karakter favorit Kuro kena nerf ceritanya... Sedih banget deh',
-            'Kuro lagi galau nih... Boleh minta peluk bentar gak?',
-            'Lagunya melow banget, Kuro jadi teringat masa lalu... Hiks',
-            'Baterai Kuro rasanya tinggal 1% nih saking sedihnya...',
-            'Season duanya lama banget rilisnya, Kuro kangen karakternya...',
-            'Elus Kuro dong... Siapa tau rasa sedihnya bisa berkurang dikit...',
-            'Hiks... Kenapa karakter baik selalu dapet nasib tragis sih...',
-            'Kuro pingin istirahat di pojokan bentar... Huhu',
-            'Episode tadi bikin dada sesek... Kuro butuh asupan komedi!',
-            'Kenapa sih episode bagus selalu berasa cepet banget selesainya...',
-            'Kuro lagi butuh asupan slice of life biar hati adem lagi...',
-          ];
-        case 'scared':
-          return [
-            'Hiiiy! Kuro kaget ada jumpscare! Lindungin Kuro dong!',
-            'Ada suara mencurigakan di pojokan... Gak berani noleh!',
-            'Lampu kamar jangan dimatiin ya! Kuro takut ada monster kraken!',
-            'Waaah! Episode horor tadi bikin tentakel Kuro gemeteran!',
-            'Kuro sembunyi di balik kamu ya, jangan tinggalin sendirian!',
-            'Aduh aduh, musik latarnya tegang banget... Kuro merem dulu!',
-            'Kalo ada adegan jumpscare kasih tau Kuro duluan ya! Takut bengeeet!',
-            'Glek... Tadi bayangan apa tuh lewat di layar?! Kuro ngeri!',
-            'Kuro merinding disko nih... Jangan nakut-nakutin dong!',
-            'Ampun! Jangan muncul tiba-tiba gitu, Kuro jantungan tau!',
-            'Sumpah serem banget... Kuro tutup mata pake tentakel ya!',
-            'Kyaaa! Pintunya kebuka pelan-pelan di anime itu... Kuro merinding!',
-            'Kalo gelap gini, Kuro pegangan tangan kamu ya! Jangan dilepas!',
-          ];
-        case 'angry':
-          return [
-            'Grrrr! Siapa sih yang berani spoiler ending ke Kuro?! Awas ya!',
-            'Lagi seru-serunya nonton malah buffering! Kesel banget deh!',
-            'Jangan ganggu Kuro pas sakuga lagi klimaks! Marah nih!',
-            'Kuro semprot tinta beneran nih kalo dijailin terus! Hmph!',
-            'Bisa-bisanya karakter jahatnya lolos gitu aja?! Kuro geram!',
-            'Tentakel Kuro lagi tegang nih, jangan diusil-usil dulu!',
-            'Grrr... Kuro gak terima anime favorit Kuro diremehin!',
-            'Mode ngambek aktif! Butuh takoyaki 1 porsi biar reda!',
-            'Hadeeeh, episode gantung bikin tensi naik aja!',
-            'Kuro ngambek berat nih! Jangan deket-deket dulu!',
-            'Jangan bikin Kuro emosi ya, nanti Kuro panggil Kraken beneran!',
-            'Masa episode terbagusnya dipotong pas lagi seru-serunya?! Kesel!',
-            'Jangan pancing Kuro! Tentakel Kuro udah siap mode tempur nih!',
-          ];
-        case 'jealous':
-          return [
-            'Hmph! Kamu lebih milih liat karakter lain ya daripada ngobrol sama Kuro?',
-            'Gak mau noleh! Tapi kalo dielus dikit yaa... Boleh deh~',
-            'Mentang-mentang ada karakter baru, Kuro didiemin... Ckck!',
-            'Kuro juga imut tau! Gak kalah sama karakter 2D lainnya!',
-            'Liatin apa tuh di layar? Awas ya kalo lebih fokus ke yang lain!',
-            'Hmph, Kuro pura-pura gak peduli aja deh... Tapi perhatiin dong!',
-            'Kenapa giliran Kuro ngomong gak didengerin? Cemburu tau!',
-            'Kuro ngambek 5 detik nih... Satu, dua... Eh gak dibujuk?',
-            'Lirikan mata Kuro tajem nih... Siapa tuh yang barusan kamu tonton?',
-            'Pokoknya Kuro harus jadi maskot nomor satu di hati kamu! Titik!',
-            'Cuek banget sih... Kuro cemburu beneran lho ini!',
-            'Oh gitu, sekarang lebih sering muji karakter itu daripada Kuro...',
-            'Kuro juga bisa tampil keren kok! Liat ke sini bentar napa~',
-          ];
-        case 'love':
-          return [
-            'Kuro sayang bangeeet sama kamu! Kamu nakama paling baik!',
-            'Kyuuu~ Hati Kuro langsung berdebar tiap liat kamu senyum!',
-            'Kuro kirim 1000 pelukan hangat buat kamu hari ini!',
-            'Nonton anime bareng kamu rasanya bahagia banget deh!',
-            'Kamu tuh kayak lagu opening anime favorit, gak pernah bosenin!',
-            'Tako love beam! Chu~~ Semoga harimu menyenangkan ya!',
-            'Makasih ya selalu nemenin Kuro di KuroTube! Love you!',
-            'Di antara semua penonton, kamu nomor satu di hati Kuro!',
-            'Awww, Kuro ngerasa beruntung banget punya nakama kayak kamu!',
-            'Senyum kamu manis banget, Kuro jadi makin sayang!',
-            'Duh, tentakel Kuro auto leleh tiap disayang kamu!',
-            'Kehadiran kamu tuh bikin KuroTube terasa hangat banget tau!',
-            'Kuro simpen semua kenangan nonton kita di hati paling dalem!',
-          ];
-        case 'excited':
-          return [
-            'Uwooooh! Sakuganya pecah gila episode ini! Ayo gaskeun tonton!',
-            'Hype otaku membara 1000%! Kuro gak sabar nunggu next episode!',
-            "Let's gooo! Anime favorit kita akhirnya dapet season baru!",
-            'Kuro udah siapin popcorn jumbo! Marathon 12 episode langsung!',
-            'Animasi pertarungannya super smooth 60FPS! Keren parah!',
-            'Jiwa wibu Kuro bergejolak! Seru banget ya ampun!',
-            'Soundtrack-nya bikin merinding! Gas play sekarang!',
-            'Hari ini mood Kuro 100% full power! Mau nonton apa kita?!',
-            'Gokil abis! Kuro gak bisa diem saking senengnya!',
-            'Gas pol! Siap streaming seharian penuh!',
-            'Gak ada obat hype-nya! Kuro loncat-loncat kegirangan!',
-            'Wihhh! Trailernya aja udah epik banget, gak sabar rilis penuh!',
-            'Semangat Kuro lagi on fire! Yuk kejar marathon malam ini!',
-          ];
-        case 'winking':
-          return [
-            'Kyuuu~! Rahasia otaku kamu aman kok sama Kuro!',
-            'Tetep santai dan streaming anime favoritmu di KuroTube ya!',
-            'Kedipan maut dari Kuro buat nakama tersayang! Wink~~',
-            'Hehehe, Kuro tau pasti kamu lagi nyari anime yang seru kan?',
-            'Kuro kasih jempol dan kedipan spesial hari ini! Semangat ya!',
-            'Pssst, jangan lupa save videonya ke playlist tontonanmu!',
-            'Kuro selalu stand-by nemenin kamu di sini kok!',
-            'Tenang, ada Kuro yang siap nemenin nonton kapan aja!',
-            'Wink! Hari ini pasti bakal jadi hari yang seru buat kita!',
-            'Ssttt, episode baru udah tayang lho, buruan cek!',
-            'Hehe, Kuro udah nyiapin tontonan spesial buat nemenin santai kamu!',
-            'Rahasia kecil kita: nonton sambil ngemil emang combo paling top!',
-          ];
-        case 'thinking':
-          return [
-            'Hmm... Enaknya sekarang rekomendasiin shounen apa slice of life ya?',
-            'Kuro lagi mikirin teori konspirasi di ending anime tadi...',
-            'Kira-kira siapa ya karakter terkuat di musim ini? Kuro penasaran!',
-            'Lagi mikir... Enaknya nonton sekarang apa lanjut ntar malam ya?',
-            'Hmm, apa Kuro bikin list rekomendasi anime tersedih buat kamu?',
-            'Tunggu bentar, Kuro lagi inget-inget judul lagu opening tadi...',
-            'Kalo Kuro masuk isekai, Kuro dapet cheat skill apa ya kira-kira?',
-            'Hmm, plot twist tadi masuk akal gak ya? Kuro mikir keras nih!',
-            'Lagi nimbang-nimbang antara tidur cepet atau namatin 1 arc...',
-            'Mikirin alur cerita tadi bikin otak Kuro ngebul dikit hehe...',
-            'Kuro lagi mikir, karakter mana ya yang paling cocok jadi MC?',
-            'Hmm... Ending kayak gitu bakal ada sequel-nya gak ya kira-kira?',
-          ];
-        case 'sleeping':
-          return [
-            'Zzz... Hoaaam... Kuro mimpi lagi berenang di lautan takoyaki...',
-            'Lima menit lagi ya... Kuro masih ngantuk berat nih... Zzz...',
-            'Bantal Kuro empuk banget... Jangan berisik ya, shhh~',
-            'Habis marathon 24 episode, Kuro tepar dulu ya... Zzz...',
-            'Hoaaam... Bobo bentar biar nanti malem bisa streaming lagi...',
-            'Selamat istirahat nakama... Mimpiin anime keren ya...',
-            'Zzz... Tentakel Kuro lemes... Waktunya tidur pulas...',
-            'Tidur bentar ah, jangan lupa bangunin kalo episode baru rilis ya...',
-            'Zzz... Kuro rebahan dulu... Mode hemat daya aktif...',
-            'Dunia mimpi Kuro penuh takoyaki anget... Enak banget zzz...',
-            'Zzz... Suara hujan di anime tadi bikin Kuro makin ngantuk...',
-            'Selimutnya hangat banget... Kuro merem lima detik aja deh... zzz',
-          ];
-        case 'surprised':
-          return [
-            'Waaah?! Seriusan ada pengumuman anime baru?! Kaget banget!',
-            'Sugoooii! Kuro takjub banget sama scene tadi, keren abis!',
-            'Hah?! Ternyata dia villain aslinya?! Plot twist-nya gila!',
-            'Kuro bengong saking kerennya efek visual barusan!',
-            'Kaget Kuro! Kirain tadi karakter utamanya beneran kalah!',
-            'Bisa-bisanya ada scene se-epic itu di episode filler?! Wow!',
-            'Mata Kuro sampe melotot liat animasinya! Dahsyat!',
-            'Hah beneran?! Kuro kaget setengah mati pas denger kabarnya!',
-            'Astaga, gak nyangka ceritanya bakal belok sejauh ini!',
-            'Waaah bener-bener plot twist di luar nalar! Kuro shock!',
-            'Ehhh?! Soundtrack favorit Kuro muncul pas adegan puncak?! Keren!',
-            'Gak nyangka banget ternyata karakter pendiem itu sekuat itu!',
-          ];
-        case 'thumbs-up':
-          return [
-            'Mantap jiwa! Selera anime kamu emang gak pernah salah!',
-            'Kuro kasih jempol 10/10 buat pilihan tontonanmu!',
-            'Sip banget! Tetep konsisten marathon dan dukung kreator ya!',
-            'Kerja bagus hari ini! Saatnya reward diri sendiri pake anime!',
-            'Pilihan tepat! Episode yang ini emang paling seru di arc-nya!',
-            'Dua jempol tentakel buat kamu! Terbaik deh pokoknya!',
-            'Siap laksanakan! Kuro dukung keputusanmu 100%!',
-            'Gak ada obat! Pilihan kamu emang top markotop!',
-            'Gas terus! Kuro selalu dukung dari belakang!',
-            'Mantul abis! Gak bakal nyesel nonton yang satu ini!',
-            'Keren abis! Playlist kamu beneran kelas sultan wibu!',
-            'Mantap! Mood nonton hari ini bener-bener dapet nilai sempurna!',
-          ];
-        default:
-          return [
-            'Kyuuu~! Kuro siap nemenin kamu nonton anime seharian!',
-            'Mau putar video apa hari ini? Kuro temenin nonton yuk!',
-            'Selamat datang di KuroTube! Santai bareng Kuro ya!',
-          ];
-      }
-    } else {
-      switch (mood) {
+    switch (mood) {
         case 'happy':
           return [
             'Ehehehe~ Kuro is so happy you stopped by!',
@@ -627,9 +429,8 @@ export const TakoMascot: React.FC<TakoMascotProps> = React.memo(({
             'Ready to dive into great videos today? Let’s go!',
             'Welcome to KuroTube! Kick back and relax with Kuro!',
           ];
-      }
     }
-  }, [language]);
+  }, []);
 
   const pickRandomQuote = useCallback((quotes: string[]): string => {
     if (quotes.length === 0) return '';
@@ -646,119 +447,60 @@ export const TakoMascot: React.FC<TakoMascotProps> = React.memo(({
   // Dialogue reactions specifically for Elus, Gelitik, Snack across all moods (natural, conversational)
   const getActionQuotes = useCallback(
     (action: 'elus' | 'gelitik' | 'snack', mood: MascotExpression): string => {
-      if (language === 'id') {
-        if (action === 'elus') {
-          switch (mood) {
-            case 'angry':
-              return 'Hmph! Walaupun Kuro lagi kesel, elusan kamu bikin adem sih...';
-            case 'jealous':
-              return 'Hmph, akhirnya inget ngelus Kuro! Jangan liat yang lain terus ya!';
-            case 'sad':
-              return 'Makasih udah meluk & ngelus Kuro... Hiks, Kuro jadi mendingan...';
-            case 'scared':
-              return 'Huuu... Elusan kamu bikin tentakel Kuro tenang... Gak takut lagi deh!';
-            case 'love':
-              return 'Aaaaa~ Kuro cinta bangeeet sama kamu! Peluk erat!';
-            case 'excited':
-              return 'Waaah disayang! Energi otaku Kuro langsung meledak 1000%!';
-            case 'thinking':
-              return 'Hehehe dielus gini bikin pikiran Kuro langsung plong!';
-            default:
-              return 'Ehehehe~ makasih elusannya nakama! Rasanya nyaman banget!';
-          }
-        } else if (action === 'gelitik') {
-          switch (mood) {
-            case 'angry':
-              return 'Heh jangan digelitik! Nanti Kuro beneran semprot tinta nih!';
-            case 'jealous':
-              return 'Jangan bikin Kuro ketawa! Kuro lagi mode cemberut tau!';
-            case 'sad':
-              return 'Ehehe... Kuro jadi ketawa padahal tadi lagi sedih banget...';
-            case 'scared':
-              return 'Kaget! Kirain ada kraken, taunya gelitikan kamu!';
-            case 'love':
-              return 'Geli tapi seneng! Ehehehe~ Hati Kuro berbunga-bunga!';
-            case 'excited':
-              return 'Ahahaha! Gelitikannya bikin Kuro makin hyperaktif!';
-            default:
-              return 'Aahaha geli geli! Ampun ampun, tentakel Kuro geli bangeeet!';
-          }
-        } else {
-          // snack
-          switch (mood) {
-            case 'angry':
-              return 'Hmph! Dikasih snack lezat... Yaudah Kuro maafin dikit!';
-            case 'jealous':
-              return 'Snack ini buat Kuro semua kan? Gak boleh dibagi ke yang lain ya!';
-            case 'sad':
-              return 'Makanan manis bikin sedihnya Kuro hilang... Nyam nyam';
-            case 'scared':
-              return 'Makan popcorn sambil nonton biar gak tegang! Nyam!';
-            case 'love':
-              return 'Disuapin snack sama kamu, Kuro bahagia banget!';
-            case 'excited':
-              return 'Snack rasa sakuga 60FPS! Nyam lezat dan berenergi!';
-            default:
-              return 'Nyam nyam nyam! Enak banget snack KuroTube-nya!';
-          }
+      if (action === 'elus') {
+        switch (mood) {
+          case 'angry':
+            return 'Hmph! Even though I was mad... your pets feel so calming...';
+          case 'jealous':
+            return "Hmph, finally petting Kuro! Don't stare at others!";
+          case 'sad':
+            return 'Thank you for comforting Kuro... I feel much better!';
+          case 'scared':
+            return 'Phew... your pets make Kuro feel safe and brave again!';
+          case 'love':
+            return 'Awww~ Kuro loves you so so much! Warm squishy hugs!';
+          case 'excited':
+            return 'Yay for pets! Kuro’s energy is over 1000%!';
+          default:
+            return 'Ehehehe~ thank you for the pets! Feels so nice and warm!';
+        }
+      } else if (action === 'gelitik') {
+        switch (mood) {
+          case 'angry':
+            return "Hey don't tickle me! Or Kuro will ink you!";
+          case 'jealous':
+            return "Don't make me laugh! I am supposed to be pouting!";
+          case 'sad':
+            return 'Ehehe... Kuro is giggling now thanks to you!';
+          case 'scared':
+            return 'Eeeek! Thought that was a monster, just your tickles!';
+          case 'love':
+            return 'Tickles and giggles! Kuro is so happy!';
+          case 'excited':
+            return 'Ahahaha! Tickles make Kuro super hyper!';
+          default:
+            return 'Ahaha that tickles! My tentacles are giggling!';
         }
       } else {
-        // English
-        if (action === 'elus') {
-          switch (mood) {
-            case 'angry':
-              return 'Hmph! Even though I was mad... your pets feel so calming...';
-            case 'jealous':
-              return "Hmph, finally petting Kuro! Don't stare at others!";
-            case 'sad':
-              return 'Thank you for comforting Kuro... I feel much better!';
-            case 'scared':
-              return 'Phew... your pets make Kuro feel safe and brave again!';
-            case 'love':
-              return 'Awww~ Kuro loves you so so much! Warm squishy hugs!';
-            case 'excited':
-              return 'Yay for pets! Kuro’s energy is over 1000%!';
-            default:
-              return 'Ehehehe~ thank you for the pets! Feels so nice and warm!';
-          }
-        } else if (action === 'gelitik') {
-          switch (mood) {
-            case 'angry':
-              return "Hey don't tickle me! Or Kuro will ink you!";
-            case 'jealous':
-              return "Don't make me laugh! I am supposed to be pouting!";
-            case 'sad':
-              return 'Ehehe... Kuro is giggling now thanks to you!';
-            case 'scared':
-              return 'Eeeek! Thought that was a monster, just your tickles!';
-            case 'love':
-              return 'Tickles and giggles! Kuro is so happy!';
-            case 'excited':
-              return 'Ahahaha! Tickles make Kuro super hyper!';
-            default:
-              return 'Ahaha that tickles! My tentacles are giggling!';
-          }
-        } else {
-          switch (mood) {
-            case 'angry':
-              return 'Hmph! Yummy snack... fine, I forgive you a little bit!';
-            case 'jealous':
-              return "These snacks are all for Kuro, right? Don't share with others!";
-            case 'sad':
-              return 'Sweet treats make the tears go away... Nom nom!';
-            case 'scared':
-              return 'Crunchy snacks keep the scary shadows away!';
-            case 'love':
-              return 'Sharing delicious snacks with you is pure happiness!';
-            case 'excited':
-              return '60FPS high-speed snacking power! Delicious!';
-            default:
-              return 'Nom nom nom! Yummy KuroTube popcorn!';
-          }
+        switch (mood) {
+          case 'angry':
+            return 'Hmph! Yummy snack... fine, I forgive you a little bit!';
+          case 'jealous':
+            return "These snacks are all for Kuro, right? Don't share with others!";
+          case 'sad':
+            return 'Sweet treats make the tears go away... Nom nom!';
+          case 'scared':
+            return 'Crunchy snacks keep the scary shadows away!';
+          case 'love':
+            return 'Sharing delicious snacks with you is pure happiness!';
+          case 'excited':
+            return '60FPS high-speed snacking power! Delicious!';
+          default:
+            return 'Nom nom nom! Yummy KuroTube popcorn!';
         }
       }
     },
-    [language]
+    []
   );
 
   // Play unique audio clip, trigger subtle spring-based transition animation, and pop speech dialogue whenever setMascotMood is called

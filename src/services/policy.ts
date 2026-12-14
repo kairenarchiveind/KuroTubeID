@@ -1251,6 +1251,7 @@ export interface AntiHarassmentCheckInput {
 export interface AntiHarassmentCheckResult {
   allowed: boolean;
   reasonCode: 'ok' | 'self' | 'blocked' | 'followed_only' | 'disabled_all';
+  messageKey?: 'blocked' | 'mentionDisabled' | 'oneClickFollowedOnly' | 'disabledAll' | 'followedOnly';
   messageEn: string;
   messageId: string;
 }
@@ -1266,6 +1267,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'blocked',
+      messageKey: 'blocked',
       messageEn: enSeed.services.policyAntiHarassment.blocked,
       messageId: 'Anda tidak dapat berinteraksi karena akun Anda masuk daftar blokir kreator ini.',
     };
@@ -1279,6 +1281,7 @@ export function checkAntiHarassmentPermission(
       return {
         allowed: false,
         reasonCode: 'disabled_all',
+        messageKey: 'mentionDisabled',
         messageEn: enSeed.services.policyAntiHarassment.mentionDisabled,
         messageId: 'Pengguna ini mengaktifkan Anti-Pelecehan Sekali Klik dan menonaktifkan sebutan @.',
       };
@@ -1287,6 +1290,7 @@ export function checkAntiHarassmentPermission(
       return {
         allowed: false,
         reasonCode: 'followed_only',
+        messageKey: 'oneClickFollowedOnly',
         messageEn: enSeed.services.policyAntiHarassment.oneClickFollowedOnly,
         messageId: 'Dilindungi Anti-Pelecehan Sekali Klik (khusus akun yang diikuti).',
       };
@@ -1308,6 +1312,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'disabled_all',
+      messageKey: 'disabledAll',
       messageEn: enSeed.services.policyAntiHarassment.disabledAll,
       messageId: 'Pengguna ini menonaktifkan interaksi ini di Pengaturan Pesan.',
     };
@@ -1317,6 +1322,7 @@ export function checkAntiHarassmentPermission(
     return {
       allowed: false,
       reasonCode: 'followed_only',
+      messageKey: 'followedOnly',
       messageEn: enSeed.services.policyAntiHarassment.followedOnly,
       messageId: 'Dibatasi hanya untuk akun yang diikuti oleh pengguna ini (Pengaturan Anti-Pelecehan).',
     };
